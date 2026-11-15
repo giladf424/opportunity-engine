@@ -1,0 +1,375 @@
+# Decision log
+
+Each entry records one important choice and its trade-off, in a form that is quick to
+recall when presenting the project. CONTEXT.md section 3 holds what was decided in full
+detail. This file holds only why, and what it cost.
+
+Entry format:
+
+- Chose: I chose X over Y because of constraint Z.
+- Downside: what the choice costs.
+- Accepted because: why the downside is acceptable.
+- If the project grew: what I would change.
+
+New entries go at the end. When a decision changes, the old entry is marked
+"Superseded by Dnn" and stays in the file.
+
+## D01. One sector and one task for phase 1
+
+Date: 2026-11-12. Details: CONTEXT.md 1.3, 3.1.
+
+- Chose: I chose polymers and Market Need Discovery only, over building all three tasks
+  or a cross-sector engine, because this is a solo project with a deadline.
+- Downside: the engine is tested on one sector, and it does not scout technologies or
+  recommend Project / Venture / Monitor.
+- Accepted because: Flex said the focus is Market Need Discovery, and one task that works
+  end to end is worth more than three partial ones.
+- If the project grew: I would add sectors as config files, and the other two tasks on
+  the same data models and providers.
+
+## D02. A win is evidence-backed cards, not proven opportunities
+
+Date: 2026-11-12. Details: CONTEXT.md 3.3.
+
+- Chose: I chose "a reviewer finds some of the top 5 cards worth an industry interview"
+  as the goal, over "the pipeline finds real opportunities", because no pipeline can
+  prove a need without talking to the industry.
+- Downside: the success measure is a human judgment, and in phase 1 the reviewer is me,
+  not a Flex partner.
+- Accepted because: it matches how Flex works (they validate candidates with the
+  industry), and a Flex review was not available before submission.
+- If the project grew: I would collect the outcome of the Flex interviews per card, and
+  use it as labeled data.
+
+## D03. The existing-solutions check is part of the core
+
+Date: 2026-11-12. Details: CONTEXT.md 3.6.
+
+- Chose: I chose to check every candidate for existing solutions before it becomes a
+  card, over leaving this to the human reviewer, because a pain point that ten startups
+  already solve is not an opportunity.
+- Downside: it needs a second search pass and the most expensive LLM stage, about a third
+  of the run cost.
+- Accepted because: without it the top of the list fills with known, solved problems, and
+  the reviewer loses trust in the output.
+- If the project grew: I would add startup and patent databases as sources for this
+  check, not only web search.
+
+## D04. Structured problem statement
+
+Date: 2026-11-14. Details: CONTEXT.md 3.4, 3.12.
+
+- Chose: I chose three required fields (actor, process, cost) plus one sentence, over a
+  free-text problem description, because the granularity test must be checkable by code.
+- Downside: some real pain points do not fit the three fields well, and the LLM may fill
+  a field with a weak value to pass the check.
+- Accepted because: a card with an empty field is rejected mechanically, which removes
+  broad topics such as "plastic waste" without an LLM opinion.
+- If the project grew: I would add a quality check on each field, not only on its
+  presence.
+
+## D05. Verbatim quotes, checked by code
+
+Date: 2026-11-14. Details: CONTEXT.md 3.12.
+
+- Chose: I chose to require a verbatim quote for every evidence item and to check it
+  against the page text, over trusting the LLM summary, because LLMs can invent evidence.
+- Downside: correct evidence is dropped when the model changes a few words of the quote.
+- Accepted because: losing some true evidence is cheaper than showing a reviewer a quote
+  that does not exist.
+- If the project grew: I would use fuzzy matching, to keep quotes with small differences.
+
+## D06. Independent sources counted by domain and near-duplicate text
+
+Date: 2026-11-15. Details: CONTEXT.md 3.12.
+
+- Chose: I chose to group evidence by domain and by near-duplicate page text, over
+  counting URLs or asking an LLM, because the count feeds the score and must be cheap,
+  deterministic and explainable.
+- Downside: articles that rewrite the same press release in their own words still count
+  as separate sources.
+- Accepted because: text overlap catches the common case (one release republished on many
+  sites) at no cost.
+- If the project grew: I would add an LLM check for "same origin" on the top cards only.
+
+## D07. No confidence field
+
+Date: 2026-11-14. Details: CONTEXT.md 3.12.
+
+- Chose: I chose to leave out an LLM confidence value, over including one, because
+  self-reported confidence is poorly calibrated.
+- Downside: the card has no single "how sure are we" number from the model.
+- Accepted because: the score breakdown already shows how well the card is backed, and it
+  comes from countable facts.
+- If the project grew: I would calibrate a confidence value against review outcomes.
+
+## D08. Ranking by a transparent formula
+
+Date: 2026-11-14. Details: CONTEXT.md 3.11, 3.12.
+
+- Chose: I chose a weighted formula over three card fields (sources, cost signal,
+  solution gap), over an LLM judgment of attractiveness, because the order must be
+  explainable and reproducible.
+- Downside: the rank measures evidence strength only. It ignores market size, feasibility
+  and ROI, and the weights are set by hand.
+- Accepted because: those factors belong to Opportunity Scoring (phase 2), and with about
+  8 ground-truth items, tuning weights would be overfitting.
+- If the project grew: I would replace the ranker with the phase 2 scorer behind the same
+  interface, and fit the weights on review data.
+
+## D09. The number of cards is a parameter, and the pipeline never pads
+
+Date: 2026-11-14. Details: CONTEXT.md 3.10.
+
+- Chose: I chose a `max_cards` parameter with no padding, over always returning 10-15
+  cards, because I read "10-15 pain points" in the brief as the deliverable, not as a
+  rule for every run.
+- Downside: a run can return fewer cards than the brief mentions. The reading of the
+  brief was not confirmed by Flex.
+- Accepted because: a weak card added only to reach a number lowers the trust in all the
+  cards.
+- If the project grew: I would confirm the expected output size with Flex.
+
+## D10. Fixed pipeline with two search passes
+
+Date: 2026-11-14. Details: CONTEXT.md 3.13.
+
+- Chose: I chose a fixed pipeline with a second, targeted search pass per cluster, over
+  an agent loop or an agent framework, because I need predictable cost, a consistency
+  evaluation, and a build that fits one week.
+- Downside: the follow-up queries are a fixed number per cluster, so the pipeline cannot
+  dig deeper into a promising lead the way an agent could.
+- Accepted because: the second pass gives the main benefit of an agent (follow-up queries
+  for cost and solutions) with the same steps on every run.
+- If the project grew: I would add a bounded agent as another query planner inside the
+  search stage.
+
+## D11. Search and synthesis are separate, and providers sit behind interfaces
+
+Date: 2026-11-12. Details: CONTEXT.md 3.7.
+
+- Chose: I chose separate retrieval and reasoning stages with a provider interface for
+  each, over one LLM with a built-in web search tool, because Flex asked for it and
+  because they want to choose between paid APIs and local models.
+- Downside: more code than a single call to a model with web search.
+- Accepted because: each stage can use the best or cheapest tool, and the raw search
+  results are saved, so synthesis can be rerun without paying for search again.
+- If the project grew: I would add more providers, not change the pipeline.
+
+## D12. Exa as the only search provider
+
+Date: 2026-11-15. Details: CONTEXT.md 3.14.
+
+- Chose: I chose Exa, over Tavily, Parallel, Brave, Perplexity and the Claude web search
+  tool, because it returns the full page text in the search call and has domain and date
+  filters.
+- Downside: it is not the cheapest ($7 per 1,000 against $1 to $5), and the pipeline
+  depends on one vendor's index and text extraction.
+- Accepted because: it removes the fetch-and-clean stage (about half a day of work), and
+  search is about $0.80 per run.
+- If the project grew: I would add a second provider and compare recall on the ground
+  truth, and add my own fetcher for sources that Exa covers badly.
+
+## D13. Evidence sources and lead-only sources
+
+Date: 2026-11-15. Details: CONTEXT.md 3.14.
+
+- Chose: I chose two source classes (evidence, and lead-only for forums and vendor
+  marketing), over a trust weight per source type, because vendor pages are written to
+  persuade and I had no data to set weights.
+- Downside: a true pain point that appears only in forums or vendor pages gets no
+  evidence and ranks low. Patents are not searched at all.
+- Accepted because: the rule is simple to explain, and it keeps marketing text out of the
+  evidence count.
+- If the project grew: I would learn trust weights from review outcomes, and add patents
+  with Technology Scouting.
+
+## D14. A cheap model for extraction and a stronger model for reasoning
+
+Date: 2026-11-15. Details: CONTEXT.md 3.15.
+
+- Chose: I chose Haiku 5.5 for extraction and Sonnet 5.5 for the solutions check and the
+  card writing, over one strong model for everything, because extraction is high volume
+  (about 400 pages) and simple, and the other stages are low volume and need judgment.
+- Downside: Haiku may miss pain points that are only implied in the text. Opus 5.5 is not
+  the default for the final run.
+- Accepted because: a run costs about $3 to $3.5, and Opus is used only if a comparison
+  on 5 cards shows better cards.
+- If the project grew: I would measure extraction recall per model on a labeled sample,
+  and use the Batch API for scheduled runs.
+
+## D15. No relevance filter and no Jev in phase 1
+
+Date: 2026-11-15. Details: CONTEXT.md 3.15, 5.4.
+
+- Chose: I chose to run extraction on every page, over a separate relevance filter (with
+  Jev or Haiku), because extraction on 400 pages costs under $0.50, so a filter would
+  save cents.
+- Downside: every page goes through the extraction model, which is slower than a
+  100 ms classifier, and I lose an interesting model comparison for the report.
+- Accepted because: one stage less to build and evaluate, and Jev is still behind a
+  waitlist with accuracy figures mostly from the vendor.
+- If the project grew: at thousands of pages per run, I would add a filter stage before
+  extraction and compare Jev against Haiku on a labeled sample.
+
+## D16. Local embeddings on CPU through fastembed
+
+Date: 2026-11-15. Details: CONTEXT.md 3.15.
+
+- Chose: I chose a small local embedding model on CPU through `fastembed`, over PyTorch
+  on the GPU or an embedding API, because the workload is a few hundred short sentences,
+  which takes seconds on CPU.
+- Downside: `fastembed` supports a limited list of models, and it cannot fine-tune.
+- Accepted because: it avoids a PyTorch and CUDA install of several GB, it is free, and
+  it works on any machine without a GPU.
+- If the project grew: I would move to a larger model on a GPU or an API, behind the same
+  `EmbeddingProvider` interface.
+
+## D17. The local LLM provider is a stretch goal
+
+Date: 2026-11-15. Details: CONTEXT.md 3.1, 3.15.
+
+- Chose: I chose to build the Anthropic provider first and to leave the provider for
+  local and open-weight models as a stretch goal, over building both for the submission,
+  because of the deadline.
+- Downside: the "paid API or local model" choice that Flex asked for may exist only as an
+  interface at submission.
+- Accepted because: a 4B model on my GPU gives poor cards, so this path would not appear
+  in the results anyway. It is required in phase 2.
+- If the project grew: one provider for any OpenAI-compatible endpoint would cover
+  Ollama, the Jetson and hosted open-weight models.
+
+## D18. A library with a thin CLI and a notebook
+
+Date: 2026-11-12. Details: CONTEXT.md 3.8.
+
+- Chose: I chose a Python library with one entry function, a thin CLI and a demo
+  notebook, over a notebook-only prototype or a web app, because phase 2 must be an
+  extension and not a rewrite.
+- Downside: more structure than a course prototype needs, and no user interface.
+- Accepted because: a later web UI can call the same function, and progress callbacks and
+  run folders are already there for it.
+- If the project grew: I would add a FastAPI service with background tasks on top of the
+  same function.
+
+## D19. Sector content in config files, and data as Pydantic models
+
+Date: 2026-11-12. Details: CONTEXT.md 3.8.
+
+- Chose: I chose to keep queries, seed sources and the taxonomy in a sector config file,
+  and to pass Pydantic models between stages, over hard-coding polymers and passing
+  dicts, because Flex wants an abstract engine that moves to other sectors.
+- Downside: the abstraction is designed from one sector, so a second sector may show
+  that some polymer assumptions leaked into the code.
+- Accepted because: it costs little now, and typed models make the JSON output and the
+  schemas a by-product.
+- If the project grew: I would add a second sector early, to test the abstraction.
+
+## D20. Reproducibility through an on-disk cache
+
+Date: 2026-11-15. Details: CONTEXT.md 3.15.
+
+- Chose: I chose to cache every search result and every LLM response on disk, over
+  relying on temperature 0, because the current Claude models do not accept a
+  temperature setting.
+- Downside: a fresh run without the cache can give different cards, so the pipeline is
+  repeatable but not deterministic.
+- Accepted because: the cache also saves money on reruns, and the consistency metric
+  reports how much fresh runs differ.
+- If the project grew: I would report consistency over more runs, and pin model versions.
+
+## D21. The committed corpus holds no full page text
+
+Date: 2026-11-14. Details: CONTEXT.md 3.2.
+
+- Chose: I chose to commit URLs, metadata and short quotes, over committing the full
+  fetched pages, because the repo may be public and the pages are copyrighted.
+- Downside: someone who clones the repo cannot rerun the pipeline from the cache without
+  paying for search again.
+- Accepted because: short quotes with a link are enough to check every card.
+- If the project grew: I would store the full corpus in private storage.
+
+## D22. Embedding clusters, then one LLM statement per cluster
+
+Date: 2026-11-15. Details: CONTEXT.md 3.16.
+
+- Chose: I chose embeddings with agglomerative clustering, followed by one LLM call that
+  writes the statement of each cluster, over letting an LLM merge all the statements,
+  because the grouping must be repeatable and cheap to debug.
+- Downside: one distance threshold decides everything. Too low splits one pain point into
+  several clusters, too high merges different ones, and the LLM does not fix either.
+- Accepted because: the threshold is set on hand-labeled pairs, and a wrong cluster is
+  easy to see in the run folder.
+- If the project grew: I would let an LLM review the borderline clusters and split or
+  merge them.
+
+## D23. Evaluation by ground truth, my own review, and repeated runs
+
+Date: 2026-11-15. Details: CONTEXT.md 3.17.
+
+- Chose: I chose recall on about 10 known pain points, precision from my own review of
+  the top 10 cards, and consistency over 3 runs on the same cached search results, over a
+  large labeled benchmark or an LLM judge alone, because no benchmark exists for this
+  task and I am the only reviewer.
+- Downside: the ground truth is small and leans toward recycling, one reviewer is
+  subjective, and consistency does not include search variance.
+- Accepted because: each metric answers one clear question (does it find known problems,
+  are the top cards usable, is it stable), and the whole evaluation costs about $10 to
+  $15.
+- If the project grew: I would add a second reviewer from Flex, measure agreement between
+  reviewers, and repeat the search too.
+
+## D24. Files per run, no database
+
+Date: 2026-11-15. Details: CONTEXT.md 3.18.
+
+- Chose: I chose a run folder with one JSONL file per stage, over SQLite or another
+  database, because every stage output must be easy to open, diff and commit as the
+  sample dataset.
+- Downside: there are no queries across runs, for example "how did this cluster change
+  over ten runs".
+- Accepted because: phase 1 compares a handful of runs, which a notebook can load from
+  the files.
+- If the project grew: I would add a database for cross-run queries and for the web UI.
+
+## D25. The second LLM provider targets any OpenAI-compatible endpoint
+
+Date: 2026-11-15. Details: CONTEXT.md 3.15.
+
+- Chose: I chose one provider for any OpenAI-compatible endpoint (base URL, model and key
+  in config), over an Ollama-specific client, because the same class then covers the
+  laptop, the Jetson and hosted open-weight models of 70B class.
+- Downside: structured output support differs between servers and models, so the provider
+  needs JSON validation and a retry.
+- Accepted because: a 4B local model alone gives poor cards, and a hosted open model is
+  the fastest way to better quality without a paid closed model.
+- If the project grew: I would test each endpoint on a labeled sample before offering it
+  as an option.
+
+## D26. Hard gates before a cluster becomes a card
+
+Date: 2026-11-15. Details: CONTEXT.md 3.19.
+
+- Chose: I chose four hard gates (at least 2 independent sources, a cost signal, all
+  granularity fields, and an open or partial solution gap), over ranking every cluster
+  and letting the score sort out the weak ones, because every card a reviewer reads must
+  already meet the definition of a win.
+- Downside: a new pain point with one source and no stated cost is dropped, and those can
+  be the earliest signals.
+- Accepted because: the dropped clusters stay in the run folder, so they are not lost,
+  and the thresholds are in config.
+- If the project grew: I would add a second output list of "weak signals" for monitoring.
+
+## D27. Ground truth of 11 items, balanced by hand
+
+Date: 2026-11-15. Details: CONTEXT.md 3.17.
+
+- Chose: I chose 11 known pain points that I verified by web search, over a larger set or
+  one taken from a single report, because Flex did not send known pain points and each
+  item needs a reference I checked myself. I dropped battery fires as a waste-sector
+  problem and added two processing items, because the first list leaned toward recycling.
+- Downside: I selected the items, so the set reflects what I already knew, and 11 items
+  give a coarse recall number (one item is about 9%).
+- Accepted because: the set was fixed before any pipeline output existed, and its job is
+  to show that the pipeline is not broken, not to rank pipelines.
+- If the project grew: I would ask Flex and industry contacts for their own list.

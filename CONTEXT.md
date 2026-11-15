@@ -1,0 +1,508 @@
+# Project Context: opportunity-engine
+
+Last updated: 2026-11-15
+
+This file is the single source of truth for the project background and decisions.
+Section 3 holds what we decided, section 5 holds what is still open.
+
+## 1. Project
+
+### 1.1 Flex Partners AI
+
+- Israeli venture builder (flxpartners.com). It holds an exclusive license from the Israel
+  Innovation Authority (IIA) to run the academic knowledge commercialization accelerator.
+- Their model is "demand first": they start from a validated industrial need, then source
+  a proven technology for it (academia, startups, defense, parallel markets) and build a
+  venture around the match.
+- Three ways they create value: new ventures, product innovation, and operational
+  transformation.
+- Our contact is Pini Kamri, the chairman. We can ask him questions, but he is not always
+  available, so we decide on our own whenever we can.
+
+### 1.2 The course project
+
+- Final project of the NLP course at Afeka, done together with Flex Partners. The full
+  brief is in Appendix A.
+- The brief asks for a working AI pipeline (not only a market report) that discovers,
+  structures, scouts or scores industrial opportunities in construction, polymers/plastics
+  or energy.
+
+### 1.3 Our scope
+
+- Solo project.
+- Sector: polymers / plastics.
+- Task: AI Market Need Discovery only. All teams do this task; teams differ only by sector.
+  There is no separate cross-sector team.
+- Output: structured Opportunity Cards for pain points that a startup could be built
+  around.
+
+## 2. What Flex Partners said in the meeting
+
+- They want an engine that runs in the background, takes parameters, and returns a
+  prioritized list of needs across a sector that could be strong venture ideas. A need can
+  be a market failure inside the sector, or an innovation that a breakthrough venture can
+  be built around.
+- After the engine, Flex validates the candidates with the industry itself. If the need
+  holds, they build a venture. If not, they drop it.
+- Cross-sector: after we find a need in one sector, they want to check whether the same
+  need exists in other sectors, because that increases the market size. Pini prefers a
+  fully abstract engine that we apply to plastics first and to other sectors later (he
+  also mentioned food).
+- Search and synthesis should be separate stages, possibly with different models. The
+  model that searches best is not necessarily the one that synthesizes best. He mentioned
+  Perplexity, and search engines that work only through an API, as stronger at search than
+  general chat models. The raw search results go to another model for synthesis and
+  economic assessment.
+- When the engine starts, the user chooses whether to use paid API calls or open-source /
+  local models. Working without APIs is also fine.
+- He asked which platform we would use and mentioned AWS as an option.
+- Working language and sources: English.
+- If we also build the other two tasks (Technology Scouting, Opportunity Scoring) they
+  will be happy, but the focus is Market Need Discovery.
+- He promised to send sources, the Opportunity Card template, example JSON, scoring
+  criteria and known pain points. Nothing arrived, so we proceed without them.
+
+## 3. Decisions
+
+### 3.1 Scope and phases
+
+- Phase 1 (course submission): polymers, Market Need Discovery, working end to end.
+- Phase 2 (after grading): cross-sector abstraction, Technology Scouting, Opportunity
+  Scoring, web UI, and optional regulation and market-size checks. The goal is further
+  development and a possible sale to Flex Partners or another company, or portfolio use.
+- Phase 2 must also include an LLM provider for local or open-weight models (a stretch
+  goal in phase 1, see 3.15). A cheap relevance filter before extraction, with Jev as one
+  candidate, stays a phase 2 option (see 5.4).
+- The design must make phase 2 an extension, not a rewrite (see 3.8).
+- The project is standalone. We do not coordinate interfaces with other teams.
+- The deadline is in the week of 2026-11-16 (between 2026-11-16 and 2026-11-19, exact
+  date to be set with the lecturer). We prefer the simplest option that meets 3.3 and
+  mark the rest as phase 2. We give time estimates when relevant.
+- Phase 1 runs locally (laptop, WSL). Cloud deployment (for example AWS) is phase 2.
+
+### 3.2 Materials we create ourselves
+
+- The source corpus: a seed of 10-15 sources and its expansion, including which source
+  types we trust. The committed corpus holds URLs, metadata and short quotes. Full page
+  text stays in a git-ignored cache, because the repo may be public.
+- The Opportunity Card template and the JSON input/output schemas.
+- Mock data if needed, and a ground-truth set of known pain points (3.5).
+- The evaluation and the human review.
+
+### 3.3 Definition of a win
+
+The pipeline cannot prove that an opportunity is genuine. Flex validates candidates with
+the industry. A realistic win is: a Flex partner reads the top 5 cards and agrees that at
+least some of them are worth an industry interview. To get there, each card must be backed
+by evidence: several independent sources, a stated cost or impact, and an
+existing-solutions check.
+
+A Flex review is not available before submission. The acceptance criteria for phase 1
+rest on the author's own review of the cards.
+
+### 3.4 Granularity test
+
+A pain point has the right size when it names a specific actor, a specific process and a
+measurable cost.
+
+- Too broad: "plastic waste".
+- Right size: "Recyclers cannot sort black plastic, because NIR (near-infrared) sorters
+  cannot detect carbon-black pigment."
+
+### 3.5 Ground truth
+
+We build a small set of known, well-documented polymer pain points (like the black plastic
+example). The pipeline should rediscover them. If it does not, something is broken. This
+set also gives us a recall metric for the evaluation.
+
+### 3.6 Existing-solutions check is part of the core
+
+Every candidate is checked for existing solutions (startups, products, research) before it
+becomes a card. Without this check, the pipeline surfaces problems that ten startups
+already solve. Regulation checks and market sizing stay optional for phase 2.
+
+### 3.7 Search, then synthesize
+
+Retrieval and reasoning are separate stages. Each model and each search engine sits behind
+an interface, so we can swap the provider per stage and switch between paid APIs and local
+models through config. This also covers the API-or-local requirement from Flex.
+
+### 3.8 Prototype form and extension points
+
+- A Python package with a CLI, plus one demo notebook for the report.
+- The core entry point is a library function, for example
+  `run_discovery(config) -> list[OpportunityCard]`. The CLI is a thin wrapper around it.
+- The pipeline reports progress through a callback.
+- Every run writes its outputs to a run folder keyed by a `run_id`.
+- All data types are Pydantic models.
+- Sector-specific content lives in sector config files, so a new sector is a new config,
+  not new code.
+- Why: a later web UI (for example FastAPI with background tasks and streamed progress) can
+  call the same function without changing the pipeline, and the other two tasks can reuse
+  the same models and providers.
+
+### 3.9 Constraints from Flex
+
+- No tool constraints, except the API-or-local option.
+- No confidentiality limits on what we send to external APIs.
+- We may publish the project (GitHub, portfolio).
+
+### 3.10 Output size
+
+- "Extract and cluster 10-15 pain points" in the brief describes the deliverable we
+  present, not what every run must emit (our reading, not confirmed by Flex).
+- The number of cards is a config parameter (`max_cards`, default 15), not a constant.
+- The pipeline never pads. If fewer candidates pass the evidence thresholds, it returns
+  fewer cards.
+- The submitted dataset is the final run, which should give 10-15 cards.
+
+### 3.11 Ranking
+
+- Phase 1 ranks cards by evidence strength only. The Project / Venture / Monitor
+  recommendation stays in phase 2 (Opportunity Scoring).
+- The rank is a transparent formula over card fields: number of independent sources,
+  presence and strength of a cost or impact signal, and size of the solution gap. The
+  weights live in config.
+- It is not an LLM judgment of attractiveness, and it does not include market size,
+  feasibility or ROI. Those belong to Opportunity Scoring.
+- Every card shows its score breakdown, so the order is explainable.
+- Ranking sits behind an interface, so phase 2 Scoring can replace or extend it without
+  changing the pipeline.
+
+### 3.12 Opportunity Card schema
+
+- Problem: `statement` (one sentence) plus `actor`, `process` and `cost`. A card with an
+  empty field fails the granularity test (3.4).
+- Evidence item: `url`, `domain`, `quote`, `published_date`, `source_type`,
+  `retrieved_at`. The quote is verbatim, and the code checks that it appears in the
+  fetched page text. Items that fail the check are dropped.
+- Independent sources: evidence items are grouped when they share a domain or when their
+  page texts are near-duplicates (text overlap above a threshold in config). The count of
+  groups is the number of independent sources. So one press release republished on five
+  sites counts as one. Known weakness, to be stated in the limitations: articles that
+  rewrite the same press release in their own words still count separately.
+- Cost signal: `level` (`quantified`, `qualitative` or `none`), `text`, and a reference to
+  the evidence item.
+- Existing solutions: a list of `name`, `url`, `type` (startup, product or research) and
+  `gap`, plus an overall `solution_gap` (`open`, `partial` or `solved`). Solved cards stay
+  in the run folder but are excluded from the ranked output.
+- Other fields: `title`, `affected_actors`, `value_chain_stage` (from the sector
+  taxonomy), `sector_tags` (a list), optional `why_now` (not scored), `score`, `run`
+  metadata (`run_id`, timestamp, config hash, models, `schema_version`), and a run-local
+  `id`. There is no confidence field, because the score breakdown covers it.
+- Score: `w_s * sources + w_c * cost + w_g * gap`, each component between 0 and 1.
+  `sources` is min(independent sources, 5) / 5. `cost` is 0 for none, 0.5 for qualitative
+  and 1 for quantified. `gap` is 0.5 for partial and 1 for open. Starting weights are 0.4,
+  0.3 and 0.3. The card stores the components, the weights and the total.
+
+### 3.13 Fixed pipeline with two search passes
+
+- The pipeline is deterministic plain Python, with no agent loop and no orchestration
+  framework.
+- Pass 1 is broad discovery from the sector config queries.
+- Pass 2 runs after clustering, for the top K clusters by preliminary score (K in config,
+  default 25). Each cluster gets 2 queries for existing solutions, plus 1 for cost when it
+  has no quantified cost signal. A cheap LLM writes the queries from the cluster
+  statement, one call per cluster.
+- A bounded agentic search loop is a phase 2 option, as another query planner behind the
+  same search stage.
+
+### 3.14 Search provider and source strategy
+
+- Exa is the only live search provider in phase 1. Its search call returns the page text
+  with the results, so the pipeline has no separate fetch-and-clean stage.
+- Two implementations sit behind `SearchProvider`: Exa, and a replay provider that reads
+  the on-disk cache. Tests and the notebook use the replay provider. A second live
+  provider (for example Tavily) is added only if time remains.
+- A run has about 40 pass-1 queries and up to 75 pass-2 queries. About half of pass 1 is
+  restricted to the seed domains, and half is open web.
+- Evidence sources count toward a card: industry press, trade associations, government and
+  EU reports, academic papers, NGO reports and company reports.
+- Lead-only sources can surface a pain point but do not count as evidence: forums and
+  vendor marketing pages. Vendor pages are still used for the existing-solutions check.
+- Patents are skipped in phase 1. They belong to Technology Scouting.
+- The source type comes from a domain list in the sector config. For unknown domains the
+  extraction call fills it.
+- The seed list is about 14 domains in the sector config: Plastics News, Plastics Today,
+  Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
+  British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
+  Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. Each one is
+  checked in the Exa smoke test.
+- Date range: the last 3 years for discovery, and no date limit for the existing-solutions
+  check.
+- To test first: a 5-query Exa smoke test (about $0.04) for text quality, PDF reports and
+  whether `published_date` is filled.
+
+### 3.15 Model per stage
+
+| Stage | Model | Estimate per run |
+| --- | --- | --- |
+| Pain point extraction, about 400 pages | Claude Haiku 5.5, low effort | $0.3 to $0.5 |
+| Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
+| Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | $1.0 to $1.5 |
+| Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
+| Embeddings | local `bge-small-en-v1.5` through `fastembed` on CPU | free |
+
+- The models are set per stage in config. The estimates are assumptions, not measured.
+- Claude Opus 5.5 is used for the final run only if a comparison on 5 cards (about $1)
+  shows visibly better cards.
+- No Batch API in phase 1, because results can take up to an hour.
+- Every LLM call returns a Pydantic model through structured outputs, and is cached on
+  disk by model and prompt hash.
+- The current Claude models do not accept a temperature setting. Reproducibility rests on
+  the on-disk cache, and the consistency metric measures the rest.
+- There is no separate relevance filter. Extraction runs on every page, and an irrelevant
+  page returns zero pain points. Jev is not used in phase 1 (see 5.4).
+- Stretch goal for phase 1, required in phase 2: a second `LLMProvider` for an
+  OpenAI-compatible endpoint. The same class covers Ollama on the laptop or the Jetson and
+  hosted open-weight models. It is the first item to cut if time runs short.
+
+### 3.16 Deduplication and clustering
+
+- Each pain statement is embedded together with its actor and process.
+- Agglomerative clustering with a distance threshold from config groups the statements, so
+  the number of clusters is not chosen in advance.
+- One Haiku call per cluster writes the canonical statement, actor, process and cost. The
+  LLM does not split or merge clusters in phase 1.
+- The preliminary score that selects the top K clusters for search pass 2 is the
+  independent source count plus the cost level.
+- The threshold is set on about 30 statement pairs labeled by hand as same or different.
+
+### 3.17 Evaluation
+
+- Ground truth: 11 known pain points, each with 1-2 reference URLs, written before
+  looking at any pipeline output. All were confirmed as documented by a web search on
+  2026-11-15:
+  1. Black plastic is not sortable by NIR.
+  2. Multilayer flexible packaging cannot be recycled mechanically.
+  3. Food-grade recycled polyolefins are scarce.
+  4. Recycled polyolefins have an odor that limits their use.
+  5. PVC traces degrade PET during recycling.
+  6. Pellet loss, and the new EU rules on it.
+  7. PFAS processing aids are being phased out in film extrusion.
+  8. Recyclate quality varies between batches.
+  9. Buyers cannot check recycled-content claims, because they rest on mass-balance
+     accounting.
+  10. Color and material changeovers cost molders and extruders machine time and purge
+      scrap.
+  11. Injection molders cannot find skilled process technicians.
+- Lithium battery fires at sorting plants were dropped from the list, because it is a
+  waste-sector problem and not a polymer one. Items 10 and 11 were added to balance a list
+  that leaned toward recycling.
+- Recall: ground-truth items found among all clusters, and among the top 15 cards. A match
+  is proposed by embedding similarity and confirmed by hand.
+- Precision: the author reviews the top 10 cards on four yes/no questions (the problem is
+  real, the granularity is right, the evidence supports it, it is not already solved). A
+  card passes with four yes.
+- Consistency: 3 runs of the LLM stages on the same cached search results, measured as the
+  overlap of the top 10. It does not measure search variance.
+- Cost and time are logged per stage in the run folder.
+- Ablations, both free: re-rank without the existing-solutions check, and count sources
+  without near-duplicate grouping.
+- Stretch goal: an LLM judge compared against the author's labels.
+- Evaluation budget: about $10 to $15.
+- Targets (proposals with no data behind them yet): at least 70% of the ground truth in
+  the clusters and 50% in the top 15 cards, at least 6 of the top 10 cards passing the
+  review, and an average top-10 overlap of at least 60% across 3 runs. They are targets,
+  not conditions for submitting. A missed target is reported with its measured value and
+  the likely reason.
+
+### 3.19 Card gates and run limits
+
+- A cluster becomes a card only if it has at least 2 independent sources, a cost signal
+  that is quantified or qualitative, all three granularity fields filled, and a solution
+  gap that is open or partial. The thresholds live in config.
+- A fresh run costs at most $5 (target $3.5) and takes at most 30 minutes. A run stops
+  when its estimated spend passes `max_cost_usd` from config.
+- A fully cached rerun makes no API call, takes under 2 minutes, and gives an identical
+  `cards.json`.
+- The LLM cache can be turned off per run while the search cache stays on, for the
+  consistency metric.
+- The full requirements list (F1 to F12, A1 to A7) goes into a requirements document when
+  the repo structure is approved.
+
+### 3.18 Storage and report
+
+- Files only, no database. Each run has a folder with a config snapshot, one JSONL file
+  per stage, `cards.json`, a readable summary and a usage file.
+- The search and LLM cache is shared across runs and git-ignored.
+- The final run is committed as the sample dataset, without full page text.
+- The report is written in Markdown in the repo, about 8-10 pages: introduction and Flex
+  context, problem definition and definition of a win, pipeline design, corpus and
+  sources, card schema, evaluation method and results, limitations, integration
+  recommendations for Flex, and an appendix with the top cards and the config.
+- The report is also delivered as a PDF or an HTML page (with pipeline diagrams). The
+  format is chosen at the end, depending on the time left.
+
+## 4. Environment and budget
+
+### 4.1 Development environment
+
+- Windows laptop: Intel i7-10750H, 16 GB RAM, NVIDIA GTX 1650 with 4 GB.
+- WSL2 with Ubuntu 24.04. The repo is in ~/projects/opportunity-engine.
+- Python 3.12 managed by uv. git and the GitHub CLI (account giladf424).
+- Claude Code CLI inside VS Code (Remote-WSL), on a Claude Pro subscription.
+- GPU passthrough works in WSL (driver 591.44, CUDA 13.1). No CUDA toolkit is installed in
+  WSL; PyTorch wheels bring their own CUDA runtime.
+
+### 4.2 Local models
+
+- GTX 1650 (4 GB): local embedding models (also fine on CPU), and LLMs up to about 4B
+  parameters, quantized. Good for testing the no-API path, not for quality synthesis.
+- Jetson Orin Nano Super (8 GB): optional local model server for about 7B quantized models
+  through Ollama, which exposes an OpenAI-compatible endpoint over the LAN. Optional, not
+  part of phase 1.
+
+### 4.3 Budget
+
+- Total API budget for development: about $100, as a soft cap. Up to about $130 is
+  acceptable if needed. $40 is loaded in the Claude Console so far.
+- The Claude Code subscription is separate from this budget.
+- Prices checked on 2026-11-14, except where a row says otherwise:
+
+| Service | Price |
+| --- | --- |
+| Claude Haiku 5.5 | $0.10 input / $0.50 output per 1M tokens (prompts up to 100K tokens), $0.50 / $2.50 above that |
+| Claude Sonnet 5.5 | $2 input / $10 output per 1M tokens |
+| Claude Opus 5.5 | $4 input / $20 output per 1M tokens |
+| Claude Batch API | 50% off input and output |
+| Claude web search tool | $10 per 1,000 searches, plus tokens (October 2026, not re-checked) |
+| Exa search with contents | $7 per 1,000 requests (10 results with text) |
+| Exa lite search | $4 per 1,000 requests |
+| Parallel search | $1 per 1,000 (Turbo and Fast), $5 per 1,000 (Basic and Advanced), $5 monthly credit |
+| Tavily | 1,000 free credits per month, then about $0.008 per credit (basic search is 1 credit) |
+| Brave search | $5 per 1,000, plus a $5 monthly credit |
+| Perplexity Search API | $5 per 1,000 (a $1 fast tier is reported by one source) |
+| Jev (TypeSafe AI) | $0.042 per 1M input tokens, output free (third-party figure, no pricing page, waitlist) |
+
+- Rough estimate (assumptions, not measured): one full run with about 115 searches and
+  400 pages costs about $3 to $3.5 (see 3.15).
+
+## 5. Open decisions for the design phase
+
+### 5.1 Search provider(s)
+
+Decided, see 3.14.
+
+### 5.2 Model per stage
+
+Decided, see 3.15.
+
+### 5.3 Pipeline or agents
+
+Decided, see 3.13.
+
+### 5.4 Jev by TypeSafe AI (phase 2 option)
+
+Decided for phase 1: not used, and there is no separate relevance filter (see 3.15). It
+stays an option for phase 2, as a new stage before extraction. The notes below are kept
+for that.
+
+What it is: a hosted "decision model" launched on 2026-09-15. It does not generate text.
+We send it a state (text or JSON) and typed questions, and it returns probabilities:
+yes/no, one choice out of up to 255 options, or a score on a scale of 2 to 10 levels.
+It is API-only, has a Python SDK (`typesafe-sdk`), costs $0.042 per 1M input tokens
+(output is free), answers in about 100 ms, and has a default context of about 64K tokens.
+
+Possible uses in our pipeline:
+- Relevance filter: "Does this page describe an industrial pain point in polymers?"
+  (yes/no), before the expensive extraction step.
+- Classification: value-chain stage of a pain point, or source type.
+- Routing between stages or agents.
+- Phase 2: "How relevant is this need to sector X?" (score) for the cross-sector check.
+
+Concerns:
+- Cost is not a reason at our scale. Filtering 200 pages of about 4K tokens is about
+  $0.03 with Jev and about $0.08 with Haiku 5.5. The gain would be speed, not money.
+- Reported sensitivity to steering text inside the input. Our input is arbitrary web
+  pages, including marketing pages written to persuade.
+- Reported bias toward the first option in a Choice question.
+- It returns no explanation, while our cards must be explainable. So it fits only
+  filtering and routing, never card writing.
+- Accuracy claims come mostly from the vendor. One third-party review reported 72.5% on a
+  200-item benchmark, against 84.0% for Claude Fable 5.1.
+- Access: on 2026-11-14 it was still behind a waitlist, with keys issued in batches and no
+  pricing page. Check typesafe.ai before planning around it.
+
+Possible role in phase 2: one implementation of a `Classifier` interface for a relevance
+filter, compared against Haiku on our own labeled sample.
+
+### 5.5 Opportunity Card and JSON schemas
+
+Decided, see 3.12.
+
+### 5.6 Source strategy
+
+Decided, see 3.14.
+
+### 5.7 Deduplication and clustering
+
+Decided, see 3.16.
+
+### 5.8 Evaluation
+
+Decided, see 3.17.
+
+### 5.9 Storage
+
+Decided, see 3.18.
+
+### 5.10 Report outline
+
+Decided, see 3.18. Still open: PDF or HTML for the delivered report.
+
+## 6. Starting sketch of the pipeline (to be reviewed in the design phase)
+
+1. Query generation from the sector config.
+2. Search pass 1 (the provider returns the page text).
+3. Pain point extraction per page.
+4. Normalize, deduplicate and cluster.
+5. Search pass 2 per cluster (existing solutions and cost).
+6. Existing-solutions and cost check per cluster.
+7. Card synthesis.
+8. Ranking.
+9. Output: cards as JSON, plus a readable summary.
+
+## Appendix A: Project brief (full text)
+
+Flex Partners AI x Afeka
+
+### Objective
+
+Produce practical AI-based outputs for Flex Partners AI. The student will build a small AI
+pipeline that discovers, structures, scouts or scores industrial opportunities in one of
+three sectors: Construction, Polymers/Plastics and Energy.
+
+### Core Design Principle: Parallel Work, Shared Method
+
+All teams receive the following materials: sector brief, 10-15 initial sources, a common
+Opportunity Card template, example input/output JSON, mock data, scoring criteria and a
+short explanation of Flex Partners AI.
+
+### Recommended Structure: 3 Sectors x 3 AI Tasks + 1 Cross-Sector Team
+
+| Sector | AI Task | Expected Output |
+| --- | --- | --- |
+| Construction / Energy / Polymers | AI Market Need Discovery | Extract and cluster 10-15 construction pain points into structured Problem / Opportunity Cards. |
+| | AI Technology Scouting | Build a semantic search/RAG prototype matching construction needs to relevant technologies. |
+| | AI Opportunity Scoring | Rank opportunities and recommend Project / Venture / Monitor with explainable criteria. |
+
+### Directions
+
+- AI pipeline: Each team must implement a working pipeline, not only write a market report.
+- Methods: Acceptable methods include LLM extraction, RAG, embeddings, semantic search,
+  clustering, classification, ranking, explainable scoring or agent/tool orchestration.
+- Structured output: All teams produce machine-readable Opportunity, Technology or Scoring
+  Cards using the same template.
+- Evaluation: Each team evaluates usefulness, accuracy, consistency and limitations,
+  ideally with a small human review set.
+
+### Common Deliverables
+
+1. Short research report.
+2. Working prototype or notebook.
+3. Sector corpus and sample dataset.
+4. Structured cards in the shared template.
+5. Input/output JSON.
+6. Evaluation results.
+7. Limitations and integration recommendations for Flex Partners AI.
