@@ -1,8 +1,8 @@
 # Decision log
 
 Each entry records one important choice and its trade-off, in a form that is quick to
-recall when presenting the project. CONTEXT.md section 3 holds what was decided in full
-detail. This file holds only why, and what it cost.
+recall when presenting the project. CONTEXT.md (in the repo root), section 3, holds what
+was decided in full detail. This file holds only why, and what it cost.
 
 Entry format:
 
@@ -373,3 +373,16 @@ Date: 2026-11-15. Details: CONTEXT.md 3.17.
 - Accepted because: the set was fixed before any pipeline output existed, and its job is
   to show that the pipeline is not broken, not to rank pipelines.
 - If the project grew: I would ask Flex and industry contacts for their own list.
+
+## D28. No license file for now
+
+Date: 2026-11-15. Details: CONTEXT.md 3.9.
+
+- Chose: I chose to publish the repo with no license file, over an open license such as
+  MIT, because the project may later be sold to Flex Partners or another company.
+- Downside: without a license nobody may legally reuse the code, which is unusual for a
+  public portfolio repo and blocks outside contributions.
+- Accepted because: an open license cannot be taken back for code already published, and
+  adding one later is easy.
+- If the project grew: I would choose a license together with the buyer, or MIT if the
+  project stays a portfolio piece.

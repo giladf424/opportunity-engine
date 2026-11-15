@@ -146,6 +146,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - No tool constraints, except the API-or-local option.
 - No confidentiality limits on what we send to external APIs.
 - We may publish the project (GitHub, portfolio).
+- The repo has no license file for now, so all rights are reserved while the code can
+  still be public. This keeps a later sale possible.
 
 ### 3.10 Output size
 
@@ -318,8 +320,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   `cards.json`.
 - The LLM cache can be turned off per run while the search cache stays on, for the
   consistency metric.
-- The full requirements list (F1 to F12, A1 to A7) goes into a requirements document when
-  the repo structure is approved.
+- The full requirements list (F1 to F12, A1 to A7) is in docs/REQUIREMENTS.md.
 
 ### 3.18 Storage and report
 
@@ -451,17 +452,10 @@ Decided, see 3.18.
 
 Decided, see 3.18. Still open: PDF or HTML for the delivered report.
 
-## 6. Starting sketch of the pipeline (to be reviewed in the design phase)
+## 6. Pipeline and architecture
 
-1. Query generation from the sector config.
-2. Search pass 1 (the provider returns the page text).
-3. Pain point extraction per page.
-4. Normalize, deduplicate and cluster.
-5. Search pass 2 per cluster (existing solutions and cost).
-6. Existing-solutions and cost check per cluster.
-7. Card synthesis.
-8. Ranking.
-9. Output: cards as JSON, plus a readable summary.
+The approved pipeline stages, modules, interfaces and run folder layout are in
+docs/ARCHITECTURE.md.
 
 ## Appendix A: Project brief (full text)
 

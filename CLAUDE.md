@@ -16,14 +16,41 @@ and the full project brief. Read it before planning any work.
 
 ## Decision log
 
-- DECISIONS.md records every important design or architecture choice and its trade-off,
-  for presenting the project. CONTEXT.md holds what was decided, DECISIONS.md holds why.
-- When we make such a choice, add an entry at the end of DECISIONS.md in the same task as
-  the CONTEXT.md update. Use the entry format at the top of that file, the next `Dnn`
-  number, the date, and a pointer to the CONTEXT.md section.
+- docs/DECISIONS.md records every important design or architecture choice and its
+  trade-off, for presenting the project. CONTEXT.md holds what was decided,
+  docs/DECISIONS.md holds why.
+- When we make such a choice, add an entry at the end of docs/DECISIONS.md in the same
+  task as the CONTEXT.md update. Use the entry format at the top of that file, the next
+  `Dnn` number, the date, and a pointer to the CONTEXT.md section.
 - When a decision changes, do not rewrite its entry. Mark it "Superseded by Dnn" and add
   a new entry.
 - Entries are written in first person ("I chose"), in plain words I can say out loud.
+
+## Repository conventions
+
+- Layout: follow docs/ARCHITECTURE.md, section "Repository layout". Package code lives in
+  `src/opportunity_engine/`, tests in `tests/`, configs in `configs/`, docs in `docs/`.
+- Each fact lives in one file, and the other files link to it:
+  - CONTEXT.md: background and what was decided.
+  - docs/DECISIONS.md: why, and the trade-off.
+  - docs/REQUIREMENTS.md: what the system must do, and the acceptance criteria.
+  - docs/ARCHITECTURE.md: how the code is built.
+  - README.md: how to install and run.
+  - CHANGELOG.md: what changed per version.
+- When a change touches a stage, a module, an interface, a data model or the run folder,
+  update docs/ARCHITECTURE.md in the same change.
+- CHANGELOG.md follows Keep a Changelog and SemVer. Add a line under "Unreleased" for
+  every change a user of the package would notice. Version 0.1.0 is the course submission.
+- Tooling: ruff for linting and formatting, mypy for types, pytest for tests. All tool
+  config lives in pyproject.toml.
+- Before drafting a commit message for code, run `uv run ruff check`,
+  `uv run ruff format --check`, `uv run mypy` and `uv run pytest`, and report the output.
+- Every new module comes with tests. Tests run offline.
+- `uv.lock` and `.python-version` are committed.
+- Commits go directly to `main`.
+- The repo has no license file, and no CONTRIBUTING, code of conduct or security policy.
+- Create a standard file (README, CHANGELOG, CI workflow and so on) only when its content
+  is decided and approved.
 
 ## Environment
 
