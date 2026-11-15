@@ -5,8 +5,9 @@ interfaces, the data models and the run folder. What the system must do is in
 [REQUIREMENTS.md](REQUIREMENTS.md). The reasons for the design choices are in
 [DECISIONS.md](DECISIONS.md).
 
-Status: this is the approved design. The code is not written yet. This document is updated
-in the same change as the code it describes.
+Status: this is the approved design. Only the package scaffold exists so far (the package
+version and a CLI with `--version`). This document is updated in the same change as the
+code it describes.
 
 ## Overview
 
