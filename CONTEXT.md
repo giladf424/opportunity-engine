@@ -457,6 +457,37 @@ Decided, see 3.18. Still open: PDF or HTML for the delivered report.
 The approved pipeline stages, modules, interfaces and run folder layout are in
 docs/ARCHITECTURE.md.
 
+## 7. Build plan and status
+
+Update the status column at the end of every build stage.
+
+| # | Stage | Hours | Status |
+| --- | --- | --- | --- |
+| 1 | Scaffold and tooling | 1.5 | done |
+| 2 | Models and config | 2 | next |
+| 3 | Cache, run store, costs | 2 | |
+| 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | |
+| 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | |
+| 6 | Queries and search stage | 1.5 | |
+| 7 | Extraction and quote check | 3 | |
+| 8 | Clustering | 3 | |
+| 9 | Pass 2 and solutions check | 3 | |
+| 10 | Cards, gates, near-duplicate grouping | 2.5 | |
+| 11 | Ranking | 1 | |
+| 12 | Pipeline, CLI, progress | 2 | |
+| 13 | Sector config and ground-truth content | 2 | |
+| 14 | Evaluation code | 3 | |
+| 15 | Prompt tuning on real data | 4 | |
+| 16 | Notebook | 2 | |
+| 17 | README and ARCHITECTURE.md update | 2 | |
+| 18 | Report | 5 | |
+
+- Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
+  checks, memory review, commit draft.
+- If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
+  the Opus comparison, CI, and the notebook beyond a minimal demo.
+- `EXA_API_KEY` must be in `.env` before stage 5.
+
 ## Appendix A: Project brief (full text)
 
 Flex Partners AI x Afeka
