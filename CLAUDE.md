@@ -24,7 +24,22 @@ and the full project brief. Read it before planning any work.
   `Dnn` number, the date, and a pointer to the CONTEXT.md section.
 - When a decision changes, do not rewrite its entry. Mark it "Superseded by Dnn" and add
   a new entry.
+- A factual correction that does not change the decision (for example an outdated
+  number) is edited in place.
 - Entries are written in first person ("I chose"), in plain words I can say out loud.
+
+## Proposals
+
+- Recommend the option that is best for the project on its merits. Never prefer an
+  option because it avoids changing a settled decision or a doc, keeps a count (models,
+  stages, files) unchanged, or is less work to write.
+- A settled decision is a default, not a constraint on what to recommend. If a better
+  option contradicts CONTEXT.md or another doc, recommend it anyway, say which decision
+  it changes, and list the doc updates it needs.
+- State the real reason for every recommendation. If the reason is effort, time or the
+  deadline, say so openly and name the better option that was passed over.
+- Before presenting a recommendation, check it: would it still be the choice if nothing
+  were decided or written yet? If not, present the better option.
 
 ## Repository conventions
 
