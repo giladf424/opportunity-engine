@@ -1,0 +1,55 @@
+# Default run config. The values follow CONTEXT.md, section 3.
+
+sector_file: configs/sectors/polymers.yaml
+runs_dir: runs
+cache_dir: .cache
+
+search:
+  provider: exa
+
+embedding:
+  provider: fastembed
+  model: BAAI/bge-small-en-v1.5
+
+# effort: null means the provider default.
+llm:
+  extraction:
+    provider: anthropic
+    model: claude-haiku-5-5
+    effort: low
+  cluster_statement:
+    provider: anthropic
+    model: claude-haiku-5-5
+    effort: null
+  pass2_queries:
+    provider: anthropic
+    model: claude-haiku-5-5
+    effort: null
+  solutions_check:
+    provider: anthropic
+    model: claude-sonnet-5-5
+    effort: null
+  synthesis:
+    provider: anthropic
+    model: claude-sonnet-5-5
+    effort: null
+
+limits:
+  results_per_query: 10
+  top_k_clusters: 25
+  max_cards: 15
+  max_cost_usd: 5.0
+  workers: 4                    # untuned placeholder
+  discovery_lookback_years: 3
+
+thresholds:
+  cluster_distance: 0.35        # cosine distance, untuned placeholder
+  near_duplicate_overlap: 0.8   # untuned placeholder
+  min_independent_sources: 2
+
+weights:
+  sources: 0.4
+  cost: 0.3
+  gap: 0.3
+
+llm_cache: true

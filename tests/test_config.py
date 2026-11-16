@@ -1,0 +1,201 @@
+"""Tests for the run config, the sector config, the settings and the config hash."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from opportunity_engine.config import (
+    RunConfig,
+    SectorConfig,
+    config_hash,
+    load_run_config,
+    load_sector_config,
+    load_settings,
+)
+from opportunity_engine.models import SourceType
+
+ROOT = Path(__file__).parent.parent
+FIXTURES = Path(__file__).parent / "fixtures"
+SECRET = "sk-test-secret-value"
+
+
+@pytest.fixture
+def run() -> RunConfig:
+    return load_run_config(FIXTURES / "run.yaml")
+
+
+@pytest.fixture
+def sector() -> SectorConfig:
+    return load_sector_config(FIXTURES / "sector.yaml")
+
+
+def run_data(**changes: Any) -> dict[str, Any]:
+    data: dict[str, Any] = yaml.safe_load((FIXTURES / "run.yaml").read_text())
+    data.update(changes)
+    return data
+
+
+def test_load_run_config(run: RunConfig) -> None:
+    assert run.search.provider == "replay"
+    assert run.llm.extraction.effort == "low"
+    assert run.llm.synthesis.effort is None
+    assert run.limits.max_cards == 4
+    assert run.thresholds.min_independent_sources == 2
+    assert run.llm_cache is False
+    assert run.sector_file == Path("tests/fixtures/sector.yaml")
+
+
+def test_default_run_config_matches_decisions() -> None:
+    run = load_run_config(ROOT / "configs" / "run.default.yaml")
+
+    assert run.search.provider == "exa"
+    assert run.embedding.model == "BAAI/bge-small-en-v1.5"
+    assert run.llm.extraction.model == "claude-haiku-5-5"
+    assert run.llm.extraction.effort == "low"
+    assert run.llm.cluster_statement.model == "claude-haiku-5-5"
+    assert run.llm.pass2_queries.model == "claude-haiku-5-5"
+    assert run.llm.solutions_check.model == "claude-sonnet-5-5"
+    assert run.llm.synthesis.model == "claude-sonnet-5-5"
+    assert run.limits.results_per_query == 10
+    assert run.limits.top_k_clusters == 25
+    assert run.limits.max_cards == 15
+    assert run.limits.max_cost_usd == 5.0
+    assert run.limits.discovery_lookback_years == 3
+    assert run.thresholds.min_independent_sources == 2
+    assert (run.weights.sources, run.weights.cost, run.weights.gap) == (0.4, 0.3, 0.3)
+    assert run.llm_cache is True
+
+
+def test_run_config_rejects_unknown_field() -> None:
+    with pytest.raises(ValidationError, match="temperature"):
+        RunConfig.model_validate(run_data(temperature=0))
+
+
+def test_run_config_rejects_unknown_nested_field() -> None:
+    data = run_data()
+    data["limits"]["max_pages"] = 100
+
+    with pytest.raises(ValidationError, match="max_pages"):
+        RunConfig.model_validate(data)
+
+
+def test_run_config_requires_every_section() -> None:
+    data = run_data()
+    del data["weights"]
+
+    with pytest.raises(ValidationError, match="weights"):
+        RunConfig.model_validate(data)
+
+
+def test_weights_must_sum_to_one() -> None:
+    data = run_data(weights={"sources": 0.5, "cost": 0.3, "gap": 0.3})
+
+    with pytest.raises(ValidationError, match="sum to 1"):
+        RunConfig.model_validate(data)
+
+
+def test_limits_must_be_positive() -> None:
+    data = run_data()
+    data["limits"]["max_cards"] = 0
+
+    with pytest.raises(ValidationError, match="max_cards"):
+        RunConfig.model_validate(data)
+
+
+def test_load_sector_config(sector: SectorConfig) -> None:
+    assert sector.name == "widgets"
+    assert sector.value_chain_stages == ["production", "recycling"]
+    assert len(sector.query_templates) == 2
+    assert sector.source_types["widgetforum.example"] is SourceType.FORUM
+
+
+def test_sector_seed_domain_needs_source_type(sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["seed_domains"].append("unknown.example")
+
+    with pytest.raises(ValidationError, match="unknown.example"):
+        SectorConfig.model_validate(data)
+
+
+def test_sector_rejects_unknown_source_type(sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["source_types"]["widgetnews.example"] = "blog"
+
+    with pytest.raises(ValidationError, match="source_types"):
+        SectorConfig.model_validate(data)
+
+
+def test_loader_rejects_non_mapping(tmp_path: Path) -> None:
+    path = tmp_path / "list.yaml"
+    path.write_text("- a\n- b\n")
+
+    with pytest.raises(ValueError, match="top level must be a mapping"):
+        load_run_config(path)
+
+
+def test_config_hash_is_stable(run: RunConfig, sector: SectorConfig) -> None:
+    again = load_run_config(FIXTURES / "run.yaml")
+
+    assert config_hash(run, sector) == config_hash(again, sector)
+    assert len(config_hash(run, sector)) == 16
+
+
+def test_config_hash_ignores_paths(run: RunConfig, sector: SectorConfig) -> None:
+    moved = run.model_copy(
+        update={
+            "sector_file": Path("/elsewhere/sector.yaml"),
+            "runs_dir": Path("/elsewhere/runs"),
+            "cache_dir": Path("/elsewhere/cache"),
+        }
+    )
+
+    assert config_hash(moved, sector) == config_hash(run, sector)
+
+
+def test_config_hash_changes_with_run_config(run: RunConfig, sector: SectorConfig) -> None:
+    limits = run.limits.model_copy(update={"max_cards": 5})
+    changed = run.model_copy(update={"limits": limits})
+
+    assert config_hash(changed, sector) != config_hash(run, sector)
+
+
+def test_config_hash_changes_with_sector_config(run: RunConfig, sector: SectorConfig) -> None:
+    changed = sector.model_copy(update={"sector_tags": ["widgets", "gadgets"]})
+
+    assert config_hash(run, changed) != config_hash(run, sector)
+
+
+def test_settings_read_env_file(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"ANTHROPIC_API_KEY={SECRET}\nEXA_API_KEY=\nOTHER_VARIABLE=1\n")
+
+    settings = load_settings(env_file)
+
+    assert settings.anthropic_api_key is not None
+    assert settings.anthropic_api_key.get_secret_value() == SECRET
+    assert settings.exa_api_key is not None
+    assert settings.exa_api_key.get_secret_value() == ""
+
+
+def test_settings_hide_secrets(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"ANTHROPIC_API_KEY={SECRET}\n")
+
+    settings = load_settings(env_file)
+
+    assert SECRET not in repr(settings)
+    assert SECRET not in str(settings)
+    assert SECRET not in settings.model_dump_json()
+
+
+def test_settings_ignore_shell_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    monkeypatch.setenv("EXA_API_KEY", SECRET)
+
+    settings = load_settings(tmp_path / "missing.env")
+
+    assert settings.anthropic_api_key is None
+    assert settings.exa_api_key is None

@@ -1,0 +1,48 @@
+sector_file: tests/fixtures/sector.yaml
+runs_dir: runs
+cache_dir: .cache
+
+search:
+  provider: replay
+
+embedding:
+  provider: fake
+  model: fake-embedding
+
+llm:
+  extraction:
+    provider: fake
+    model: fake-small
+    effort: low
+  cluster_statement:
+    provider: fake
+    model: fake-small
+  pass2_queries:
+    provider: fake
+    model: fake-small
+  solutions_check:
+    provider: fake
+    model: fake-large
+  synthesis:
+    provider: fake
+    model: fake-large
+
+limits:
+  results_per_query: 3
+  top_k_clusters: 5
+  max_cards: 4
+  max_cost_usd: 0.5
+  workers: 2
+  discovery_lookback_years: 3
+
+thresholds:
+  cluster_distance: 0.4
+  near_duplicate_overlap: 0.8
+  min_independent_sources: 2
+
+weights:
+  sources: 0.5
+  cost: 0.25
+  gap: 0.25
+
+llm_cache: false

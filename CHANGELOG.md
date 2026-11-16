@@ -10,3 +10,8 @@ All notable changes to this project are documented in this file. The format foll
 
 - Project scaffold: package layout, CLI entry point with `--version`, and tooling (ruff,
   mypy, pytest, pre-commit, CI).
+- Data models for search, pain statements, clusters, solution checks and Opportunity
+  Cards. Unknown fields are rejected.
+- Run config, sector config and settings, with YAML loaders and a stable config hash. API
+  keys are read only from `.env`.
+- `configs/run.default.yaml` with the default run config.

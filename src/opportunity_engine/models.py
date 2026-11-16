@@ -1,0 +1,254 @@
+"""Pydantic data models passed between pipeline stages and written to disk."""
+
+import hashlib
+import math
+from datetime import date
+from enum import StrEnum
+from typing import Annotated, Self
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+SCHEMA_VERSION = "1.0"
+
+NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+UnitFloat = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class StrictModel(BaseModel):
+    """Base model that rejects unknown fields."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class SourceType(StrEnum):
+    """Kind of publisher behind a page."""
+
+    INDUSTRY_PRESS = "industry_press"
+    TRADE_ASSOCIATION = "trade_association"
+    GOVERNMENT_REPORT = "government_report"
+    ACADEMIC_PAPER = "academic_paper"
+    NGO_REPORT = "ngo_report"
+    COMPANY_REPORT = "company_report"
+    FORUM = "forum"
+    VENDOR_MARKETING = "vendor_marketing"
+    OTHER = "other"
+
+
+class CostLevel(StrEnum):
+    """How concretely a source states the cost or impact of a pain point."""
+
+    QUANTIFIED = "quantified"
+    QUALITATIVE = "qualitative"
+    NONE = "none"
+
+
+class SolutionGap(StrEnum):
+    """How much of a pain point the existing solutions leave unsolved."""
+
+    OPEN = "open"
+    PARTIAL = "partial"
+    SOLVED = "solved"
+
+
+class SolutionType(StrEnum):
+    """Kind of existing solution."""
+
+    STARTUP = "startup"
+    PRODUCT = "product"
+    RESEARCH = "research"
+
+
+class SearchPass(StrEnum):
+    """Search pass a query belongs to: broad discovery, or follow-up per cluster."""
+
+    DISCOVERY = "discovery"
+    FOLLOWUP = "followup"
+
+
+class SearchQuery(StrictModel):
+    """One search request. An empty `include_domains` means the open web."""
+
+    text: NonEmptyStr
+    include_domains: list[str] = Field(default_factory=list)
+    start_published_date: date | None = None
+    num_results: int = Field(gt=0)
+    search_pass: SearchPass
+    cluster_id: str | None = None
+
+    @model_validator(mode="after")
+    def _cluster_id_matches_pass(self) -> Self:
+        if self.search_pass is SearchPass.FOLLOWUP and self.cluster_id is None:
+            raise ValueError("a follow-up query needs a cluster_id")
+        if self.search_pass is SearchPass.DISCOVERY and self.cluster_id is not None:
+            raise ValueError("a discovery query must not have a cluster_id")
+        return self
+
+
+class SearchResult(StrictModel):
+    """One page returned by a search, with its text."""
+
+    url: NonEmptyStr
+    domain: NonEmptyStr
+    title: str
+    published_date: date | None = None
+    retrieved_at: AwareDatetime
+    text: str
+
+
+class PainStatement(StrictModel):
+    """One pain point extracted from one page, with the quote that supports it."""
+
+    statement: NonEmptyStr
+    actor: str | None = None
+    process: str | None = None
+    cost: str | None = None
+    cost_level: CostLevel
+    quote: str = Field(min_length=1)
+    source_url: NonEmptyStr
+    source_type: SourceType
+
+
+class Cluster(StrictModel):
+    """A group of pain statements that describe the same pain point."""
+
+    id: NonEmptyStr
+    statement: NonEmptyStr
+    actor: str | None = None
+    process: str | None = None
+    cost: str | None = None
+    cost_level: CostLevel
+    members: list[PainStatement] = Field(min_length=1)
+    preliminary_score: float = Field(ge=0.0)
+
+
+def evidence_id(url: str, quote: str) -> str:
+    """Return the id of an evidence item: a short hash of its URL and quote."""
+    digest = hashlib.sha256(f"{url}\n{quote}".encode()).hexdigest()
+    return digest[:8]
+
+
+class EvidenceItem(StrictModel):
+    """A verbatim quote from one page. The id is derived from the URL and the quote."""
+
+    id: str = ""
+    url: NonEmptyStr
+    domain: NonEmptyStr
+    quote: str = Field(min_length=1)
+    published_date: date | None = None
+    source_type: SourceType
+    retrieved_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _set_or_check_id(self) -> Self:
+        expected = evidence_id(self.url, self.quote)
+        if not self.id:
+            self.id = expected
+        elif self.id != expected:
+            raise ValueError("id does not match the hash of url and quote")
+        return self
+
+
+class CostSignal(StrictModel):
+    """The cost or impact of a pain point, with the evidence item that states it."""
+
+    level: CostLevel
+    text: NonEmptyStr | None = None
+    evidence_id: NonEmptyStr | None = None
+
+    @model_validator(mode="after")
+    def _fields_match_level(self) -> Self:
+        if self.level is CostLevel.NONE:
+            if self.text is not None or self.evidence_id is not None:
+                raise ValueError("a cost signal with level none has no text and no evidence_id")
+        elif self.text is None or self.evidence_id is None:
+            raise ValueError("a cost signal with a level needs text and an evidence_id")
+        return self
+
+
+class ExistingSolution(StrictModel):
+    """A startup, product or research effort that addresses a pain point."""
+
+    name: NonEmptyStr
+    url: NonEmptyStr
+    type: SolutionType
+    gap: NonEmptyStr
+
+
+class SolutionCheck(StrictModel):
+    """Result of the existing-solutions and cost check for one cluster.
+
+    `evidence` holds the evidence items found in search pass 2.
+    """
+
+    cluster_id: NonEmptyStr
+    existing_solutions: list[ExistingSolution] = Field(default_factory=list)
+    solution_gap: SolutionGap
+    cost_signal: CostSignal
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+
+
+class ScoreBreakdown(StrictModel):
+    """The three score components, their weights and the weighted total."""
+
+    sources: UnitFloat
+    cost: UnitFloat
+    gap: UnitFloat
+    w_sources: float = Field(ge=0.0)
+    w_cost: float = Field(ge=0.0)
+    w_gap: float = Field(ge=0.0)
+    total: float = Field(ge=0.0)
+
+    @model_validator(mode="after")
+    def _total_is_weighted_sum(self) -> Self:
+        expected = self.w_sources * self.sources + self.w_cost * self.cost + self.w_gap * self.gap
+        if not math.isclose(self.total, expected, abs_tol=1e-9):
+            raise ValueError("total is not the weighted sum of the components")
+        return self
+
+
+class RunMetadata(StrictModel):
+    """Identifies the run that produced a card. `models` maps a stage name to a model name."""
+
+    run_id: NonEmptyStr
+    timestamp: AwareDatetime
+    config_hash: NonEmptyStr
+    models: dict[str, str]
+    schema_version: NonEmptyStr = SCHEMA_VERSION
+
+
+class Usage(StrictModel):
+    """Tokens, cost and wall time of one call or one stage."""
+
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    cost_usd: float = Field(default=0.0, ge=0.0)
+    seconds: float = Field(default=0.0, ge=0.0)
+
+
+class OpportunityCard(StrictModel):
+    """A ranked pain point backed by evidence. This is the deliverable of a run."""
+
+    id: NonEmptyStr
+    title: NonEmptyStr
+    statement: NonEmptyStr
+    actor: NonEmptyStr
+    process: NonEmptyStr
+    cost: NonEmptyStr
+    evidence: list[EvidenceItem] = Field(min_length=1)
+    independent_sources: int = Field(ge=1)
+    cost_signal: CostSignal
+    existing_solutions: list[ExistingSolution] = Field(default_factory=list)
+    solution_gap: SolutionGap
+    affected_actors: list[str] = Field(default_factory=list)
+    value_chain_stage: NonEmptyStr
+    sector_tags: list[str] = Field(default_factory=list)
+    why_now: str | None = None
+    score: ScoreBreakdown
+    run: RunMetadata
+
+    @model_validator(mode="after")
+    def _cost_signal_points_to_evidence(self) -> Self:
+        ref = self.cost_signal.evidence_id
+        if ref is not None and ref not in {item.id for item in self.evidence}:
+            raise ValueError("cost_signal.evidence_id is not the id of an evidence item")
+        return self

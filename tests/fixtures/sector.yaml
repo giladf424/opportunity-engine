@@ -1,0 +1,17 @@
+name: widgets
+description: Makers and recyclers of test widgets.
+value_chain_stages:
+  - production
+  - recycling
+query_templates:
+  - "{stage} problems in widget making"
+  - "widget {stage} cost increase"
+seed_domains:
+  - widgetnews.example
+  - widgets.example.org
+source_types:
+  widgetnews.example: industry_press
+  widgets.example.org: trade_association
+  widgetforum.example: forum
+sector_tags:
+  - widgets

@@ -5,9 +5,9 @@ interfaces, the data models and the run folder. What the system must do is in
 [REQUIREMENTS.md](REQUIREMENTS.md). The reasons for the design choices are in
 [DECISIONS.md](DECISIONS.md).
 
-Status: this is the approved design. Only the package scaffold exists so far (the package
-version and a CLI with `--version`). This document is updated in the same change as the
-code it describes.
+Status: this is the approved design. The code so far holds the package scaffold (the
+package version and a CLI with `--version`), the data models except `Candidate`, and the
+config. This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -39,12 +39,19 @@ Notes:
 
 - Stage 1 builds queries from the taxonomy and the query templates in the sector config.
   About half of the queries are restricted to the seed domains.
-- Stage 3 drops every statement whose quote is not found in the page text.
-- Stage 4 uses agglomerative clustering with a distance threshold from the config.
+- Stage 3 drops every statement whose quote is not found in the page text. It also labels
+  each statement with a cost level (quantified, qualitative or none).
+- Stage 4 uses agglomerative clustering with a distance threshold from the config. Each
+  cluster carries a cost level, which feeds the preliminary score and decides whether
+  stage 5 adds a cost query.
 - Stage 5 asks an LLM for 2 existing-solutions queries per cluster, plus 1 cost query when
   the cluster has no quantified cost signal.
-- Stage 7 counts independent sources by grouping evidence items that share a domain or
-  have near-duplicate page text, then applies the card gates.
+- Stage 7 merges the evidence from the cluster members with the evidence found in search
+  pass 2, counts independent sources by grouping evidence items that share a domain or
+  have near-duplicate page text, then applies the card gates. Its output is a list of
+  `Candidate` models, each passed or rejected.
+- Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
+  cannot exist without a score.
 - Stages 3 and 6 run their LLM calls in a thread pool. The worker limit is set in the
   config.
 
@@ -101,7 +108,7 @@ opportunity-engine/
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls
 `stages`, and `stages` call `providers` through the interfaces. `models` and `config` are
-imported by all of them and import none of them.
+imported by all of them and import none of them, except that `config` imports `models`.
 
 ## Interfaces
 
@@ -110,32 +117,43 @@ imported by all of them and import none of them.
 | `SearchProvider` | `search(query: SearchQuery) -> list[SearchResult]` | Exa, replay (reads the cache only) |
 | `LLMProvider` | `complete(prompt, schema, model, effort) -> tuple[T, Usage]` | Anthropic. OpenAI-compatible endpoint as a stretch goal. |
 | `EmbeddingProvider` | `embed(texts: list[str]) -> list[list[float]]` | fastembed with `bge-small-en-v1.5` |
-| `Ranker` | `rank(cards: list[OpportunityCard]) -> list[OpportunityCard]` | evidence formula |
+| `Ranker` | `rank(candidates: list[Candidate]) -> list[OpportunityCard]` | evidence formula |
 
 - `LLMProvider.complete` takes a Pydantic class as `schema` and returns a validated
   instance of it, so every LLM stage has typed output.
-- The run config names the provider and the model for each stage.
-- The sector config is a Pydantic model with the taxonomy, the query templates, the seed
-  domains, the source-type map and the sector tags. A new sector is a new config file.
+- The run config names the provider, the model and the effort for each of the five LLM
+  stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
+  `synthesis`. It also holds the limits, the thresholds, the score weights and the LLM
+  cache switch. `configs/run.default.yaml` holds the default values.
+- The sector config is a Pydantic model with a name, a description, the taxonomy (the
+  value-chain stages), the query templates, the seed domains, the source-type map and the
+  sector tags. A new sector is a new config file.
+- The settings hold the API keys. They are read only from `.env`, and shell environment
+  variables are ignored.
+- The config hash covers the run config and the sector config, without the path fields
+  of the run config.
 
 ## Data models
 
 | Model | Holds |
 | --- | --- |
-| `SearchQuery` | query text, domain filter, date filter, the pass it belongs to |
+| `SearchQuery` | query text, domain filter, date filter, number of results, the pass it belongs to, and the cluster id for a pass-2 query |
 | `SearchResult` | URL, domain, title, published date, retrieved time, page text |
-| `PainStatement` | statement, actor, process, cost, quote, source URL, source type |
-| `Cluster` | canonical statement, actor, process, cost, member statements, preliminary score |
-| `SolutionCheck` | existing solutions, solution gap, cost signal, for one cluster |
-| `EvidenceItem` | URL, domain, quote, published date, source type, retrieved time |
-| `CostSignal` | level (quantified, qualitative, none), text, evidence reference |
+| `PainStatement` | statement, actor, process, cost, cost level, quote, source URL, source type |
+| `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score |
+| `SolutionCheck` | existing solutions, solution gap, cost signal and the evidence items found in pass 2, for one cluster |
+| `EvidenceItem` | id (a hash of the URL and the quote), URL, domain, quote, published date, source type, retrieved time |
+| `CostSignal` | level (quantified, qualitative, none), text, id of the evidence item |
 | `ExistingSolution` | name, URL, type, gap |
 | `ScoreBreakdown` | the three components, the weights and the total |
-| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12 |
+| `Candidate` | the card content with optional fields and no score, plus the gate that rejected it. Not implemented yet. |
+| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
 | `Usage` | input tokens, output tokens, cost and time for one call or one stage |
 
-The JSON schemas of the deliverable are exported from these models.
+Every model rejects unknown fields. Actor, process and cost are optional on
+`PainStatement`, `Cluster` and `Candidate`, and required on `OpportunityCard`. The JSON
+schemas of the deliverable are exported from these models.
 
 ## Run folder
 

@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-15
+Last updated: 2026-11-16
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what we decided, section 5 holds what is still open.
@@ -175,16 +175,21 @@ models through config. This also covers the API-or-local requirement from Flex.
 
 - Problem: `statement` (one sentence) plus `actor`, `process` and `cost`. A card with an
   empty field fails the granularity test (3.4).
-- Evidence item: `url`, `domain`, `quote`, `published_date`, `source_type`,
-  `retrieved_at`. The quote is verbatim, and the code checks that it appears in the
-  fetched page text. Items that fail the check are dropped.
+- The card model is strict: `actor`, `process`, `cost` and `score` are required, so the
+  exported JSON schema matches what a published card holds. A separate `Candidate` model
+  holds the same content with optional fields and the gate that rejected it. The ranker
+  turns the passed candidates into cards.
+- Evidence item: `id`, `url`, `domain`, `quote`, `published_date`, `source_type`,
+  `retrieved_at`. The `id` is the first 8 hex characters of a SHA-256 hash of the URL and
+  the quote. The quote is verbatim, and the code checks that it appears in the fetched
+  page text. Items that fail the check are dropped.
 - Independent sources: evidence items are grouped when they share a domain or when their
   page texts are near-duplicates (text overlap above a threshold in config). The count of
   groups is the number of independent sources. So one press release republished on five
   sites counts as one. Known weakness, to be stated in the limitations: articles that
   rewrite the same press release in their own words still count separately.
-- Cost signal: `level` (`quantified`, `qualitative` or `none`), `text`, and a reference to
-  the evidence item.
+- Cost signal: `level` (`quantified`, `qualitative` or `none`), `text`, and the `id` of
+  the evidence item that states it.
 - Existing solutions: a list of `name`, `url`, `type` (startup, product or research) and
   `gap`, plus an overall `solution_gap` (`open`, `partial` or `solved`). Solved cards stay
   in the run folder but are excluded from the ranked output.
@@ -224,7 +229,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   vendor marketing pages. Vendor pages are still used for the existing-solutions check.
 - Patents are skipped in phase 1. They belong to Technology Scouting.
 - The source type comes from a domain list in the sector config. For unknown domains the
-  extraction call fills it.
+  extraction call fills it, with `other` for a page that fits no type. Whether `other`
+  counts as evidence is still open.
 - The seed list is about 14 domains in the sector config: Plastics News, Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
@@ -240,6 +246,7 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Stage | Model | Estimate per run |
 | --- | --- | --- |
 | Pain point extraction, about 400 pages | Claude Haiku 5.5, low effort | $0.3 to $0.5 |
+| Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | under $0.05 |
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
 | Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | $1.0 to $1.5 |
 | Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
@@ -261,6 +268,9 @@ models through config. This also covers the API-or-local requirement from Flex.
 
 ### 3.16 Deduplication and clustering
 
+- Extraction labels each pain statement with a cost level (`quantified`, `qualitative`
+  or `none`), and each cluster carries a cost level too. Search pass 2 needs it before
+  the solutions check exists.
 - Each pain statement is embedded together with its actor and process.
 - Agglomerative clustering with a distance threshold from config groups the statements, so
   the number of clusters is not chosen in advance.
@@ -464,8 +474,8 @@ Update the status column at the end of every build stage.
 | # | Stage | Hours | Status |
 | --- | --- | --- | --- |
 | 1 | Scaffold and tooling | 1.5 | done |
-| 2 | Models and config | 2 | next |
-| 3 | Cache, run store, costs | 2 | |
+| 2 | Models and config | 2 | done |
+| 3 | Cache, run store, costs | 2 | next |
 | 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | |
 | 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | |
 | 6 | Queries and search stage | 1.5 | |

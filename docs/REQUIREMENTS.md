@@ -19,7 +19,7 @@ are backed by evidence.
 | F2 | A sector config file holds the taxonomy, the query templates, the seed domains, the source-type map and the sector tags. |
 | F3 | Search pass 1 runs the queries through a `SearchProvider` and caches the results on disk. |
 | F4 | Extraction returns pain statements per page. Each statement carries a verbatim quote, and the code verifies that the quote appears in the page text. |
-| F5 | Pain statements are clustered, and each cluster gets one canonical statement with an actor, a process and a cost. |
+| F5 | Pain statements are clustered, and each cluster gets one canonical statement with an actor, a process, a cost and a cost level. |
 | F6 | Search pass 2 and the existing-solutions and cost check run for the top K clusters. |
 | F7 | A cluster becomes a card only if it passes the card gates below. |
 | F8 | Cards are ranked by the evidence formula, show their score breakdown, and are cut at `max_cards`. The list is never padded. |

@@ -112,8 +112,8 @@ Date: 2026-11-14. Details: CONTEXT.md 3.11, 3.12.
   explainable and reproducible.
 - Downside: the rank measures evidence strength only. It ignores market size, feasibility
   and ROI, and the weights are set by hand.
-- Accepted because: those factors belong to Opportunity Scoring (phase 2), and with about
-  8 ground-truth items, tuning weights would be overfitting.
+- Accepted because: those factors belong to Opportunity Scoring (phase 2), and with only
+  11 ground-truth items, tuning weights would be overfitting.
 - If the project grew: I would replace the ranker with the phase 2 scorer behind the same
   interface, and fit the weights on review data.
 
@@ -307,11 +307,11 @@ Date: 2026-11-15. Details: CONTEXT.md 3.16.
 
 Date: 2026-11-15. Details: CONTEXT.md 3.17.
 
-- Chose: I chose recall on about 10 known pain points, precision from my own review of
+- Chose: I chose recall on 11 known pain points, precision from my own review of
   the top 10 cards, and consistency over 3 runs on the same cached search results, over a
   large labeled benchmark or an LLM judge alone, because no benchmark exists for this
   task and I am the only reviewer.
-- Downside: the ground truth is small and leans toward recycling, one reviewer is
+- Downside: the ground truth is small, one reviewer is
   subjective, and consistency does not include search variance.
 - Accepted because: each metric answers one clear question (does it find known problems,
   are the top cards usable, is it stable), and the whole evaluation costs about $10 to
@@ -386,3 +386,18 @@ Date: 2026-11-15. Details: CONTEXT.md 3.9.
   adding one later is easy.
 - If the project grew: I would choose a license together with the buyer, or MIT if the
   project stays a portfolio piece.
+
+## D29. A strict card model and a separate candidate model
+
+Date: 2026-11-16. Details: CONTEXT.md 3.12.
+
+- Chose: I chose a strict `OpportunityCard` (actor, process, cost and score are required)
+  plus a separate `Candidate` model with optional fields, over one loose card model that
+  also represents rejected candidates, because the JSON schema of the deliverable is
+  exported from the card model and must not say that these fields can be empty.
+- Downside: one more model, and the ranker now builds the cards from the passed
+  candidates, so its interface takes candidates and returns cards.
+- Accepted because: a card that reaches Flex is valid by construction, and a rejected
+  candidate can still be stored with the gate that rejected it.
+- If the project grew: I would version the card schema and publish it as a contract for
+  the systems that read the cards.
