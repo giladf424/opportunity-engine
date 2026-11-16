@@ -40,7 +40,8 @@ def run_data(**changes: Any) -> dict[str, Any]:
 
 
 def test_load_run_config(run: RunConfig) -> None:
-    assert run.search.provider == "replay"
+    assert run.search.provider == "exa"
+    assert run.search.replay is True
     assert run.llm.extraction.effort == "low"
     assert run.llm.synthesis.effort is None
     assert run.limits.max_cards == 4
@@ -53,10 +54,15 @@ def test_default_run_config_matches_decisions() -> None:
     run = load_run_config(ROOT / "configs" / "run.default.yaml")
 
     assert run.search.provider == "exa"
+    assert run.search.replay is False
     assert run.embedding.model == "BAAI/bge-small-en-v1.5"
     assert run.llm.extraction.model == "claude-haiku-5-5"
     assert run.llm.extraction.effort == "low"
     assert run.llm.cluster_statement.model == "claude-haiku-5-5"
+    assert run.llm.cluster_statement.effort == "low"
+    assert run.llm.pass2_queries.effort == "low"
+    assert run.llm.solutions_check.effort == "medium"
+    assert run.llm.synthesis.effort == "medium"
     assert run.llm.pass2_queries.model == "claude-haiku-5-5"
     assert run.llm.solutions_check.model == "claude-sonnet-5-5"
     assert run.llm.synthesis.model == "claude-sonnet-5-5"
@@ -122,7 +128,7 @@ def test_search_provider_needs_a_price() -> None:
     data = run_data()
     data["prices"]["search"] = {}
 
-    with pytest.raises(ValidationError, match="search provider without a price: replay"):
+    with pytest.raises(ValidationError, match="search provider without a price: exa"):
         RunConfig.model_validate(data)
 
 

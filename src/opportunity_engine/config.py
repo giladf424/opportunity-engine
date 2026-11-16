@@ -17,9 +17,14 @@ _PATH_FIELDS = {"sector_file", "runs_dir", "cache_dir"}
 
 
 class SearchConfig(StrictModel):
-    """Search provider selection."""
+    """Search provider selection.
+
+    With `replay` on, searches are answered only from the cache entries of `provider`,
+    and no search request is sent.
+    """
 
     provider: NonEmptyStr
+    replay: bool
 
 
 class EmbeddingConfig(StrictModel):
@@ -30,7 +35,7 @@ class EmbeddingConfig(StrictModel):
 
 
 class StageLLM(StrictModel):
-    """LLM selection for one stage. An `effort` of None means the provider default."""
+    """LLM selection for one stage. An `effort` of None means the default of the model."""
 
     provider: NonEmptyStr
     model: NonEmptyStr

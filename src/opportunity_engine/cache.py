@@ -32,7 +32,9 @@ def search_key(provider: str, query: SearchQuery) -> dict[str, Any]:
     }
 
 
-def llm_key(model: str, effort: str | None, prompt: str, schema: type[BaseModel]) -> dict[str, Any]:
+def llm_key(
+    model: str, effort: str | None, system: str, user: str, schema: type[BaseModel]
+) -> dict[str, Any]:
     """Return the cache key of an LLM call.
 
     The JSON schema of the response model is part of the key, so a changed response
@@ -41,7 +43,8 @@ def llm_key(model: str, effort: str | None, prompt: str, schema: type[BaseModel]
     return {
         "model": model,
         "effort": effort,
-        "prompt": prompt,
+        "system": system,
+        "user": user,
         "schema": schema.model_json_schema(),
     }
 

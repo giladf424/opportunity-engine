@@ -1,0 +1,63 @@
+"""Builds the providers that the run config names."""
+
+from pydantic import SecretStr
+
+from opportunity_engine.cache import DiskCache
+from opportunity_engine.config import RunConfig, Settings
+from opportunity_engine.providers import exa
+from opportunity_engine.providers.anthropic import AnthropicLLMProvider
+from opportunity_engine.providers.base import (
+    EmbeddingProvider,
+    LLMProvider,
+    MissingKeyError,
+    SearchProvider,
+)
+from opportunity_engine.providers.cached import CachedLLMProvider, CachedSearchProvider
+from opportunity_engine.providers.exa import ExaSearchProvider
+from opportunity_engine.providers.fastembed import FastembedProvider
+
+ANTHROPIC = "anthropic"
+FASTEMBED = "fastembed"
+
+
+def _key(secret: SecretStr | None, name: str) -> str:
+    """Return the value of an API key. A missing or empty key raises MissingKeyError."""
+    value = secret.get_secret_value() if secret is not None else ""
+    if not value:
+        raise MissingKeyError(f"{name} is not set in the env file")
+    return value
+
+
+def build_search_provider(run: RunConfig, settings: Settings, cache: DiskCache) -> SearchProvider:
+    """Return the search provider of a run, behind the search cache.
+
+    In replay mode the provider reads only the cache and needs no API key.
+    """
+    name = run.search.provider
+    if name != exa.PROVIDER_NAME:
+        raise ValueError(f"unknown search provider: {name}")
+    if run.search.replay:
+        return CachedSearchProvider(None, cache, name)
+    inner = ExaSearchProvider(_key(settings.exa_api_key, "EXA_API_KEY"), run.prices)
+    return CachedSearchProvider(inner, cache, name)
+
+
+def build_llm_provider(
+    name: str, run: RunConfig, settings: Settings, cache: DiskCache
+) -> LLMProvider:
+    """Return the LLM provider with the given name.
+
+    The provider sits behind the LLM cache, unless the run turns the LLM cache off.
+    """
+    if name != ANTHROPIC:
+        raise ValueError(f"unknown LLM provider: {name}")
+    inner = AnthropicLLMProvider(_key(settings.anthropic_api_key, "ANTHROPIC_API_KEY"), run.prices)
+    return CachedLLMProvider(inner, cache) if run.llm_cache else inner
+
+
+def build_embedding_provider(run: RunConfig) -> EmbeddingProvider:
+    """Return the embedding provider of a run. Its model files live in the cache folder."""
+    name = run.embedding.provider
+    if name != FASTEMBED:
+        raise ValueError(f"unknown embedding provider: {name}")
+    return FastembedProvider(run.embedding.model, run.cache_dir / FASTEMBED)

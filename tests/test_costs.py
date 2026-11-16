@@ -40,8 +40,8 @@ def test_default_prices_match_the_price_list() -> None:
 
 
 def test_search_cost(prices: Prices) -> None:
-    assert search_cost(prices, "replay") == pytest.approx(0.01)
-    assert search_cost(prices, "replay", 40) == pytest.approx(0.4)
+    assert search_cost(prices, "exa") == pytest.approx(0.01)
+    assert search_cost(prices, "exa", 40) == pytest.approx(0.4)
 
 
 def test_unknown_names_raise(prices: Prices) -> None:

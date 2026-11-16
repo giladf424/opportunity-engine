@@ -6,12 +6,13 @@ cache_dir: .cache
 
 search:
   provider: exa
+  replay: false   # true answers searches only from the cache
 
 embedding:
   provider: fastembed
   model: BAAI/bge-small-en-v1.5
 
-# effort: null means the provider default.
+# effort: null means the default of the model. The values below are untuned.
 llm:
   extraction:
     provider: anthropic
@@ -20,19 +21,19 @@ llm:
   cluster_statement:
     provider: anthropic
     model: claude-haiku-5-5
-    effort: null
+    effort: low
   pass2_queries:
     provider: anthropic
     model: claude-haiku-5-5
-    effort: null
+    effort: low
   solutions_check:
     provider: anthropic
     model: claude-sonnet-5-5
-    effort: null
+    effort: medium
   synthesis:
     provider: anthropic
     model: claude-sonnet-5-5
-    effort: null
+    effort: medium
 
 limits:
   results_per_query: 10
@@ -70,6 +71,5 @@ prices:
       output_per_mtok: 20.0
   search:
     exa: 0.007
-    replay: 0.0
 
 llm_cache: true

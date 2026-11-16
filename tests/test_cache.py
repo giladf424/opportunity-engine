@@ -132,23 +132,26 @@ def test_search_key_changes_with_what_changes_the_results() -> None:
     assert search_key("exa", make_query(num_results=5)) != base
 
 
-def test_llm_key_changes_with_model_effort_prompt_and_schema() -> None:
-    base = llm_key("fake-small", "low", "prompt", Answer)
+def test_llm_key_changes_with_model_effort_prompts_and_schema() -> None:
+    base = llm_key("fake-small", "low", "system", "user", Answer)
 
-    assert llm_key("fake-small", "low", "prompt", Answer) == base
-    assert llm_key("fake-large", "low", "prompt", Answer) != base
-    assert llm_key("fake-small", None, "prompt", Answer) != base
-    assert llm_key("fake-small", "low", "other prompt", Answer) != base
-    assert llm_key("fake-small", "low", "prompt", LongerAnswer) != base
+    assert llm_key("fake-small", "low", "system", "user", Answer) == base
+    assert llm_key("fake-large", "low", "system", "user", Answer) != base
+    assert llm_key("fake-small", None, "system", "user", Answer) != base
+    assert llm_key("fake-small", "low", "other system", "user", Answer) != base
+    assert llm_key("fake-small", "low", "system", "other user", Answer) != base
+    assert llm_key("fake-small", "low", "user", "system", Answer) != base
+    assert llm_key("fake-small", "low", "system", "user", LongerAnswer) != base
 
 
 def test_keys_work_with_the_cache(tmp_path: Path) -> None:
     cache = DiskCache(tmp_path)
     answer = Answer(text="hello")
+    key = llm_key("fake-small", "low", "system", "user", Answer)
 
-    cache.put(LLM_NAMESPACE, llm_key("fake-small", "low", "prompt", Answer), answer.model_dump())
+    cache.put(LLM_NAMESPACE, key, answer.model_dump())
     cache.put(SEARCH_NAMESPACE, search_key("exa", make_query()), [])
 
-    cached = cache.get(LLM_NAMESPACE, llm_key("fake-small", "low", "prompt", Answer))
+    cached = cache.get(LLM_NAMESPACE, key)
     assert Answer.model_validate(cached) == answer
     assert cache.get(SEARCH_NAMESPACE, search_key("exa", make_query())) == []

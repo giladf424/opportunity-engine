@@ -3,7 +3,8 @@ runs_dir: runs
 cache_dir: .cache
 
 search:
-  provider: replay
+  provider: exa
+  replay: true
 
 embedding:
   provider: fake
@@ -57,6 +58,6 @@ prices:
       input_per_mtok: 3.0
       output_per_mtok: 15.0
   search:
-    replay: 0.01
+    exa: 0.01
 
 llm_cache: false
