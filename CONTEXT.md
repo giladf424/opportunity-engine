@@ -230,6 +230,18 @@ models through config. This also covers the API-or-local requirement from Flex.
   price only when the response has none.
 - A run has about 40 pass-1 queries and up to 75 pass-2 queries. About half of pass 1 is
   restricted to the seed domains, and half is open web.
+- Pass-1 query texts come from the query templates in the sector config. A template with
+  the `{stage}` placeholder gives one text per value-chain stage, and a template without
+  it is one text as written, for topics that are not tied to one stage. Each text is
+  issued twice: once on the open web, and once restricted to all seed domains in one
+  filter.
+- Pages with less than `min_page_chars` characters of text (default 700, an untuned
+  placeholder) are dropped before extraction and counted. This removes paywall teasers
+  and landing pages.
+- A query that still fails after the retries is recorded and skipped. The search stage
+  stops the run only when every query fails. In replay mode a query that is not in the
+  cache always stops the run.
+- A domain in the source-type list also covers its subdomains.
 - Evidence sources count toward a card: industry press, trade associations, government and
   EU reports, academic papers, NGO reports and company reports.
 - Lead-only sources can surface a pain point but do not count as evidence: forums and
@@ -253,16 +265,22 @@ models through config. This also covers the API-or-local requirement from Flex.
     characters of 16 pages were read.
   - Length: trade press pages have a median of about 4,000 characters. Institution
     pages are much longer (OECD median about 31,000, longest about 90,600, which is
-    about 22K tokens).
+    about 22K tokens). The same OECD chapter came back under two URLs.
   - `published_date`: filled on all 99 results of the 10 queries with a date filter,
     and on 4 of 10 results of the one query without a filter (mostly vendor pages).
-  - PDFs: no result was a PDF, also on sites that publish reports as PDFs. Reports
-    arrive only through their HTML pages or through news about them. This goes into
-    the limitations.
-  - plasticsnews.com is paywalled: its pages come back as teasers of 250 to 640
-    characters. Whether it stays in the seed list is open (build stage 13).
-  - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`), so the
-    source-type lookup and the grouping by domain must match subdomains.
+  - PDFs: none of the 109 results was a PDF, also on sites that publish reports as
+    PDFs. Exa's support chat says that search can return PDFs with their extracted
+    text, and the SDK has no filter or category for them. So in these queries reports
+    arrived only through their HTML pages or through news about them. Exa's advice is
+    to name the document type in the query text (for example "report PDF" with the
+    topic and the year), with no guarantee. The text of a returned PDF may be partial.
+  - plasticsnews.com is paywalled: its pages come back as 250 to 640 characters that
+    hold the headline, a photo caption, the byline and a promotion line for another
+    article, with no article body. Whether it stays in the seed list is open (build
+    stage 13).
+  - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`). The
+    source-type lookup matches them. The grouping of sources by domain must do the
+    same (build stage 10).
   - Trade press domains also carry vendor content (`ptonline.com/products/...`). How
     such pages get their source type is open (build stage 7).
   - Relevance depends strongly on the query wording: from about 2 to 10 on-topic
@@ -524,8 +542,8 @@ Update the status column at the end of every build stage.
 | 3 | Cache, run store, costs | 2 | done |
 | 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | done |
 | 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | done |
-| 6 | Queries and search stage | 1.5 | next |
-| 7 | Extraction and quote check | 3 | |
+| 6 | Queries and search stage | 1.5 | done |
+| 7 | Extraction and quote check | 3 | next |
 | 8 | Clustering | 3 | |
 | 9 | Pass 2 and solutions check | 3 | |
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | |
@@ -540,6 +558,14 @@ Update the status column at the end of every build stage.
 
 - Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
   checks, memory review, commit draft.
+- To do in stage 15, on the first real run (raise both at the start of the stage):
+  - Tune `min_page_chars`. The default of 700 is an untuned placeholder: the shortest
+    real page in the smoke test had 716 characters and the longest teaser 637.
+  - Measure the domain spread of the seed-restricted queries. If a few strong domains
+    take most of the results, switch from one seed filter to one filter per source
+    type.
+  - Try query templates that name the document type ("report PDF"), and check whether
+    PDF reports then appear in the results.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 - `EXA_API_KEY` must be in `.env` before stage 5.

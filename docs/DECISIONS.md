@@ -431,3 +431,18 @@ Date: 2026-11-16. Details: CONTEXT.md 3.15.
   wrong.
 - If the project grew: I would log the refusal rate per source, and add a fallback only
   if it turns out to hide real pain points.
+
+## D32. One seed filter per query
+
+Date: 2026-11-17. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to restrict each seed query to all seed domains in one filter, over one
+  filter per source type (press, associations, institutions), because the engine then
+  returns the most relevant trusted pages for each query text, and the number of
+  queries stays at two per text.
+- Downside: a few strong domains can take most of the 10 results, as in the smoke test,
+  so weaker seed domains may rarely appear.
+- Accepted because: I have no data yet on whether this happens across many different
+  query texts, and the spread is measured on the first real run.
+- If the project grew: I would split the filter by source type, or cap the results per
+  domain.

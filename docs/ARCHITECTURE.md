@@ -7,7 +7,8 @@ interfaces, the data models and the run folder. What the system must do is in
 
 Status: this is the approved design. The code so far holds the package scaffold (the
 package version and a CLI with `--version`), the data models except `Candidate`, the
-config, the cache, the run store, the usage tracking and the providers. This document is updated in the same change as the code it describes.
+config, the cache, the run store, the usage tracking, the providers, and pipeline
+stages 1 and 2 (query generation and search). This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -38,7 +39,14 @@ sits behind an interface, and the config selects the implementation for each sta
 Notes:
 
 - Stage 1 builds queries from the taxonomy and the query templates in the sector config.
-  About half of the queries are restricted to the seed domains.
+  A template with the `{stage}` placeholder gives one text per value-chain stage, and a
+  template without it gives one text as written. Each text becomes two queries: one on
+  the open web and one restricted to the seed domains.
+- Stage 2 runs the queries in a thread pool and returns a `SearchOutcome`: the results
+  per query, the failed queries, and the number of results dropped for having less text
+  than `min_page_chars`. A failed query is skipped, and the stage raises only when every
+  query fails. The outcome gives the unique pages by URL, the pages per cluster for
+  pass 2, and the `PageRecord` list for the run folder. Stage 5 uses the same function.
 - Stage 3 drops every statement whose quote is not found in the page text. It also labels
   each statement with a cost level (quantified, qualitative or none).
 - Stage 4 uses agglomerative clustering with a distance threshold from the config. Each
@@ -52,7 +60,7 @@ Notes:
   `Candidate` models, each passed or rejected.
 - Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
   cannot exist without a score.
-- Stages 3 and 6 run their LLM calls in a thread pool. The worker limit is set in the
+- Stages 2, 3, 5 and 6 run their calls in a thread pool. The worker limit is set in the
   config.
 
 ## Repository layout
@@ -139,7 +147,8 @@ imported by all of them and import none of them, except that `config` imports `m
 - The run config names the provider, the model and the effort for each of the five LLM
   stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
   `synthesis`. It also holds the limits, the discovery start date, the thresholds, the
-  score weights, the prices and the LLM cache switch. A config that names a model or a
+  score weights, the prices and the LLM cache switch. `SectorConfig.source_type_for`
+  returns the source type of a domain, and a listed domain also covers its subdomains. A config that names a model or a
   search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
 - The sector config is a Pydantic model with a name, a description, the taxonomy (the
   value-chain stages), the query templates, the seed domains, the source-type map and the
@@ -155,6 +164,7 @@ imported by all of them and import none of them, except that `config` imports `m
 | --- | --- |
 | `SearchQuery` | query text, domain filter, date filter, number of results, the pass it belongs to, and the cluster id for a pass-2 query |
 | `SearchResult` | URL, domain, title, published date, retrieved time, page text |
+| `PageRecord` | a page without its text: URL, domain, title, published date, retrieved time, text length, source type when the domain is known, the query texts that returned it, and the cluster ids of pass 2 |
 | `PainStatement` | statement, actor, process, cost, cost level, quote, source URL, source type |
 | `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score |
 | `SolutionCheck` | existing solutions, solution gap, cost signal and the evidence items found in pass 2, for one cluster |
@@ -179,7 +189,7 @@ schemas of the deliverable are exported from these models.
 runs/<run_id>/
   config.yaml            snapshot of the run config and the sector config, with the config hash
   01_queries.jsonl
-  02_pages.jsonl         URL and metadata; the page text stays in the cache
+  02_pages.jsonl         one PageRecord per unique URL; the page text stays in the cache
   03_statements.jsonl
   04_clusters.jsonl
   05_pass2_pages.jsonl
