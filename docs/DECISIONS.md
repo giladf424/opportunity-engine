@@ -401,3 +401,18 @@ Date: 2026-11-16. Details: CONTEXT.md 3.12.
   candidate can still be stored with the gate that rejected it.
 - If the project grew: I would version the card schema and publish it as a contract for
   the systems that read the cards.
+
+## D30. An absolute start date for discovery
+
+Date: 2026-11-16. Details: CONTEXT.md 3.14.
+
+- Chose: I chose an absolute start date in the config for the discovery search, over a
+  rolling "last 3 years" window computed on the run day, because the start date is part
+  of the search cache key, and a date that moves every day would make every rerun pay
+  for search again.
+- Downside: the window does not move by itself. Someone has to update the date in the
+  config, or old results slowly leave the 3-year range.
+- Accepted because: a cached rerun that makes no API call is a requirement, and the
+  date is one line in the config.
+- If the project grew: I would keep the rolling window for scheduled runs, and round
+  the start date to the month, so the cache still works within a month.

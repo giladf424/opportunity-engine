@@ -43,7 +43,7 @@ A cluster becomes a card only if all four hold. The thresholds are set in the co
 | --- | --- |
 | Cost | A fresh run costs at most $5. The target is $3.5. |
 | Run time | A fresh run takes at most 30 minutes. A fully cached rerun takes under 2 minutes and makes no API call. |
-| Reproducibility | A fully cached rerun gives an identical `cards.json`. |
+| Reproducibility | A fully cached rerun gives an identical `cards.json`, apart from the run id and the timestamp on each card. |
 | Configurability | Providers, models, thresholds, score weights, K, `max_cards` and the date range are set in the config, not in code. |
 | Tests | The test suite runs with no network access and no paid API. |
 | Secrets | API keys are read only from `.env`. They are never logged, printed or committed. |
@@ -61,7 +61,7 @@ Outputs, all inside the run folder:
 - `cards.json`: the ranked Opportunity Cards. This is the machine-readable deliverable.
 - `summary.md`: the same cards in readable form.
 - One JSONL file per stage, including every candidate that a gate rejected.
-- `usage.json`: tokens, cost and time per stage.
+- `usage.json`: calls, tokens, cost and wall time per stage.
 
 ## Acceptance criteria
 

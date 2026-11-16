@@ -6,8 +6,8 @@ interfaces, the data models and the run folder. What the system must do is in
 [DECISIONS.md](DECISIONS.md).
 
 Status: this is the approved design. The code so far holds the package scaffold (the
-package version and a CLI with `--version`), the data models except `Candidate`, and the
-config. This document is updated in the same change as the code it describes.
+package version and a CLI with `--version`), the data models except `Candidate`, the
+config, the cache, the run store and the usage tracking. This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -123,8 +123,9 @@ imported by all of them and import none of them, except that `config` imports `m
   instance of it, so every LLM stage has typed output.
 - The run config names the provider, the model and the effort for each of the five LLM
   stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
-  `synthesis`. It also holds the limits, the thresholds, the score weights and the LLM
-  cache switch. `configs/run.default.yaml` holds the default values.
+  `synthesis`. It also holds the limits, the discovery start date, the thresholds, the
+  score weights, the prices and the LLM cache switch. A config that names a model or a
+  search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
 - The sector config is a Pydantic model with a name, a description, the taxonomy (the
   value-chain stages), the query templates, the seed domains, the source-type map and the
   sector tags. A new sector is a new config file.
@@ -149,7 +150,9 @@ imported by all of them and import none of them, except that `config` imports `m
 | `Candidate` | the card content with optional fields and no score, plus the gate that rejected it. Not implemented yet. |
 | `OpportunityCard` | the card fields listed in CONTEXT.md 3.12. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
-| `Usage` | input tokens, output tokens, cost and time for one call or one stage |
+| `Usage` | paid calls, cached calls, input tokens, output tokens, cost and call time, for one call or summed over many |
+| `StageUsage` | the summed usage of one stage and its wall time |
+| `RunUsage` | the usage of every stage and the total. This is the content of `usage.json`. |
 
 Every model rejects unknown fields. Actor, process and cost are optional on
 `PainStatement`, `Cluster` and `Candidate`, and required on `OpportunityCard`. The JSON
@@ -159,7 +162,7 @@ schemas of the deliverable are exported from these models.
 
 ```
 runs/<run_id>/
-  config.yaml            snapshot of the run config and the sector config
+  config.yaml            snapshot of the run config and the sector config, with the config hash
   01_queries.jsonl
   02_pages.jsonl         URL and metadata; the page text stays in the cache
   03_statements.jsonl
@@ -169,20 +172,39 @@ runs/<run_id>/
   07_candidates.jsonl    every candidate, with the gate that rejected it
   cards.json
   summary.md
-  usage.json             tokens, cost and time per stage
+  usage.json             calls, tokens, cost and wall time per stage
 ```
 
-Each JSONL line is one Pydantic model. The final run is copied to `data/sample_run/` and
+Each JSONL line is one Pydantic model. The run id is the UTC start time, for example
+`20261116-153000`, and creating a run folder that already exists is an error. The final run is copied to `data/sample_run/` and
 committed, without page text.
 
 ## Cache
 
-- Search results are cached by provider and query. LLM responses are cached by model and
-  prompt hash.
-- The cache lives in `.cache/`, is shared by all runs, and is git-ignored.
-- A run with a full cache makes no API call and gives an identical `cards.json`.
-- The LLM cache can be turned off for a run while the search cache stays on. The
-  consistency metric uses this.
+- The cache lives in `.cache/`, is shared by all runs, and is git-ignored. Each entry is
+  one JSON file under `.cache/search/` or `.cache/llm/`, named by the hash of its key,
+  and it holds the key next to the value.
+- The search key holds the provider, the query text, the domain filter, the start date
+  and the number of results. It leaves out the search pass and the cluster id, so the
+  same query from two clusters is paid once.
+- The LLM key holds the model, the effort, the prompt and the JSON schema of the
+  response model.
+- Entries are written under a temporary name and then renamed, so threads never read a
+  half-written file. An unreadable entry counts as a miss.
+- A run with a full cache makes no API call and gives an identical `cards.json`, apart
+  from `run.run_id` and `run.timestamp` on each card.
+- The LLM cache can be turned off for a run while the search cache stays on. The run
+  then neither reads nor writes LLM entries. The consistency metric uses this.
+
+## Usage and budget
+
+- Every call adds a `Usage` to the `UsageTracker` under its stage name. A cache hit adds
+  a cached call with no cost.
+- The cost of a call comes from the prices in the run config.
+- The tracker measures the wall time of each stage separately from the call time,
+  because calls run in parallel.
+- `check_budget` raises `BudgetExceededError` when the estimated spend is above
+  `max_cost_usd`.
 
 ## Extension points for phase 2
 

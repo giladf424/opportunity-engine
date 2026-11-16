@@ -5,7 +5,8 @@ evidence-backed Opportunity Cards. Phase 1 covers Market Need Discovery for the 
 and plastics sector.
 
 Status: design approved, implementation in progress. The package currently contains the
-scaffold, the data models and the config. The pipeline itself is not built yet.
+scaffold, the data models, the config, the cache, the run store and the usage tracking.
+The pipeline itself is not built yet.
 
 ## Requirements
 

@@ -237,7 +237,9 @@ models through config. This also covers the API-or-local requirement from Flex.
   Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. Each one is
   checked in the Exa smoke test.
 - Date range: the last 3 years for discovery, and no date limit for the existing-solutions
-  check.
+  check. The config holds the discovery range as an absolute start date
+  (`discovery_start_date`, default 2023-11-16), because a start date computed from the
+  run day would change the search cache key every day.
 - To test first: a 5-query Exa smoke test (about $0.04) for text quality, PDF reports and
   whether `published_date` is filled.
 
@@ -257,7 +259,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   shows visibly better cards.
 - No Batch API in phase 1, because results can take up to an hour.
 - Every LLM call returns a Pydantic model through structured outputs, and is cached on
-  disk by model and prompt hash.
+  disk. The cache key holds the model, the effort, the prompt and the JSON schema of the
+  response, so a changed response model does not match an old entry.
 - The current Claude models do not accept a temperature setting. Reproducibility rests on
   the on-disk cache, and the consistency metric measures the rest.
 - There is no separate relevance filter. Extraction runs on every page, and an irrelevant
@@ -327,9 +330,17 @@ models through config. This also covers the API-or-local requirement from Flex.
 - A fresh run costs at most $5 (target $3.5) and takes at most 30 minutes. A run stops
   when its estimated spend passes `max_cost_usd` from config.
 - A fully cached rerun makes no API call, takes under 2 minutes, and gives an identical
-  `cards.json`.
+  `cards.json`, apart from `run.run_id` and `run.timestamp` on each card. The run
+  metadata stays on every card, so a card copied out of the file can still be traced to
+  its run and config.
 - The LLM cache can be turned off per run while the search cache stays on, for the
-  consistency metric.
+  consistency metric. Off means that the run neither reads nor writes LLM entries, so
+  the consistency runs do not replace the entries of an earlier run.
+- The prices for the spend estimate live in the run config, per model and per search
+  provider. A config that names a model or a search provider without a price is
+  rejected.
+- `usage.json` holds, per stage, the paid calls, the cached calls, the tokens, the cost
+  and the wall time.
 - The full requirements list (F1 to F12, A1 to A7) is in docs/REQUIREMENTS.md.
 
 ### 3.18 Storage and report
@@ -475,8 +486,8 @@ Update the status column at the end of every build stage.
 | --- | --- | --- | --- |
 | 1 | Scaffold and tooling | 1.5 | done |
 | 2 | Models and config | 2 | done |
-| 3 | Cache, run store, costs | 2 | next |
-| 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | |
+| 3 | Cache, run store, costs | 2 | done |
+| 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | next |
 | 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | |
 | 6 | Queries and search stage | 1.5 | |
 | 7 | Extraction and quote check | 3 | |

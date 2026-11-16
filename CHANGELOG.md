@@ -15,3 +15,7 @@ All notable changes to this project are documented in this file. The format foll
 - Run config, sector config and settings, with YAML loaders and a stable config hash. API
   keys are read only from `.env`.
 - `configs/run.default.yaml` with the default run config.
+- On-disk cache for search results and LLM responses.
+- Run folder reader and writer.
+- Usage tracking per stage, call costs from the prices in the run config, and a budget
+  check.
