@@ -217,12 +217,42 @@ class RunMetadata(StrictModel):
 
 
 class Usage(StrictModel):
-    """Tokens, cost and wall time of one call or one stage."""
+    """Calls, tokens, cost and call time of one call, or the sum over many calls.
 
+    `calls` counts the calls sent to a provider, and `cached_calls` counts the calls
+    answered from the cache. `seconds` is the sum of the call durations.
+    """
+
+    calls: int = Field(default=0, ge=0)
+    cached_calls: int = Field(default=0, ge=0)
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
     cost_usd: float = Field(default=0.0, ge=0.0)
     seconds: float = Field(default=0.0, ge=0.0)
+
+    def __add__(self, other: "Usage") -> "Usage":
+        return Usage(
+            calls=self.calls + other.calls,
+            cached_calls=self.cached_calls + other.cached_calls,
+            input_tokens=self.input_tokens + other.input_tokens,
+            output_tokens=self.output_tokens + other.output_tokens,
+            cost_usd=self.cost_usd + other.cost_usd,
+            seconds=self.seconds + other.seconds,
+        )
+
+
+class StageUsage(StrictModel):
+    """Summed usage of one stage, with the wall time the stage took."""
+
+    usage: Usage = Field(default_factory=Usage)
+    wall_seconds: float = Field(default=0.0, ge=0.0)
+
+
+class RunUsage(StrictModel):
+    """Usage of a run: one entry per stage, in the order the stages ran, and the total."""
+
+    stages: dict[str, StageUsage]
+    total: StageUsage
 
 
 class OpportunityCard(StrictModel):

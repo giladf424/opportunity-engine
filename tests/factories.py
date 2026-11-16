@@ -1,0 +1,89 @@
+"""Builders of valid models, shared by the tests."""
+
+from datetime import UTC, date, datetime
+
+from opportunity_engine.models import (
+    CostLevel,
+    CostSignal,
+    EvidenceItem,
+    ExistingSolution,
+    OpportunityCard,
+    PainStatement,
+    RunMetadata,
+    ScoreBreakdown,
+    SolutionGap,
+    SolutionType,
+    SourceType,
+)
+
+NOW = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
+URL = "https://widgetnews.example/black-widgets"
+QUOTE = "Sorters lose about 120 EUR per tonne of black widgets."
+
+
+def make_evidence(url: str = URL, quote: str = QUOTE) -> EvidenceItem:
+    return EvidenceItem(
+        url=url,
+        domain="widgetnews.example",
+        quote=quote,
+        published_date=date(2025, 3, 1),
+        source_type=SourceType.INDUSTRY_PRESS,
+        retrieved_at=NOW,
+    )
+
+
+def make_statement() -> PainStatement:
+    return PainStatement(
+        statement="Recyclers cannot sort black widgets.",
+        actor="recyclers",
+        process="optical sorting",
+        cost="120 EUR per tonne",
+        cost_level=CostLevel.QUANTIFIED,
+        quote=QUOTE,
+        source_url=URL,
+        source_type=SourceType.INDUSTRY_PRESS,
+    )
+
+
+def make_score() -> ScoreBreakdown:
+    return ScoreBreakdown(
+        sources=0.4, cost=1.0, gap=0.5, w_sources=0.4, w_cost=0.3, w_gap=0.3, total=0.61
+    )
+
+
+def make_card() -> OpportunityCard:
+    evidence = make_evidence()
+    other = make_evidence(url="https://widgets.example.org/report", quote="Black widgets end up")
+    return OpportunityCard(
+        id="c01",
+        title="Black widgets are not sortable",
+        statement="Recyclers cannot sort black widgets.",
+        actor="recyclers",
+        process="optical sorting",
+        cost="120 EUR per tonne",
+        evidence=[evidence, other],
+        independent_sources=2,
+        cost_signal=CostSignal(
+            level=CostLevel.QUANTIFIED, text="120 EUR per tonne", evidence_id=evidence.id
+        ),
+        existing_solutions=[
+            ExistingSolution(
+                name="SortCo",
+                url="https://sortco.example",
+                type=SolutionType.STARTUP,
+                gap="Works only on rigid widgets.",
+            )
+        ],
+        solution_gap=SolutionGap.PARTIAL,
+        affected_actors=["recyclers", "brand owners"],
+        value_chain_stage="recycling",
+        sector_tags=["widgets"],
+        why_now="New sorting rules start in 2027.",
+        score=make_score(),
+        run=RunMetadata(
+            run_id="20261116-120000",
+            timestamp=NOW,
+            config_hash="0123456789abcdef",
+            models={"extraction": "fake-small"},
+        ),
+    )

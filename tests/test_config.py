@@ -1,5 +1,6 @@
 """Tests for the run config, the sector config, the settings and the config hash."""
 
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -63,7 +64,11 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.limits.top_k_clusters == 25
     assert run.limits.max_cards == 15
     assert run.limits.max_cost_usd == 5.0
-    assert run.limits.discovery_lookback_years == 3
+    assert run.limits.discovery_start_date == date(2023, 11, 16)
+    assert run.prices.llm["claude-haiku-5-5"].input_per_mtok == 0.10
+    assert run.prices.llm["claude-haiku-5-5"].long_prompt_tokens == 100_000
+    assert run.prices.llm["claude-sonnet-5-5"].output_per_mtok == 10.0
+    assert run.prices.search["exa"] == 0.007
     assert run.thresholds.min_independent_sources == 2
     assert (run.weights.sources, run.weights.cost, run.weights.gap) == (0.4, 0.3, 0.3)
     assert run.llm_cache is True
@@ -102,6 +107,30 @@ def test_limits_must_be_positive() -> None:
     data["limits"]["max_cards"] = 0
 
     with pytest.raises(ValidationError, match="max_cards"):
+        RunConfig.model_validate(data)
+
+
+def test_every_model_needs_a_price() -> None:
+    data = run_data()
+    del data["prices"]["llm"]["fake-large"]
+
+    with pytest.raises(ValidationError, match="models without a price: fake-large"):
+        RunConfig.model_validate(data)
+
+
+def test_search_provider_needs_a_price() -> None:
+    data = run_data()
+    data["prices"]["search"] = {}
+
+    with pytest.raises(ValidationError, match="search provider without a price: replay"):
+        RunConfig.model_validate(data)
+
+
+def test_long_prompt_tier_must_be_complete() -> None:
+    data = run_data()
+    del data["prices"]["llm"]["fake-small"]["long_output_per_mtok"]
+
+    with pytest.raises(ValidationError, match="all three long fields"):
         RunConfig.model_validate(data)
 
 

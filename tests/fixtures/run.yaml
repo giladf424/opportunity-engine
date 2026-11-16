@@ -33,7 +33,7 @@ limits:
   max_cards: 4
   max_cost_usd: 0.5
   workers: 2
-  discovery_lookback_years: 3
+  discovery_start_date: 2023-11-16
 
 thresholds:
   cluster_distance: 0.4
@@ -44,5 +44,19 @@ weights:
   sources: 0.5
   cost: 0.25
   gap: 0.25
+
+prices:
+  llm:
+    fake-small:
+      input_per_mtok: 1.0
+      output_per_mtok: 5.0
+      long_prompt_tokens: 1000
+      long_input_per_mtok: 2.0
+      long_output_per_mtok: 10.0
+    fake-large:
+      input_per_mtok: 3.0
+      output_per_mtok: 15.0
+  search:
+    replay: 0.01
 
 llm_cache: false

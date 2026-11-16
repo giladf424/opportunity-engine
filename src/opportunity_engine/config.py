@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+from datetime import date
 from pathlib import Path
 from typing import Any, Self
 
@@ -54,7 +55,7 @@ class Limits(StrictModel):
     max_cards: int = Field(gt=0)
     max_cost_usd: float = Field(gt=0.0)
     workers: int = Field(gt=0)
-    discovery_lookback_years: int = Field(gt=0)
+    discovery_start_date: date
 
 
 class Thresholds(StrictModel):
@@ -79,6 +80,38 @@ class ScoreWeights(StrictModel):
         return self
 
 
+class LLMPrice(StrictModel):
+    """Price of one LLM in USD per 1M tokens.
+
+    The optional long-prompt tier applies to a call whose input is longer than
+    `long_prompt_tokens`.
+    """
+
+    input_per_mtok: float = Field(ge=0.0)
+    output_per_mtok: float = Field(ge=0.0)
+    long_prompt_tokens: int | None = Field(default=None, gt=0)
+    long_input_per_mtok: float | None = Field(default=None, ge=0.0)
+    long_output_per_mtok: float | None = Field(default=None, ge=0.0)
+
+    @model_validator(mode="after")
+    def _long_tier_is_complete(self) -> Self:
+        tier = (self.long_prompt_tokens, self.long_input_per_mtok, self.long_output_per_mtok)
+        if any(value is None for value in tier) and any(value is not None for value in tier):
+            raise ValueError("the long-prompt tier needs all three long fields")
+        return self
+
+
+class Prices(StrictModel):
+    """Prices used for the spend estimate.
+
+    `llm` maps a model name to its price, and `search` maps a search provider name to
+    its price in USD per request.
+    """
+
+    llm: dict[str, LLMPrice]
+    search: dict[str, float]
+
+
 class RunConfig(StrictModel):
     """Everything that defines a run, except the sector content and the API keys."""
 
@@ -91,7 +124,24 @@ class RunConfig(StrictModel):
     limits: Limits
     thresholds: Thresholds
     weights: ScoreWeights
+    prices: Prices
     llm_cache: bool
+
+    @model_validator(mode="after")
+    def _every_paid_name_has_a_price(self) -> Self:
+        stages = (
+            self.llm.extraction,
+            self.llm.cluster_statement,
+            self.llm.pass2_queries,
+            self.llm.solutions_check,
+            self.llm.synthesis,
+        )
+        missing = sorted({stage.model for stage in stages} - set(self.prices.llm))
+        if missing:
+            raise ValueError(f"models without a price: {', '.join(missing)}")
+        if self.search.provider not in self.prices.search:
+            raise ValueError(f"search provider without a price: {self.search.provider}")
+        return self
 
 
 class SectorConfig(StrictModel):
