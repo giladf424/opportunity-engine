@@ -219,8 +219,15 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Exa is the only live search provider in phase 1. Its search call returns the page text
   with the results, so the pipeline has no separate fetch-and-clean stage.
 - Two implementations sit behind `SearchProvider`: Exa, and a replay provider that reads
-  the on-disk cache. Tests and the notebook use the replay provider. A second live
-  provider (for example Tavily) is added only if time remains.
+  the on-disk cache. Replay is a mode of the configured provider (`search.replay: true`),
+  because the cache entries are stored under the name of the provider that wrote them.
+  In replay mode no request is sent, no API key is needed, and a query that is not in the
+  cache is an error. Tests and the notebook use replay. A second live provider (for
+  example Tavily) is added only if time remains.
+- The Exa request asks for the full page text with no length cap. How long pages are
+  handled in extraction is still open.
+- The spend estimate uses the cost that Exa reports in each response, and the configured
+  price only when the response has none.
 - A run has about 40 pass-1 queries and up to 75 pass-2 queries. About half of pass 1 is
   restricted to the seed domains, and half is open web.
 - Evidence sources count toward a card: industry press, trade associations, government and
@@ -255,12 +262,22 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Embeddings | local `bge-small-en-v1.5` through `fastembed` on CPU | free |
 
 - The models are set per stage in config. The estimates are assumptions, not measured.
+- The effort is set per stage in config too: `low` for extraction, the cluster statement
+  and the pass-2 queries, and `medium` for the solutions check and the synthesis. Without
+  it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the thinking tokens are
+  billed as output. The values are untuned.
+- An LLM call takes a system prompt (the instructions) and a user message (the page or
+  the cluster), so untrusted web text never sits in the same string as the instructions.
+- The server-side refusal fallback is not used. A refused or cut-off call raises an error
+  that carries its usage, and the stage that called decides what to do (for extraction:
+  skip the page). API errors such as a wrong key stop the run.
 - Claude Opus 5.5 is used for the final run only if a comparison on 5 cards (about $1)
   shows visibly better cards.
 - No Batch API in phase 1, because results can take up to an hour.
 - Every LLM call returns a Pydantic model through structured outputs, and is cached on
-  disk. The cache key holds the model, the effort, the prompt and the JSON schema of the
-  response, so a changed response model does not match an old entry.
+  disk. The cache key holds the model, the effort, the system prompt, the user message
+  and the JSON schema of the response, so a changed response model does not match an old
+  entry.
 - The current Claude models do not accept a temperature setting. Reproducibility rests on
   the on-disk cache, and the consistency metric measures the rest.
 - There is no separate relevance filter. Extraction runs on every page, and an irrelevant
@@ -487,8 +504,8 @@ Update the status column at the end of every build stage.
 | 1 | Scaffold and tooling | 1.5 | done |
 | 2 | Models and config | 2 | done |
 | 3 | Cache, run store, costs | 2 | done |
-| 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | next |
-| 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | |
+| 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | done |
+| 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | next |
 | 6 | Queries and search stage | 1.5 | |
 | 7 | Extraction and quote check | 3 | |
 | 8 | Clustering | 3 | |

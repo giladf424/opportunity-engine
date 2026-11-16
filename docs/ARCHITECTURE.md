@@ -7,7 +7,7 @@ interfaces, the data models and the run folder. What the system must do is in
 
 Status: this is the approved design. The code so far holds the package scaffold (the
 package version and a CLI with `--version`), the data models except `Candidate`, the
-config, the cache, the run store and the usage tracking. This document is updated in the same change as the code it describes.
+config, the cache, the run store, the usage tracking and the providers. This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -98,7 +98,7 @@ opportunity-engine/
 | `pipeline.py` | `run_discovery`: the stage order, the progress callback and the budget stop. |
 | `stages/` | One module per stage: `queries`, `search`, `extract`, `cluster`, `solutions`, `cards`. A stage is a function from input models to output models. |
 | `ranking.py` | The `Ranker` interface and the evidence ranker. |
-| `providers/` | The provider interfaces and their implementations, plus the registry that maps a config name to a class. |
+| `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names. |
 | `prompts/` | One prompt file per LLM stage. |
 | `cache.py` | The on-disk cache for search results and LLM responses. |
 | `runstore.py` | Reading and writing the run folder. |
@@ -114,13 +114,28 @@ imported by all of them and import none of them, except that `config` imports `m
 
 | Interface | Method | Phase 1 implementations |
 | --- | --- | --- |
-| `SearchProvider` | `search(query: SearchQuery) -> list[SearchResult]` | Exa, replay (reads the cache only) |
-| `LLMProvider` | `complete(prompt, schema, model, effort) -> tuple[T, Usage]` | Anthropic. OpenAI-compatible endpoint as a stretch goal. |
+| `SearchProvider` | `search(query: SearchQuery) -> tuple[list[SearchResult], Usage]` | Exa, and replay of the Exa cache entries |
+| `LLMProvider` | `complete(system, user, schema, model, effort) -> tuple[T, Usage]` | Anthropic. OpenAI-compatible endpoint as a stretch goal. |
 | `EmbeddingProvider` | `embed(texts: list[str]) -> list[list[float]]` | fastembed with `bge-small-en-v1.5` |
 | `Ranker` | `rank(candidates: list[Candidate]) -> list[OpportunityCard]` | evidence formula |
 
 - `LLMProvider.complete` takes a Pydantic class as `schema` and returns a validated
-  instance of it, so every LLM stage has typed output.
+  instance of it, so every LLM stage has typed output. The instructions go in `system`
+  and the untrusted text (a page or a cluster) in `user`.
+- A refusal, a cut-off answer or an answer that does not fit the schema raises
+  `LLMError`, which carries the usage of the failed call. API errors are not caught.
+- The Exa provider asks for the full page text, drops results without text, and retries
+  a rate limit or a server error with a growing delay. Other failures raise
+  `SearchError`.
+- The cache is not part of the real providers. `CachedSearchProvider` and
+  `CachedLLMProvider` wrap them, answer from the cache first, and report a cache hit as
+  one cached call with no cost. When the run turns the LLM cache off, the registry
+  returns the LLM provider without its wrapper.
+- With `search.replay: true` the registry builds a `CachedSearchProvider` with no real
+  provider behind it. It needs no API key, and a query that is not in the cache raises
+  `CacheMissError`.
+- The fastembed model is loaded on the first call, and its files live in
+  `.cache/fastembed/`.
 - The run config names the provider, the model and the effort for each of the five LLM
   stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
   `synthesis`. It also holds the limits, the discovery start date, the thresholds, the
@@ -187,8 +202,8 @@ committed, without page text.
 - The search key holds the provider, the query text, the domain filter, the start date
   and the number of results. It leaves out the search pass and the cluster id, so the
   same query from two clusters is paid once.
-- The LLM key holds the model, the effort, the prompt and the JSON schema of the
-  response model.
+- The LLM key holds the model, the effort, the system prompt, the user message and the
+  JSON schema of the response model.
 - Entries are written under a temporary name and then renamed, so threads never read a
   half-written file. An unreadable entry counts as a miss.
 - A run with a full cache makes no API call and gives an identical `cards.json`, apart
@@ -200,7 +215,9 @@ committed, without page text.
 
 - Every call adds a `Usage` to the `UsageTracker` under its stage name. A cache hit adds
   a cached call with no cost.
-- The cost of a call comes from the prices in the run config.
+- The cost of an LLM call comes from its tokens and the prices in the run config. The
+  cost of a search is the cost that Exa reports in the response, or the configured price
+  when the response has none.
 - The tracker measures the wall time of each stage separately from the call time,
   because calls run in parallel.
 - `check_budget` raises `BudgetExceededError` when the estimated spend is above

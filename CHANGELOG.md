@@ -19,3 +19,5 @@ All notable changes to this project are documented in this file. The format foll
 - Run folder reader and writer.
 - Usage tracking per stage, call costs from the prices in the run config, and a budget
   check.
+- Providers for the Claude API, Exa search and local fastembed embeddings, with cache
+  wrappers and a replay mode that answers searches only from the cache.

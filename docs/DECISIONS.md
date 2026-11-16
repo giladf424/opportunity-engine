@@ -416,3 +416,18 @@ Date: 2026-11-16. Details: CONTEXT.md 3.14.
   date is one line in the config.
 - If the project grew: I would keep the rolling window for scheduled runs, and round
   the start date to the month, so the cache still works within a month.
+
+## D31. No refusal fallback, and a failed call is a skipped item
+
+Date: 2026-11-16. Details: CONTEXT.md 3.15.
+
+- Chose: I chose to treat a refused or cut-off LLM call as a failed item that the stage
+  skips and counts, over the server-side fallback that reruns a refused request on
+  another model, because every stage must run on the model that the config names.
+- Downside: a page that the model refuses is lost for that run, and nothing retries it
+  on a second model.
+- Accepted because: the input is trade press about plastics, so refusals should be
+  rare, and a silent model switch would make the cost and the model record of a run
+  wrong.
+- If the project grew: I would log the refusal rate per source, and add a fallback only
+  if it turns out to hide real pain points.
