@@ -241,14 +241,32 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The seed list is about 14 domains in the sector config: Plastics News, Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
-  Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. Each one is
-  checked in the Exa smoke test.
+  Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. All 14
+  return results from Exa (smoke test below).
 - Date range: the last 3 years for discovery, and no date limit for the existing-solutions
   check. The config holds the discovery range as an absolute start date
   (`discovery_start_date`, default 2023-11-16), because a start date computed from the
   run day would change the search cache key every day.
-- To test first: a 5-query Exa smoke test (about $0.04) for text quality, PDF reports and
-  whether `published_date` is filled.
+- Exa smoke test, run on 2026-11-16: 11 requests, 109 pages, $0.077.
+  - Cost: $0.007 per request with 10 results and full text.
+  - Text: clean in the printed samples (title, byline, article body). Only the first
+    characters of 16 pages were read.
+  - Length: trade press pages have a median of about 4,000 characters. Institution
+    pages are much longer (OECD median about 31,000, longest about 90,600, which is
+    about 22K tokens).
+  - `published_date`: filled on all 99 results of the 10 queries with a date filter,
+    and on 4 of 10 results of the one query without a filter (mostly vendor pages).
+  - PDFs: no result was a PDF, also on sites that publish reports as PDFs. Reports
+    arrive only through their HTML pages or through news about them. This goes into
+    the limitations.
+  - plasticsnews.com is paywalled: its pages come back as teasers of 250 to 640
+    characters. Whether it stays in the seed list is open (build stage 13).
+  - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`), so the
+    source-type lookup and the grouping by domain must match subdomains.
+  - Trade press domains also carry vendor content (`ptonline.com/products/...`). How
+    such pages get their source type is open (build stage 7).
+  - Relevance depends strongly on the query wording: from about 2 to 10 on-topic
+    results out of 10.
 
 ### 3.15 Model per stage
 
@@ -505,8 +523,8 @@ Update the status column at the end of every build stage.
 | 2 | Models and config | 2 | done |
 | 3 | Cache, run store, costs | 2 | done |
 | 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | done |
-| 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | next |
-| 6 | Queries and search stage | 1.5 | |
+| 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | done |
+| 6 | Queries and search stage | 1.5 | next |
 | 7 | Extraction and quote check | 3 | |
 | 8 | Clustering | 3 | |
 | 9 | Pass 2 and solutions check | 3 | |
