@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import string
 from datetime import date
 from pathlib import Path
 from typing import Any, Self
@@ -59,6 +60,7 @@ class Limits(StrictModel):
     top_k_clusters: int = Field(gt=0)
     max_cards: int = Field(gt=0)
     max_cost_usd: float = Field(gt=0.0)
+    min_page_chars: int = Field(ge=0)
     workers: int = Field(gt=0)
     discovery_start_date: date
 
@@ -149,8 +151,20 @@ class RunConfig(StrictModel):
         return self
 
 
+STAGE_PLACEHOLDER = "stage"
+
+
+def template_has_stage(template: str) -> bool:
+    """Return True when a query template contains the `{stage}` placeholder."""
+    return any(field == STAGE_PLACEHOLDER for _, field, _, _ in string.Formatter().parse(template))
+
+
 class SectorConfig(StrictModel):
-    """Sector-specific content: taxonomy, query templates, sources and tags."""
+    """Sector-specific content: taxonomy, query templates, sources and tags.
+
+    A query template may contain the `{stage}` placeholder, which is filled with each
+    value-chain stage. A template without it is one query as written.
+    """
 
     name: NonEmptyStr
     description: NonEmptyStr
@@ -166,6 +180,34 @@ class SectorConfig(StrictModel):
         if missing:
             raise ValueError(f"seed domains without a source type: {', '.join(missing)}")
         return self
+
+    @model_validator(mode="after")
+    def _templates_use_only_the_stage_placeholder(self) -> Self:
+        for template in self.query_templates:
+            try:
+                fields = [field for _, field, _, _ in string.Formatter().parse(template)]
+            except ValueError as error:
+                raise ValueError(f"query template with unbalanced braces: {template}") from error
+            unknown = sorted({field for field in fields if field not in (None, STAGE_PLACEHOLDER)})
+            if unknown:
+                raise ValueError(f"query template with an unknown placeholder: {template}")
+        return self
+
+    def source_type_for(self, domain: str) -> SourceType | None:
+        """Return the source type of a domain, or None when the domain is not listed.
+
+        A listed domain also covers its subdomains. When several listed domains match,
+        the longest one wins.
+        """
+        host = domain.lower()
+        matches = [
+            listed
+            for listed in self.source_types
+            if host == listed.lower() or host.endswith("." + listed.lower())
+        ]
+        if not matches:
+            return None
+        return self.source_types[max(matches, key=len)]
 
 
 class Settings(BaseSettings):

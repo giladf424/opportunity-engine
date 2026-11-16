@@ -14,6 +14,7 @@ from opportunity_engine.models import (
     CostSignal,
     EvidenceItem,
     OpportunityCard,
+    PageRecord,
     PainStatement,
     ScoreBreakdown,
     SearchPass,
@@ -162,6 +163,34 @@ def test_search_result_round_trip() -> None:
 
     assert result.published_date is None
     assert SearchResult.model_validate_json(result.model_dump_json()) == result
+
+
+def test_page_record_round_trip() -> None:
+    record = PageRecord(
+        url=URL,
+        domain="widgetnews.example",
+        title="Black widgets",
+        retrieved_at=NOW,
+        text_chars=1500,
+        query_texts=["widget sorting problems"],
+    )
+
+    assert record.source_type is None
+    assert record.cluster_ids == []
+    assert PageRecord.model_validate_json(record.model_dump_json()) == record
+    assert "text" not in record.model_dump()
+
+
+def test_page_record_needs_a_query() -> None:
+    with pytest.raises(ValidationError, match="query_texts"):
+        PageRecord(
+            url=URL,
+            domain="widgetnews.example",
+            title="",
+            retrieved_at=NOW,
+            text_chars=0,
+            query_texts=[],
+        )
 
 
 def test_pain_statement_allows_missing_granularity_fields() -> None:

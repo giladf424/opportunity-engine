@@ -95,6 +95,25 @@ class SearchResult(StrictModel):
     text: str
 
 
+class PageRecord(StrictModel):
+    """A fetched page without its text, as written to the run folder.
+
+    `source_type` is set when the sector config knows the domain. `query_texts` holds
+    the queries that returned the page, and `cluster_ids` the clusters it was fetched
+    for in search pass 2.
+    """
+
+    url: NonEmptyStr
+    domain: NonEmptyStr
+    title: str
+    published_date: date | None = None
+    retrieved_at: AwareDatetime
+    text_chars: int = Field(ge=0)
+    source_type: SourceType | None = None
+    query_texts: list[str] = Field(min_length=1)
+    cluster_ids: list[str] = Field(default_factory=list)
+
+
 class PainStatement(StrictModel):
     """One pain point extracted from one page, with the quote that supports it."""
 

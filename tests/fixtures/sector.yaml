@@ -6,6 +6,7 @@ value_chain_stages:
 query_templates:
   - "{stage} problems in widget making"
   - "widget {stage} cost increase"
+  - "widget makers skilled labor shortage"
 seed_domains:
   - widgetnews.example
   - widgets.example.org

@@ -40,6 +40,7 @@ limits:
   top_k_clusters: 25
   max_cards: 15
   max_cost_usd: 5.0
+  min_page_chars: 700           # shorter pages are dropped, untuned placeholder
   workers: 4                    # untuned placeholder
   discovery_start_date: 2023-11-16   # absolute, so cached reruns hit the search cache
 

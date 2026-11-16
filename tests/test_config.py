@@ -15,6 +15,7 @@ from opportunity_engine.config import (
     load_run_config,
     load_sector_config,
     load_settings,
+    template_has_stage,
 )
 from opportunity_engine.models import SourceType
 
@@ -70,6 +71,7 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.limits.top_k_clusters == 25
     assert run.limits.max_cards == 15
     assert run.limits.max_cost_usd == 5.0
+    assert run.limits.min_page_chars == 700
     assert run.limits.discovery_start_date == date(2023, 11, 16)
     assert run.prices.llm["claude-haiku-5-5"].input_per_mtok == 0.10
     assert run.prices.llm["claude-haiku-5-5"].long_prompt_tokens == 100_000
@@ -143,7 +145,7 @@ def test_long_prompt_tier_must_be_complete() -> None:
 def test_load_sector_config(sector: SectorConfig) -> None:
     assert sector.name == "widgets"
     assert sector.value_chain_stages == ["production", "recycling"]
-    assert len(sector.query_templates) == 2
+    assert len(sector.query_templates) == 3
     assert sector.source_types["widgetforum.example"] is SourceType.FORUM
 
 
@@ -161,6 +163,58 @@ def test_sector_rejects_unknown_source_type(sector: SectorConfig) -> None:
 
     with pytest.raises(ValidationError, match="source_types"):
         SectorConfig.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    ("template", "message"),
+    [
+        ("{topic} problems", "unknown placeholder"),
+        ("{} problems", "unknown placeholder"),
+        ("{stage} and {topic}", "unknown placeholder"),
+        ("{stage problems", "unbalanced braces"),
+    ],
+)
+def test_sector_rejects_bad_query_template(
+    sector: SectorConfig, template: str, message: str
+) -> None:
+    data = sector.model_dump(mode="json")
+    data["query_templates"].append(template)
+
+    with pytest.raises(ValidationError, match=message):
+        SectorConfig.model_validate(data)
+
+
+def test_template_has_stage() -> None:
+    assert template_has_stage("{stage} problems") is True
+    assert template_has_stage("widget makers skilled labor shortage") is False
+
+
+@pytest.mark.parametrize(
+    ("domain", "expected"),
+    [
+        ("widgetnews.example", SourceType.INDUSTRY_PRESS),
+        ("WidgetNews.example", SourceType.INDUSTRY_PRESS),
+        ("prod.widgetnews.example", SourceType.INDUSTRY_PRESS),
+        ("a.b.widgets.example.org", SourceType.TRADE_ASSOCIATION),
+        ("notwidgetnews.example", None),
+        ("example", None),
+        ("unknown.example", None),
+    ],
+)
+def test_source_type_for_matches_subdomains(
+    sector: SectorConfig, domain: str, expected: SourceType | None
+) -> None:
+    assert sector.source_type_for(domain) is expected
+
+
+def test_source_type_for_prefers_the_longest_match(sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["source_types"]["shop.widgetnews.example"] = "vendor_marketing"
+    changed = SectorConfig.model_validate(data)
+
+    assert changed.source_type_for("shop.widgetnews.example") is SourceType.VENDOR_MARKETING
+    assert changed.source_type_for("eu.shop.widgetnews.example") is SourceType.VENDOR_MARKETING
+    assert changed.source_type_for("news.widgetnews.example") is SourceType.INDUSTRY_PRESS
 
 
 def test_loader_rejects_non_mapping(tmp_path: Path) -> None:
