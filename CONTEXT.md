@@ -1,9 +1,9 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-16
+Last updated: 2026-11-17
 
 This file is the single source of truth for the project background and decisions.
-Section 3 holds what we decided, section 5 holds what is still open.
+Section 3 holds what I decided, section 5 holds what is still open.
 
 ## 1. Project
 
@@ -16,8 +16,8 @@ Section 3 holds what we decided, section 5 holds what is still open.
   venture around the match.
 - Three ways they create value: new ventures, product innovation, and operational
   transformation.
-- Our contact is Pini Kamri, the chairman. We can ask him questions, but he is not always
-  available, so we decide on our own whenever we can.
+- My contact is Pini Kamri, the chairman. I can ask him questions, but he is not always
+  available, so I decide on my own whenever I can.
 
 ### 1.2 The course project
 
@@ -27,7 +27,7 @@ Section 3 holds what we decided, section 5 holds what is still open.
   structures, scouts or scores industrial opportunities in construction, polymers/plastics
   or energy.
 
-### 1.3 Our scope
+### 1.3 My scope
 
 - Solo project.
 - Sector: polymers / plastics.
@@ -44,9 +44,9 @@ Section 3 holds what we decided, section 5 holds what is still open.
   be built around.
 - After the engine, Flex validates the candidates with the industry itself. If the need
   holds, they build a venture. If not, they drop it.
-- Cross-sector: after we find a need in one sector, they want to check whether the same
+- Cross-sector: after I find a need in one sector, they want to check whether the same
   need exists in other sectors, because that increases the market size. Pini prefers a
-  fully abstract engine that we apply to plastics first and to other sectors later (he
+  fully abstract engine that I apply to plastics first and to other sectors later (he
   also mentioned food).
 - Search and synthesis should be separate stages, possibly with different models. The
   model that searches best is not necessarily the one that synthesizes best. He mentioned
@@ -55,12 +55,12 @@ Section 3 holds what we decided, section 5 holds what is still open.
   economic assessment.
 - When the engine starts, the user chooses whether to use paid API calls or open-source /
   local models. Working without APIs is also fine.
-- He asked which platform we would use and mentioned AWS as an option.
+- He asked which platform I would use and mentioned AWS as an option.
 - Working language and sources: English.
-- If we also build the other two tasks (Technology Scouting, Opportunity Scoring) they
+- If I also build the other two tasks (Technology Scouting, Opportunity Scoring) they
   will be happy, but the focus is Market Need Discovery.
 - He promised to send sources, the Opportunity Card template, example JSON, scoring
-  criteria and known pain points. Nothing arrived, so we proceed without them.
+  criteria and known pain points. Nothing arrived, so I proceed without them.
 
 ## 3. Decisions
 
@@ -74,16 +74,16 @@ Section 3 holds what we decided, section 5 holds what is still open.
   goal in phase 1, see 3.15). A cheap relevance filter before extraction, with Jev as one
   candidate, stays a phase 2 option (see 5.4).
 - The design must make phase 2 an extension, not a rewrite (see 3.8).
-- The project is standalone. We do not coordinate interfaces with other teams.
+- The project is standalone. I do not coordinate interfaces with other teams.
 - The deadline is in the week of 2026-11-16 (between 2026-11-16 and 2026-11-19, exact
-  date to be set with the lecturer). We prefer the simplest option that meets 3.3 and
-  mark the rest as phase 2. We give time estimates when relevant.
+  date to be set with the lecturer). I prefer the simplest option that meets 3.3 and
+  mark the rest as phase 2. I give time estimates when relevant.
 - Phase 1 runs locally (laptop, WSL). Cloud deployment (for example AWS) is phase 2.
 
-### 3.2 Materials we create ourselves
+### 3.2 Materials I create myself
 
 - The source corpus: a seed of 10-15 sources and its expansion, including which source
-  types we trust. The committed corpus holds URLs, metadata and short quotes. Full page
+  types I trust. The committed corpus holds URLs, metadata and short quotes. Full page
   text stays in a git-ignored cache, because the repo may be public.
 - The Opportunity Card template and the JSON input/output schemas.
 - Mock data if needed, and a ground-truth set of known pain points (3.5).
@@ -111,9 +111,9 @@ measurable cost.
 
 ### 3.5 Ground truth
 
-We build a small set of known, well-documented polymer pain points (like the black plastic
+I build a small set of known, well-documented polymer pain points (like the black plastic
 example). The pipeline should rediscover them. If it does not, something is broken. This
-set also gives us a recall metric for the evaluation.
+set also gives me a recall metric for the evaluation.
 
 ### 3.6 Existing-solutions check is part of the core
 
@@ -124,7 +124,7 @@ already solve. Regulation checks and market sizing stay optional for phase 2.
 ### 3.7 Search, then synthesize
 
 Retrieval and reasoning are separate stages. Each model and each search engine sits behind
-an interface, so we can swap the provider per stage and switch between paid APIs and local
+an interface, so I can swap the provider per stage and switch between paid APIs and local
 models through config. This also covers the API-or-local requirement from Flex.
 
 ### 3.8 Prototype form and extension points
@@ -144,15 +144,15 @@ models through config. This also covers the API-or-local requirement from Flex.
 ### 3.9 Constraints from Flex
 
 - No tool constraints, except the API-or-local option.
-- No confidentiality limits on what we send to external APIs.
-- We may publish the project (GitHub, portfolio).
+- No confidentiality limits on what I send to external APIs.
+- I may publish the project (GitHub, portfolio).
 - The repo has no license file for now, so all rights are reserved while the code can
   still be public. This keeps a later sale possible.
 
 ### 3.10 Output size
 
-- "Extract and cluster 10-15 pain points" in the brief describes the deliverable we
-  present, not what every run must emit (our reading, not confirmed by Flex).
+- "Extract and cluster 10-15 pain points" in the brief describes the deliverable I
+  present, not what every run must emit (my reading, not confirmed by Flex).
 - The number of cards is a config parameter (`max_cards`, default 15), not a constant.
 - The pipeline never pads. If fewer candidates pass the evidence thresholds, it returns
   fewer cards.
@@ -474,12 +474,12 @@ stays an option for phase 2, as a new stage before extraction. The notes below a
 for that.
 
 What it is: a hosted "decision model" launched on 2026-09-15. It does not generate text.
-We send it a state (text or JSON) and typed questions, and it returns probabilities:
+I send it a state (text or JSON) and typed questions, and it returns probabilities:
 yes/no, one choice out of up to 255 options, or a score on a scale of 2 to 10 levels.
 It is API-only, has a Python SDK (`typesafe-sdk`), costs $0.042 per 1M input tokens
 (output is free), answers in about 100 ms, and has a default context of about 64K tokens.
 
-Possible uses in our pipeline:
+Possible uses in my pipeline:
 - Relevance filter: "Does this page describe an industrial pain point in polymers?"
   (yes/no), before the expensive extraction step.
 - Classification: value-chain stage of a pain point, or source type.
@@ -487,12 +487,12 @@ Possible uses in our pipeline:
 - Phase 2: "How relevant is this need to sector X?" (score) for the cross-sector check.
 
 Concerns:
-- Cost is not a reason at our scale. Filtering 200 pages of about 4K tokens is about
+- Cost is not a reason at my scale. Filtering 200 pages of about 4K tokens is about
   $0.03 with Jev and about $0.08 with Haiku 5.5. The gain would be speed, not money.
-- Reported sensitivity to steering text inside the input. Our input is arbitrary web
+- Reported sensitivity to steering text inside the input. My input is arbitrary web
   pages, including marketing pages written to persuade.
 - Reported bias toward the first option in a Choice question.
-- It returns no explanation, while our cards must be explainable. So it fits only
+- It returns no explanation, while my cards must be explainable. So it fits only
   filtering and routing, never card writing.
 - Accuracy claims come mostly from the vendor. One third-party review reported 72.5% on a
   200-item benchmark, against 84.0% for Claude Fable 5.1.
@@ -500,7 +500,7 @@ Concerns:
   pricing page. Check typesafe.ai before planning around it.
 
 Possible role in phase 2: one implementation of a `Classifier` interface for a relevance
-filter, compared against Haiku on our own labeled sample.
+filter, compared against Haiku on my own labeled sample.
 
 ### 5.5 Opportunity Card and JSON schemas
 
@@ -568,7 +568,6 @@ Update the status column at the end of every build stage.
     PDF reports then appear in the results.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
-- `EXA_API_KEY` must be in `.env` before stage 5.
 
 ## Appendix A: Project brief (full text)
 

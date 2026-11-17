@@ -11,8 +11,8 @@ and the full project brief. Read it before planning any work.
 - Do not build phase 2 features (cross-sector search, Technology Scouting, Opportunity
   Scoring, web UI) unless I ask. Do keep the extension points described in CONTEXT.md.
 - When we make a design decision, propose the matching update to CONTEXT.md (section 3),
-  so it stays the single source of truth. Move the item out of section 5 when it is
-  decided.
+  so it stays the single source of truth. When an item in section 5 is decided, replace
+  its text with a pointer to the section 3 entry ("Decided, see 3.x.").
 
 ## Decision log
 
@@ -26,7 +26,8 @@ and the full project brief. Read it before planning any work.
   a new entry.
 - A factual correction that does not change the decision (for example an outdated
   number) is edited in place.
-- Entries are written in first person ("I chose"), in plain words I can say out loud.
+- Entries are written in first person ("I chose"), in plain words I can say out loud
+  (exception to the global impersonal-voice rule).
 
 ## Proposals
 
@@ -77,7 +78,7 @@ and the full project brief. Read it before planning any work.
 ## Secrets
 
 - API keys live only in `.env` at the repo root. It is git-ignored and loaded by the
-  Python code (python-dotenv or pydantic-settings).
+  Python code through pydantic-settings.
 - Never export API keys in the shell or in ~/.bashrc. ANTHROPIC_API_KEY in particular must
   not be set in the shell, otherwise Claude Code may bill its own usage to the API budget.
 - Never print, log or commit a key, and never read `.env` into the conversation.
@@ -90,7 +91,7 @@ and the full project brief. Read it before planning any work.
   for my approval.
 - Tests never call paid APIs. Use recorded fixtures or fake providers.
 - During development, run with small limits (few queries, few pages) and cache raw search
-  and fetch results on disk, so reruns do not pay twice.
+  results and LLM responses on disk, so reruns do not pay twice.
 
 ## Architecture guardrails
 
