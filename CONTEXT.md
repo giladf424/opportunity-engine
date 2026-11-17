@@ -75,8 +75,7 @@ Section 3 holds what I decided, section 5 holds what is still open.
   candidate, stays a phase 2 option (see 5.4).
 - The design must make phase 2 an extension, not a rewrite (see 3.8).
 - The project is standalone. I do not coordinate interfaces with other teams.
-- The deadline is in the week of 2026-11-16 (between 2026-11-16 and 2026-11-19, exact
-  date to be set with the lecturer). I prefer the simplest option that meets 3.3 and
+- The deadline is 2026-11-19. I prefer the simplest option that meets 3.3 and
   mark the rest as phase 2. I give time estimates when relevant.
 - Phase 1 runs locally (laptop, WSL). Cloud deployment (for example AWS) is phase 2.
 

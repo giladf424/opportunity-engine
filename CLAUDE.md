@@ -28,6 +28,8 @@ and the full project brief. Read it before planning any work.
   number) is edited in place.
 - Entries are written in first person ("I chose"), in plain words I can say out loud
   (exception to the global impersonal-voice rule).
+- When a prompt in `src/opportunity_engine/prompts/` changes, add an entry to
+  docs/PROMPT_HISTORY.md in the same change.
 
 ## Proposals
 
@@ -53,6 +55,7 @@ and the full project brief. Read it before planning any work.
   - docs/ARCHITECTURE.md: how the code is built.
   - README.md: how to install and run.
   - CHANGELOG.md: what changed per version.
+  - docs/PROMPT_HISTORY.md: every prompt version, why it changed, and what it measured.
 - When a change touches a stage, a module, an interface, a data model or the run folder,
   update docs/ARCHITECTURE.md in the same change.
 - CHANGELOG.md follows Keep a Changelog and SemVer. Add a line under "Unreleased" for
