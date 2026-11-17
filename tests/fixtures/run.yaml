@@ -36,6 +36,9 @@ limits:
   min_page_chars: 100
   workers: 2
   discovery_start_date: 2023-11-16
+  max_chunk_chars: 400
+  min_quote_chars: 10
+  max_quote_chars: 120
 
 thresholds:
   cluster_distance: 0.4

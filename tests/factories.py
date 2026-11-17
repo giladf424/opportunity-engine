@@ -39,7 +39,7 @@ def make_statement() -> PainStatement:
         process="optical sorting",
         cost="120 EUR per tonne",
         cost_level=CostLevel.QUANTIFIED,
-        quote=QUOTE,
+        quotes=[QUOTE],
         source_url=URL,
         source_type=SourceType.INDUSTRY_PRESS,
     )

@@ -73,6 +73,9 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.limits.max_cost_usd == 5.0
     assert run.limits.min_page_chars == 700
     assert run.limits.discovery_start_date == date(2023, 11, 16)
+    assert run.limits.max_chunk_chars == 40000
+    assert run.limits.min_quote_chars == 30
+    assert run.limits.max_quote_chars == 500
     assert run.prices.llm["claude-haiku-5-5"].input_per_mtok == 0.10
     assert run.prices.llm["claude-haiku-5-5"].long_prompt_tokens == 100_000
     assert run.prices.llm["claude-sonnet-5-5"].output_per_mtok == 10.0
@@ -115,6 +118,14 @@ def test_limits_must_be_positive() -> None:
     data["limits"]["max_cards"] = 0
 
     with pytest.raises(ValidationError, match="max_cards"):
+        RunConfig.model_validate(data)
+
+
+def test_quote_limits_must_be_ordered() -> None:
+    data = run_data()
+    data["limits"]["min_quote_chars"] = 200
+
+    with pytest.raises(ValidationError, match="min_quote_chars"):
         RunConfig.model_validate(data)
 
 

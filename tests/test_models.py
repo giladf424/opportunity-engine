@@ -197,12 +197,21 @@ def test_pain_statement_allows_missing_granularity_fields() -> None:
     statement = PainStatement(
         statement="Widgets are wasted.",
         cost_level=CostLevel.NONE,
-        quote=QUOTE,
+        quotes=[QUOTE],
         source_url=URL,
         source_type=SourceType.OTHER,
     )
 
     assert (statement.actor, statement.process, statement.cost) == (None, None, None)
+
+
+@pytest.mark.parametrize("quotes", [[], ["a", "b", "c", "d"], [""]])
+def test_pain_statement_needs_one_to_three_non_empty_quotes(quotes: list[str]) -> None:
+    data = make_statement().model_dump(mode="json")
+    data["quotes"] = quotes
+
+    with pytest.raises(ValidationError, match="quotes"):
+        PainStatement.model_validate(data)
 
 
 def test_enum_rejects_unknown_value() -> None:

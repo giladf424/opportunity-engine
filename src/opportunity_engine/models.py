@@ -34,6 +34,10 @@ class SourceType(StrEnum):
     OTHER = "other"
 
 
+LEAD_ONLY_SOURCE_TYPES = frozenset({SourceType.FORUM, SourceType.VENDOR_MARKETING})
+"""Source types that can surface a pain point but do not count as evidence."""
+
+
 class CostLevel(StrEnum):
     """How concretely a source states the cost or impact of a pain point."""
 
@@ -115,14 +119,14 @@ class PageRecord(StrictModel):
 
 
 class PainStatement(StrictModel):
-    """One pain point extracted from one page, with the quote that supports it."""
+    """One pain point extracted from one page, with 1 to 3 verbatim excerpts that support it."""
 
     statement: NonEmptyStr
     actor: str | None = None
     process: str | None = None
     cost: str | None = None
     cost_level: CostLevel
-    quote: str = Field(min_length=1)
+    quotes: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1, max_length=3)
     source_url: NonEmptyStr
     source_type: SourceType
 

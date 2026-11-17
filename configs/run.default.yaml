@@ -43,6 +43,9 @@ limits:
   min_page_chars: 700           # shorter pages are dropped, untuned placeholder
   workers: 4                    # untuned placeholder
   discovery_start_date: 2023-11-16   # absolute, so cached reruns hit the search cache
+  max_chunk_chars: 40000        # longer pages are split for extraction, untuned placeholder
+  min_quote_chars: 30           # untuned placeholder
+  max_quote_chars: 500          # untuned placeholder
 
 thresholds:
   cluster_distance: 0.35        # cosine distance, untuned placeholder

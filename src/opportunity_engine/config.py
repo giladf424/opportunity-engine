@@ -54,7 +54,11 @@ class LLMStages(StrictModel):
 
 
 class Limits(StrictModel):
-    """Size, cost and concurrency limits of a run."""
+    """Size, cost and concurrency limits of a run.
+
+    A page longer than `max_chunk_chars` is sent to extraction in several parts. A quote
+    shorter than `min_quote_chars` or longer than `max_quote_chars` is rejected.
+    """
 
     results_per_query: int = Field(gt=0)
     top_k_clusters: int = Field(gt=0)
@@ -63,6 +67,15 @@ class Limits(StrictModel):
     min_page_chars: int = Field(ge=0)
     workers: int = Field(gt=0)
     discovery_start_date: date
+    max_chunk_chars: int = Field(gt=0)
+    min_quote_chars: int = Field(gt=0)
+    max_quote_chars: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _quote_limits_are_ordered(self) -> Self:
+        if self.min_quote_chars > self.max_quote_chars:
+            raise ValueError("min_quote_chars must not be above max_quote_chars")
+        return self
 
 
 class Thresholds(StrictModel):
