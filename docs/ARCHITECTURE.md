@@ -89,7 +89,7 @@ opportunity-engine/
   .env.example  .gitignore  .pre-commit-config.yaml
   .github/workflows/ci.yml
   docs/
-    ARCHITECTURE.md  REQUIREMENTS.md  DECISIONS.md  report.md
+    ARCHITECTURE.md  REQUIREMENTS.md  DECISIONS.md  PROMPT_HISTORY.md  report.md
   configs/
     run.default.yaml
     sectors/polymers.yaml
