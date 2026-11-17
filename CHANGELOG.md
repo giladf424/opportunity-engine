@@ -23,3 +23,8 @@ All notable changes to this project are documented in this file. The format foll
   parallel and drops pages that are too short.
 - Providers for the Claude API, Exa search and local fastembed embeddings, with cache
   wrappers and a replay mode that answers searches only from the cache.
+- Extraction stage: pain statements per page from Claude, each with 1 to 3 excerpts that
+  are checked against the page text, a cost level, and a source type that the model can
+  demote to vendor marketing or forum. Long pages are split into parts. Rejected and
+  cut excerpts, failed calls and demoted pages are reported. Three new run config
+  limits: `max_chunk_chars`, `min_quote_chars` and `max_quote_chars`.

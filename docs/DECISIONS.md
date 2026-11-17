@@ -446,3 +446,67 @@ Date: 2026-11-17. Details: CONTEXT.md 3.14.
   query texts, and the spread is measured on the first real run.
 - If the project grew: I would split the filter by source type, or cap the results per
   domain.
+
+## D33. The extraction model can demote a page to lead-only, never promote it
+
+Date: 2026-11-17. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to let the extraction call classify every page and to replace the
+  domain type with its answer only when the answer is vendor marketing or forum, over
+  a source type taken from the domain list alone or URL path rules in the sector
+  config, because trade press and association sites also publish product pages and
+  case studies, and the domain list would count them as evidence. The model decides
+  by who wrote the page and why, not by its topic.
+- Downside: the model can wrongly demote a real article, and its answer can change
+  between prompt versions. With a first, looser definition it demoted two staff
+  articles about black plastic sorting, which are evidence for a ground-truth item.
+- Accepted because: a demotion never adds evidence, so a mistake removes evidence
+  instead of inventing it. Every demotion is recorded, and a free ablation counts the
+  sources without demotions. With the definition based on authorship, the two staff
+  articles were no longer demoted.
+- If the project grew: I would label a sample of pages by hand and measure how often
+  the model demotes a page wrongly, and per site.
+
+## D34. Quotes are matched on normalized text, and the page's own text is stored
+
+Date: 2026-11-17. Details: CONTEXT.md 3.12.
+
+- Chose: I chose to compare quotes after normalizing quote marks, dashes and whitespace,
+  and to store the matching span from the original page, over an exact string match or
+  fuzzy matching, because 90 of 109 smoke-test pages contain curly quotes, dashes or
+  non-breaking spaces that the model often writes in plain ASCII.
+- Downside: a quote that differs by a word is still rejected, as in D05.
+- Accepted because: the match stays exact on the words, and the stored quote is cut
+  from the page, so every quote in a card can be found in its source.
+- If the project grew: I would add fuzzy matching, as planned in D05.
+
+## D35. One to three excerpts per statement, and long excerpts are cut, not dropped
+
+Date: 2026-11-17. Details: CONTEXT.md 3.12.
+
+- Chose: I chose 1 to 3 verbatim excerpts per statement, each checked on its own, with
+  long excerpts cut to whole sentences, over one quote per statement that is dropped
+  when it fails, because the model often joins sentences from different places of the
+  page. With one quote, 33 of 249 statements (13%) were lost, and 23 of them contained
+  no invented text (18 joined sentences, 5 just over the 500-character limit).
+- Downside: a statement can carry up to 1,500 characters of quotes, and when one excerpt
+  fails, the kept excerpts may no longer show the cost that the model saw.
+- Accepted because: with excerpts, 3 of 257 statements (1.2%) were lost, every stored
+  excerpt is still verbatim, and the solutions and cost check reads the evidence again.
+- If the project grew: I would check that the cost text of a statement appears in one
+  of its excerpts.
+
+## D36. Long pages are split into parts for extraction
+
+Date: 2026-11-17. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to send a page whole up to 40,000 characters and to split longer pages
+  at blank lines, one call per part, over truncating long pages or always sending the
+  whole page, because Exa returns pages with no length cap, and on the 4 longest
+  smoke-test pages the split version found more pain points and found them further down
+  the page.
+- Downside: more calls per long page, and a pain point that spans two parts may be
+  missed. The 40,000 limit rests on 4 pages.
+- Accepted because: the cost difference is under a cent per run, truncation would lose
+  the end of every report, and the limit is in the config.
+- If the project grew: I would tune the part size on a labeled sample of long reports.

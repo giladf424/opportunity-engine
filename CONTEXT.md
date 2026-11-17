@@ -183,6 +183,25 @@ models through config. This also covers the API-or-local requirement from Flex.
   `retrieved_at`. The `id` is the first 8 hex characters of a SHA-256 hash of the URL and
   the quote. The quote is verbatim, and the code checks that it appears in the fetched
   page text. Items that fail the check are dropped.
+- Quotes of a pain statement (decided in build stage 7):
+  - Extraction returns 1 to 3 excerpts per statement. Each excerpt is one passage of
+    consecutive text, and a statement whose problem and cost sit in different places of
+    the page uses one excerpt per place. Each excerpt becomes its own evidence item.
+  - The check compares normalized text: NFKC, curly quotes and dashes turned into ASCII,
+    whitespace collapsed, case kept. When the excerpt is not found as given, it is
+    searched again without quote marks at its ends and punctuation at its end.
+  - The stored excerpt is the matching span cut from the original page, so it is
+    verbatim.
+  - An excerpt longer than `max_quote_chars` (default 500) is cut to its leading whole
+    sentences. It is rejected only when its first sentence alone is too long, or when the
+    result is shorter than `min_quote_chars` (default 30). Both values are untuned
+    placeholders.
+  - A statement is kept when at least one excerpt passes. Every rejected excerpt is
+    recorded with its text and reason, and every cut excerpt with its original text.
+  - Measured on the 98 smoke-test pages: with one quote per statement, 33 of 249
+    statements (13%) were lost, 23 of them with no invented text (18 joined sentences
+    from different places, 5 just over 500 characters). With 1 to 3 excerpts, 3 of 257
+    (1.2%) were lost.
 - Independent sources: evidence items are grouped when they share a domain or when their
   page texts are near-duplicates (text overlap above a threshold in config). The count of
   groups is the number of independent sources. So one press release republished on five
@@ -224,8 +243,13 @@ models through config. This also covers the API-or-local requirement from Flex.
   In replay mode no request is sent, no API key is needed, and a query that is not in the
   cache is an error. Tests and the notebook use replay. A second live provider (for
   example Tavily) is added only if time remains.
-- The Exa request asks for the full page text with no length cap. How long pages are
-  handled in extraction is still open.
+- The Exa request asks for the full page text with no length cap. Extraction sends a
+  page whole up to `max_chunk_chars` (default 40,000 characters, an untuned
+  placeholder), and splits a longer page at blank lines into parts of at most that size,
+  one call per part. Quotes are checked against the full page. On the 4 smoke-test pages
+  over 40,000 characters, the split pages gave 18 statements against 16 sent whole, and
+  only the split pages gave quotes from past 75% of a page. Four pages are a small
+  sample.
 - The spend estimate uses the cost that Exa reports in each response, and the configured
   price only when the response has none.
 - A run has about 40 pass-1 queries and up to 75 pass-2 queries. About half of pass 1 is
@@ -247,9 +271,19 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Lead-only sources can surface a pain point but do not count as evidence: forums and
   vendor marketing pages. Vendor pages are still used for the existing-solutions check.
 - Patents are skipped in phase 1. They belong to Technology Scouting.
-- The source type comes from a domain list in the sector config. For unknown domains the
-  extraction call fills it, with `other` for a page that fits no type. Whether `other`
-  counts as evidence is still open.
+- The source type comes from a domain list in the sector config. The extraction call
+  also classifies every page, by who wrote it and why, not by its topic. For unknown
+  domains the LLM type is used, with `other` for a page that fits no type. For a listed
+  domain the domain type wins, except that an LLM type that is lead-only (forum, vendor
+  marketing) replaces an evidence type. The LLM can demote a page, never promote it.
+  Every demotion is recorded with the domain type, the LLM type and the number of
+  statements. Whether `other` counts as evidence is still open.
+- Vendor marketing means a page written or paid for by the company that sells what it
+  presents: product pages, supplier listings, sponsored or contributed articles, case
+  studies, and press releases published unchanged. A staff article about one product
+  stays industry press. With a first, looser definition, two staff articles about black
+  plastic sorting were demoted; with this one they were not. On the last smoke-test run
+  11 pages were demoted, and the list changed between prompt versions.
 - The seed list is about 14 domains in the sector config: Plastics News, Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
@@ -281,8 +315,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`). The
     source-type lookup matches them. The grouping of sources by domain must do the
     same (build stage 10).
-  - Trade press domains also carry vendor content (`ptonline.com/products/...`). How
-    such pages get their source type is open (build stage 7).
+  - Trade press domains also carry vendor content (`ptonline.com/products/...`). Decided
+    in build stage 7: the extraction call can demote such pages (see above).
   - Relevance depends strongly on the query wording: from about 2 to 10 on-topic
     results out of 10.
 
@@ -297,7 +331,9 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
 | Embeddings | local `bge-small-en-v1.5` through `fastembed` on CPU | free |
 
-- The models are set per stage in config. The estimates are assumptions, not measured.
+- The models are set per stage in config. The estimates are assumptions, not measured,
+  except extraction: in build stage 7, 98 smoke-test pages (104 calls) cost about $0.10
+  (about 560K input and 83K output tokens), so about $0.40 for 400 pages.
 - The effort is set per stage in config too: `low` for extraction, the cluster statement
   and the pass-2 queries, and `medium` for the solutions check and the synthesis. Without
   it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the thinking tokens are
@@ -365,8 +401,11 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Consistency: 3 runs of the LLM stages on the same cached search results, measured as the
   overlap of the top 10. It does not measure search variance.
 - Cost and time are logged per stage in the run folder.
-- Ablations, both free: re-rank without the existing-solutions check, and count sources
-  without near-duplicate grouping.
+- Ablations, all free: re-rank without the existing-solutions check, count sources
+  without near-duplicate grouping, and count sources without the demotions of the
+  extraction stage (the domain type is in `02_pages.jsonl`, the final type on each
+  statement). The third shows how much evidence the demotion rule removes and which
+  candidates change gate or rank.
 - Stretch goal: an LLM judge compared against the author's labels.
 - Evaluation budget: about $10 to $15.
 - Targets (proposals with no data behind them yet): at least 70% of the ground truth in
@@ -543,8 +582,8 @@ Update the status column at the end of every build stage.
 | 4 | Providers (Anthropic, Exa, replay, fastembed) | 3 | done |
 | 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | done |
 | 6 | Queries and search stage | 1.5 | done |
-| 7 | Extraction and quote check | 3 | next |
-| 8 | Clustering | 3 | |
+| 7 | Extraction and quote check | 3 | done |
+| 8 | Clustering | 3 | next |
 | 9 | Pass 2 and solutions check | 3 | |
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | |
 | 11 | Ranking | 1 | |
@@ -566,6 +605,16 @@ Update the status column at the end of every build stage.
     type.
   - Try query templates that name the document type ("report PDF"), and check whether
     PDF reports then appear in the results.
+  - Review the demoted pages of the run by hand: was each one really vendor content?
+    Borderline in build stage 7: `ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders`
+    and `bpf.co.uk/article/driving-efficiency-and-sustainability-in-the-plastics-industry-3939.aspx`.
+    The product announcement `ptonline.com/products/elix-polymers-black-material-...` was
+    demoted with the first page-type definition and not with the second.
+  - Tune `max_chunk_chars`, `min_quote_chars` and `max_quote_chars`, using the rejected
+    and cut excerpts.
+  - The build stage 7 dev outputs are in `runs/dev-stage7-before/` (one quote),
+    `runs/dev-stage7-after/` (1 to 3 excerpts) and `runs/dev-stage7-p5/` (final prompt).
+    They used a temporary sector config.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 

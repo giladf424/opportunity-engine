@@ -8,7 +8,7 @@ interfaces, the data models and the run folder. What the system must do is in
 Status: this is the approved design. The code so far holds the package scaffold (the
 package version and a CLI with `--version`), the data models except `Candidate`, the
 config, the cache, the run store, the usage tracking, the providers, and pipeline
-stages 1 and 2 (query generation and search). This document is updated in the same change as the code it describes.
+stages 1 to 3 (query generation, search and extraction). This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -28,7 +28,7 @@ sits behind an interface, and the config selects the implementation for each sta
 | --- | --- | --- | --- | --- |
 | 1 | Query generation | sector config | search queries | none |
 | 2 | Search pass 1 | queries | pages with text | `SearchProvider` |
-| 3 | Extraction | one page | pain statements with verified quotes | `LLMProvider` |
+| 3 | Extraction | one page | pain statements with verified excerpts | `LLMProvider` |
 | 4 | Clustering | all statements | clusters with a canonical statement | `EmbeddingProvider`, `LLMProvider` |
 | 5 | Search pass 2 | top K clusters | targeted pages per cluster | `LLMProvider`, `SearchProvider` |
 | 6 | Solutions and cost check | cluster and its pages | existing solutions, solution gap, cost signal | `LLMProvider` |
@@ -47,15 +47,32 @@ Notes:
   than `min_page_chars`. A failed query is skipped, and the stage raises only when every
   query fails. The outcome gives the unique pages by URL, the pages per cluster for
   pass 2, and the `PageRecord` list for the run folder. Stage 5 uses the same function.
-- Stage 3 drops every statement whose quote is not found in the page text. It also labels
-  each statement with a cost level (quantified, qualitative or none).
+- Stage 3 sends each page to the LLM with the system prompt from
+  `prompts/extraction.md`, filled with the sector name, description and value-chain
+  stages and the quote limits. The page goes in the user message inside tags. A page
+  longer than `max_chunk_chars` is split at blank lines, one call per part. The answer
+  is `ExtractionAnswer`, a model local to the stage: a page type and a list of pain
+  points, each with 1 to 3 excerpts and a cost level (quantified, qualitative or none).
+- Each excerpt is matched against the full page on normalized text (NFKC, ASCII quotes
+  and dashes, collapsed whitespace, case kept), first as given and then without quote
+  marks at its ends and punctuation at its end. The stored excerpt is the span cut from
+  the original page. An excerpt longer than `max_quote_chars` is cut to its leading
+  whole sentences. A statement is kept when at least one excerpt passes.
+- The page type from the LLM replaces the domain type only when it is lead-only and the
+  domain type is not. A page on an unknown domain gets the LLM type. When a page is
+  split, a lead-only type from any part counts.
+- Stage 3 returns an `ExtractionOutcome`: the statements, the rejected excerpts with
+  their reason and whether the statement was kept, the cut excerpts, the failed calls,
+  and the demoted pages. A call that raises `LLMError` is recorded as failed, its usage
+  is still tracked, and the other parts of the page are kept. Where the outcome lists
+  are written in the run folder is decided in stage 12.
 - Stage 4 uses agglomerative clustering with a distance threshold from the config. Each
   cluster carries a cost level, which feeds the preliminary score and decides whether
   stage 5 adds a cost query.
 - Stage 5 asks an LLM for 2 existing-solutions queries per cluster, plus 1 cost query when
   the cluster has no quantified cost signal.
-- Stage 7 merges the evidence from the cluster members with the evidence found in search
-  pass 2, counts independent sources by grouping evidence items that share a domain or
+- Stage 7 merges the evidence from the cluster members (one evidence item per excerpt)
+  with the evidence found in search pass 2, counts independent sources by grouping evidence items that share a domain or
   have near-duplicate page text, then applies the card gates. Its output is a list of
   `Candidate` models, each passed or rejected.
 - Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
@@ -107,7 +124,7 @@ opportunity-engine/
 | `stages/` | One module per stage: `queries`, `search`, `extract`, `cluster`, `solutions`, `cards`. A stage is a function from input models to output models. |
 | `ranking.py` | The `Ranker` interface and the evidence ranker. |
 | `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names. |
-| `prompts/` | One prompt file per LLM stage. |
+| `prompts/` | One Markdown prompt file per LLM stage, loaded with `load_prompt(name)`. |
 | `cache.py` | The on-disk cache for search results and LLM responses. |
 | `runstore.py` | Reading and writing the run folder. |
 | `costs.py` | Usage tracking per stage and the spend estimate. |
@@ -147,7 +164,8 @@ imported by all of them and import none of them, except that `config` imports `m
 - The run config names the provider, the model and the effort for each of the five LLM
   stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
   `synthesis`. It also holds the limits, the discovery start date, the thresholds, the
-  score weights, the prices and the LLM cache switch. `SectorConfig.source_type_for`
+  score weights, the prices and the LLM cache switch. The limits include
+  `max_chunk_chars`, `min_quote_chars` and `max_quote_chars` for extraction. `SectorConfig.source_type_for`
   returns the source type of a domain, and a listed domain also covers its subdomains. A config that names a model or a
   search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
 - The sector config is a Pydantic model with a name, a description, the taxonomy (the
@@ -165,7 +183,7 @@ imported by all of them and import none of them, except that `config` imports `m
 | `SearchQuery` | query text, domain filter, date filter, number of results, the pass it belongs to, and the cluster id for a pass-2 query |
 | `SearchResult` | URL, domain, title, published date, retrieved time, page text |
 | `PageRecord` | a page without its text: URL, domain, title, published date, retrieved time, text length, source type when the domain is known, the query texts that returned it, and the cluster ids of pass 2 |
-| `PainStatement` | statement, actor, process, cost, cost level, quote, source URL, source type |
+| `PainStatement` | statement, actor, process, cost, cost level, 1 to 3 verbatim excerpts, source URL, source type |
 | `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score |
 | `SolutionCheck` | existing solutions, solution gap, cost signal and the evidence items found in pass 2, for one cluster |
 | `EvidenceItem` | id (a hash of the URL and the quote), URL, domain, quote, published date, source type, retrieved time |
@@ -179,7 +197,8 @@ imported by all of them and import none of them, except that `config` imports `m
 | `StageUsage` | the summed usage of one stage and its wall time |
 | `RunUsage` | the usage of every stage and the total. This is the content of `usage.json`. |
 
-Every model rejects unknown fields. Actor, process and cost are optional on
+`models.LEAD_ONLY_SOURCE_TYPES` holds the source types that can surface a pain point but
+do not count as evidence (forum and vendor marketing). Every model rejects unknown fields. Actor, process and cost are optional on
 `PainStatement`, `Cluster` and `Candidate`, and required on `OpportunityCard`. The JSON
 schemas of the deliverable are exported from these models.
 
