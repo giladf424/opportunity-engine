@@ -16,6 +16,7 @@ from opportunity_engine.models import (
     OpportunityCard,
     PageRecord,
     PainStatement,
+    QueryPurpose,
     ScoreBreakdown,
     SearchPass,
     SearchQuery,
@@ -147,9 +148,35 @@ def test_discovery_query() -> None:
 
 def test_query_cluster_id_must_match_pass() -> None:
     with pytest.raises(ValidationError, match="needs a cluster_id"):
-        SearchQuery(text="q", num_results=5, search_pass=SearchPass.FOLLOWUP)
+        SearchQuery(
+            text="q",
+            num_results=5,
+            search_pass=SearchPass.FOLLOWUP,
+            purpose=QueryPurpose.SOLUTIONS,
+        )
     with pytest.raises(ValidationError, match="must not have a cluster_id"):
         SearchQuery(text="q", num_results=5, search_pass=SearchPass.DISCOVERY, cluster_id="k1")
+
+
+def test_query_purpose_must_match_pass() -> None:
+    with pytest.raises(ValidationError, match="needs a purpose"):
+        SearchQuery(text="q", num_results=5, search_pass=SearchPass.FOLLOWUP, cluster_id="k1")
+    with pytest.raises(ValidationError, match="must not have a purpose"):
+        SearchQuery(
+            text="q", num_results=5, search_pass=SearchPass.DISCOVERY, purpose=QueryPurpose.COST
+        )
+
+
+def test_followup_query_round_trip() -> None:
+    query = SearchQuery(
+        text="q",
+        num_results=5,
+        search_pass=SearchPass.FOLLOWUP,
+        cluster_id="k1",
+        purpose=QueryPurpose.CORROBORATION,
+    )
+
+    assert SearchQuery.model_validate_json(query.model_dump_json()) == query
 
 
 def test_search_result_round_trip() -> None:
@@ -250,7 +277,22 @@ def test_solution_check_round_trip() -> None:
     )
 
     assert check.existing_solutions == []
+    assert check.unverified_solutions == []
     assert SolutionCheck.model_validate_json(check.model_dump_json()) == check
+
+
+def test_solution_check_unverified_solutions_are_not_blank() -> None:
+    data = {
+        "cluster_id": "k1",
+        "solution_gap": "open",
+        "cost_signal": {"level": "none"},
+        "unverified_solutions": [" SortCo ", " "],
+    }
+
+    with pytest.raises(ValidationError, match="unverified_solutions"):
+        SolutionCheck.model_validate(data)
+    data["unverified_solutions"] = [" SortCo "]
+    assert SolutionCheck.model_validate(data).unverified_solutions == ["SortCo"]
 
 
 def test_usage_defaults_and_bounds() -> None:

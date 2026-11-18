@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from enum import StrEnum
 
@@ -271,15 +272,16 @@ def _clean(value: str | None) -> str | None:
     return stripped or None
 
 
-def _page_type(answers: list[ExtractionAnswer]) -> SourceType:
-    """Return the LLM type of a page from the answers for its parts.
+def merge_page_types(page_types: Sequence[SourceType]) -> SourceType:
+    """Return the LLM type of a page from the types given for its parts.
 
     A lead-only type from any part wins. Otherwise the type of the first part is used.
+    `page_types` must not be empty.
     """
-    for answer in answers:
-        if answer.page_type in LEAD_ONLY_SOURCE_TYPES:
-            return answer.page_type
-    return answers[0].page_type
+    for page_type in page_types:
+        if page_type in LEAD_ONLY_SOURCE_TYPES:
+            return page_type
+    return page_types[0]
 
 
 class _CheckedPain:
@@ -291,7 +293,7 @@ class _CheckedPain:
         self.trimmed: list[tuple[str, str]] = []
 
 
-def _check_excerpt(
+def check_excerpt(
     excerpt: str, page: SearchResult, normalized: tuple[str, list[int]], limits: Limits
 ) -> tuple[str, str] | RejectReason:
     """Return the verbatim span of an excerpt and the part of it that is kept, or a reason.
@@ -326,7 +328,7 @@ def _check_pain(
     for quote in pain.quotes[MAX_QUOTES:]:
         checked.rejected.append((quote, RejectReason.TOO_MANY))
     for quote in pain.quotes[:MAX_QUOTES]:
-        result = _check_excerpt(quote, page, normalized, limits)
+        result = check_excerpt(quote, page, normalized, limits)
         if isinstance(result, RejectReason):
             checked.rejected.append((quote, result))
             continue
@@ -399,7 +401,9 @@ def extract_statements(
         if not page_answers:
             continue
         domain_type = sector.source_type_for(page.domain)
-        source_type, was_demoted = resolve_source_type(domain_type, _page_type(page_answers))
+        source_type, was_demoted = resolve_source_type(
+            domain_type, merge_page_types([answer.page_type for answer in page_answers])
+        )
         normalized = normalize_with_map(page.text)
         seen: set[tuple[tuple[str, ...], str]] = set()
         kept = 0

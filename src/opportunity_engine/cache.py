@@ -19,8 +19,8 @@ LLM_NAMESPACE = "llm"
 def search_key(provider: str, query: SearchQuery) -> dict[str, Any]:
     """Return the cache key of a search call.
 
-    The key holds only what changes the results. The search pass and the cluster id are
-    left out, so the same query from two clusters shares one entry.
+    The key holds only what changes the results. The search pass, the cluster id and the
+    purpose are left out, so the same query from two clusters shares one entry.
     """
     start = query.start_published_date
     return {

@@ -22,11 +22,14 @@ class SearchConfig(StrictModel):
     """Search provider selection.
 
     With `replay` on, searches are answered only from the cache entries of `provider`,
-    and no search request is sent.
+    and no search request is sent. With `corroboration` on, search pass 2 adds one
+    corroboration query for each top-K cluster that has fewer evidence sites than
+    `min_independent_sources`.
     """
 
     provider: NonEmptyStr
     replay: bool
+    corroboration: bool
 
 
 class EmbeddingConfig(StrictModel):
@@ -50,6 +53,7 @@ class LLMStages(StrictModel):
     extraction: StageLLM
     cluster_statement: StageLLM
     pass2_queries: StageLLM
+    pass2_reading: StageLLM
     solutions_check: StageLLM
     synthesis: StageLLM
 
@@ -170,6 +174,7 @@ class RunConfig(StrictModel):
             self.llm.extraction,
             self.llm.cluster_statement,
             self.llm.pass2_queries,
+            self.llm.pass2_reading,
             self.llm.solutions_check,
             self.llm.synthesis,
         )

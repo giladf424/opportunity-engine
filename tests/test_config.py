@@ -43,6 +43,8 @@ def run_data(**changes: Any) -> dict[str, Any]:
 def test_load_run_config(run: RunConfig) -> None:
     assert run.search.provider == "exa"
     assert run.search.replay is True
+    assert run.search.corroboration is True
+    assert run.llm.pass2_reading.model == "fake-small"
     assert run.llm.extraction.effort == "low"
     assert run.llm.synthesis.effort is None
     assert run.limits.max_cards == 4
@@ -56,6 +58,7 @@ def test_default_run_config_matches_decisions() -> None:
 
     assert run.search.provider == "exa"
     assert run.search.replay is False
+    assert run.search.corroboration is True
     assert run.embedding.model == "BAAI/bge-base-en-v1.5"
     assert run.llm.extraction.model == "claude-haiku-5-5"
     assert run.llm.extraction.effort == "low"
@@ -65,6 +68,8 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.llm.solutions_check.effort == "medium"
     assert run.llm.synthesis.effort == "medium"
     assert run.llm.pass2_queries.model == "claude-haiku-5-5"
+    assert run.llm.pass2_reading.model == "claude-haiku-5-5"
+    assert run.llm.pass2_reading.effort == "low"
     assert run.llm.solutions_check.model == "claude-sonnet-5-5"
     assert run.llm.synthesis.model == "claude-sonnet-5-5"
     assert run.limits.results_per_query == 10
@@ -139,6 +144,22 @@ def test_every_model_needs_a_price() -> None:
     del data["prices"]["llm"]["fake-large"]
 
     with pytest.raises(ValidationError, match="models without a price: fake-large"):
+        RunConfig.model_validate(data)
+
+
+def test_pass2_reading_model_needs_a_price() -> None:
+    data = run_data()
+    data["llm"]["pass2_reading"]["model"] = "fake-medium"
+
+    with pytest.raises(ValidationError, match="models without a price: fake-medium"):
+        RunConfig.model_validate(data)
+
+
+def test_corroboration_switch_is_required() -> None:
+    data = run_data()
+    del data["search"]["corroboration"]
+
+    with pytest.raises(ValidationError, match="corroboration"):
         RunConfig.model_validate(data)
 
 

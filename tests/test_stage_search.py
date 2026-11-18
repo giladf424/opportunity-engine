@@ -7,7 +7,14 @@ import pytest
 
 from opportunity_engine.config import SectorConfig, load_sector_config
 from opportunity_engine.costs import UsageTracker
-from opportunity_engine.models import SearchPass, SearchQuery, SearchResult, SourceType, Usage
+from opportunity_engine.models import (
+    QueryPurpose,
+    SearchPass,
+    SearchQuery,
+    SearchResult,
+    SourceType,
+    Usage,
+)
 from opportunity_engine.providers.base import CacheMissError, SearchError
 from opportunity_engine.stages.search import SearchOutcome, run_searches
 
@@ -26,7 +33,14 @@ def make_result(url: str, text: str = LONG) -> SearchResult:
 
 def make_query(text: str, cluster_id: str | None = None) -> SearchQuery:
     search_pass = SearchPass.FOLLOWUP if cluster_id else SearchPass.DISCOVERY
-    return SearchQuery(text=text, num_results=10, search_pass=search_pass, cluster_id=cluster_id)
+    purpose = QueryPurpose.SOLUTIONS if cluster_id else None
+    return SearchQuery(
+        text=text,
+        num_results=10,
+        search_pass=search_pass,
+        cluster_id=cluster_id,
+        purpose=purpose,
+    )
 
 
 class FakeSearch:

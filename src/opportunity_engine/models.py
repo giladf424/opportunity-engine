@@ -69,8 +69,19 @@ class SearchPass(StrEnum):
     FOLLOWUP = "followup"
 
 
+class QueryPurpose(StrEnum):
+    """What a follow-up query looks for: existing solutions, the cost, or other reports."""
+
+    SOLUTIONS = "solutions"
+    COST = "cost"
+    CORROBORATION = "corroboration"
+
+
 class SearchQuery(StrictModel):
-    """One search request. An empty `include_domains` means the open web."""
+    """One search request. An empty `include_domains` means the open web.
+
+    A follow-up query has a `cluster_id` and a `purpose`. A discovery query has neither.
+    """
 
     text: NonEmptyStr
     include_domains: list[str] = Field(default_factory=list)
@@ -78,13 +89,20 @@ class SearchQuery(StrictModel):
     num_results: int = Field(gt=0)
     search_pass: SearchPass
     cluster_id: str | None = None
+    purpose: QueryPurpose | None = None
 
     @model_validator(mode="after")
-    def _cluster_id_matches_pass(self) -> Self:
-        if self.search_pass is SearchPass.FOLLOWUP and self.cluster_id is None:
-            raise ValueError("a follow-up query needs a cluster_id")
-        if self.search_pass is SearchPass.DISCOVERY and self.cluster_id is not None:
-            raise ValueError("a discovery query must not have a cluster_id")
+    def _cluster_id_and_purpose_match_pass(self) -> Self:
+        if self.search_pass is SearchPass.FOLLOWUP:
+            if self.cluster_id is None:
+                raise ValueError("a follow-up query needs a cluster_id")
+            if self.purpose is None:
+                raise ValueError("a follow-up query needs a purpose")
+        else:
+            if self.cluster_id is not None:
+                raise ValueError("a discovery query must not have a cluster_id")
+            if self.purpose is not None:
+                raise ValueError("a discovery query must not have a purpose")
         return self
 
 
@@ -205,7 +223,9 @@ class ExistingSolution(StrictModel):
 class SolutionCheck(StrictModel):
     """Result of the existing-solutions and cost check for one cluster.
 
-    `evidence` holds the evidence items found in search pass 2.
+    `evidence` holds the evidence items found in search pass 2. `unverified_solutions`
+    holds names that the LLM knows from its own knowledge and that no page showed; they
+    do not affect the gap.
     """
 
     cluster_id: NonEmptyStr
@@ -213,6 +233,7 @@ class SolutionCheck(StrictModel):
     solution_gap: SolutionGap
     cost_signal: CostSignal
     evidence: list[EvidenceItem] = Field(default_factory=list)
+    unverified_solutions: list[NonEmptyStr] = Field(default_factory=list)
 
 
 class ScoreBreakdown(StrictModel):

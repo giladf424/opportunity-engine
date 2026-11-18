@@ -5,6 +5,7 @@ cache_dir: .cache
 search:
   provider: exa
   replay: true
+  corroboration: true
 
 embedding:
   provider: fake
@@ -19,6 +20,9 @@ llm:
     provider: fake
     model: fake-small
   pass2_queries:
+    provider: fake
+    model: fake-small
+  pass2_reading:
     provider: fake
     model: fake-small
   solutions_check:

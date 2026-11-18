@@ -7,7 +7,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from opportunity_engine.cache import LLM_NAMESPACE, SEARCH_NAMESPACE, DiskCache, llm_key, search_key
-from opportunity_engine.models import SearchPass, SearchQuery
+from opportunity_engine.models import QueryPurpose, SearchPass, SearchQuery
 
 
 class Answer(BaseModel):
@@ -110,12 +110,13 @@ def test_concurrent_puts_and_gets(tmp_path: Path) -> None:
     assert len(list((tmp_path / LLM_NAMESPACE).iterdir())) == 5
 
 
-def test_search_key_ignores_pass_cluster_and_domain_order() -> None:
+def test_search_key_ignores_pass_cluster_purpose_and_domain_order() -> None:
     discovery = make_query()
     followup = make_query(
         include_domains=["a.example", "b.example"],
         search_pass=SearchPass.FOLLOWUP,
         cluster_id="k1",
+        purpose=QueryPurpose.COST,
     )
 
     assert search_key("exa", discovery) == search_key("exa", followup)
