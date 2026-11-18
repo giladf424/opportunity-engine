@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-17
+Last updated: 2026-11-18
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what I decided, section 5 holds what is still open.
@@ -156,6 +156,10 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The pipeline never pads. If fewer candidates pass the evidence thresholds, it returns
   fewer cards.
 - The submitted dataset is the final run, which should give 10-15 cards.
+- `summary.md` also lists "single-source leads": one-member clusters with a quantified
+  or qualitative cost, apart from the cards and not ranked (built in build stage 10).
+  They are not cards and do not pad the list. They show specific signals that the
+  2-source gate holds back.
 
 ### 3.11 Ranking
 
@@ -328,7 +332,7 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
 | Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | $1.0 to $1.5 |
 | Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
-| Embeddings | local `bge-small-en-v1.5` through `fastembed` on CPU | free |
+| Embeddings | local `bge-base-en-v1.5` through `fastembed` on CPU (see 3.16) | free |
 
 - The models are set per stage in config. The estimates are assumptions, not measured,
   except extraction: in build stage 7, 98 smoke-test pages (104 calls) cost about $0.10
@@ -362,14 +366,44 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Extraction labels each pain statement with a cost level (`quantified`, `qualitative`
   or `none`), and each cluster carries a cost level too. Search pass 2 needs it before
   the solutions check exists.
-- Each pain statement is embedded together with its actor and process.
-- Agglomerative clustering with a distance threshold from config groups the statements, so
-  the number of clusters is not chosen in advance.
-- One Haiku call per cluster writes the canonical statement, actor, process and cost. The
-  LLM does not split or merge clusters in phase 1.
-- The preliminary score that selects the top K clusters for search pass 2 is the
-  independent source count plus the cost level.
-- The threshold is set on about 30 statement pairs labeled by hand as same or different.
+- Each pain statement is embedded together with its actor and process, as
+  "statement Actor: x. Process: y.". On the labeled pairs this beat the statement alone
+  for all four models tried (for bge-base, AUC 0.84 against 0.76).
+- Agglomerative clustering with average linkage on cosine distance groups the
+  statements, so the number of clusters is not chosen in advance. The threshold
+  (`cluster_distance`) and the linkage (`cluster_linkage`) are in the config.
+- The model and the threshold were set in build stage 8 on 60 statement pairs from the
+  stage 7 dev run, labeled same or different (labels by Claude, reviewed by the author),
+  in `configs/ground_truth/polymers_pairs.yaml`. 12 pairs are same.
+  - Models compared, with actor and process: `bge-base-en-v1.5` AUC 0.84 and accuracy
+    0.90, `mxbai-embed-large-v1` 0.80, `bge-large-en-v1.5` 0.79, `bge-small-en-v1.5`
+    0.76. AUC is the chance that a same pair is closer than a different pair.
+  - Threshold 0.17: 53 of 60 pairs right, with 5 same pairs split and 2 different
+    pairs merged. 0.16 is also 53 of 60, with 7 splits and no merge. I took 0.17
+    because a split can make a cluster fail the 2-source gate with no trace, while a
+    merge shows up in the `mixed` flag.
+  - The first placeholder, 0.35, put 200 of the 248 dev statements into one cluster
+    (bge-small).
+- Only a cluster with two or more members gets a Haiku call, which writes the canonical
+  statement, actor, process and cost. A one-member cluster copies its member's fields,
+  because there is nothing to combine and a rewrite could drift from the excerpts. A
+  one-member cluster still competes for search pass 2 and stays in the run folder.
+- The call sees at most `max_cluster_members` members (default 12, an untuned
+  placeholder), those with the most concrete cost first. It also returns `mixed`: true
+  when the members describe more than one problem. The flag is reported only; the LLM
+  does not split or merge clusters in phase 1. A failed call leaves the cluster with the
+  fields of its top member, and the failure is recorded.
+- The cost level of a cluster is the strongest level among its members, set by the code.
+- The preliminary score that selects the top K clusters for search pass 2 is
+  `w_sources * min(evidence sites, 5) / 5 + w_cost * cost value`, with the card weights.
+  An evidence site is the registrable domain of a member that is not lead-only, so
+  subdomains count as their site (`tldextract` with its bundled suffix list, no
+  network). Near-duplicate grouping stays in build stage 10.
+- Cluster ids are `cl001` and up, in the order of preliminary score, then size, then the
+  position of the first member.
+- Dev run in build stage 8: 248 statements gave 190 clusters, 30 of them with two or
+  more members (2 to 8). The 30 calls cost $0.0068, and 9 of the 30 clusters came back
+  mixed.
 
 ### 3.17 Evaluation
 
@@ -582,8 +616,8 @@ Update the status column at the end of every build stage.
 | 5 | Exa smoke test (5 queries, about $0.04, needs approval) | 0.5 | done |
 | 6 | Queries and search stage | 1.5 | done |
 | 7 | Extraction and quote check | 3 | done |
-| 8 | Clustering | 3 | next |
-| 9 | Pass 2 and solutions check | 3 | |
+| 8 | Clustering | 4.5 | done |
+| 9 | Pass 2 and solutions check | 3 | next |
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | |
 | 11 | Ranking | 1 | |
 | 12 | Pipeline, CLI, progress | 2 | |
@@ -614,6 +648,25 @@ Update the status column at the end of every build stage.
   - The build stage 7 dev outputs are in `runs/dev-stage7-before/` (one quote),
     `runs/dev-stage7-after/` (1 to 3 excerpts) and `runs/dev-stage7-p5/` (final prompt).
     They used a temporary sector config.
+  - Clustering recall: at `cluster_distance` 0.17 three same pairs that belong to
+    ground-truth items are split: p27 and p57 (item 11, skilled technicians) and p54
+    (item 2, multilayer packaging). Check on the real run whether these items end up in
+    one cluster, and whether a higher threshold is worth its extra merges.
+  - Review the clusters flagged `mixed` (9 of 30 on the dev run). The build stage 8
+    dev output is in `runs/dev-stage8/`.
+  - Check whether multi-member clusters are broader than one-member clusters. On the
+    dev run, the large clusters were general problems (EU recycler economics, waste
+    leakage in ASEAN), while many specific, buyer-level pains were one-member clusters.
+    Specific pains are worth more to Flex, because they point to a buyer and an
+    operational bottleneck. Measure it on the real run by labeling a sample of both
+    kinds as specific or broad.
+  - Depending on that result, revisit the weight of the source count (score and
+    preliminary score) and the 2-source card gate, which holds back every one-member
+    cluster that search pass 2 does not reinforce.
+  - Consider an atomicity rule in the extraction prompt: one pain point per actor,
+    process and cause, so that a statement with several actors, processes or causes is
+    split. Dev example: "recyclers face closures because of high energy costs, weak
+    demand and low-priced imports". A re-extraction of the dev pages costs about $0.10.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 

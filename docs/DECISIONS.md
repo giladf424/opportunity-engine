@@ -291,6 +291,8 @@ Date: 2026-11-14. Details: CONTEXT.md 3.2.
 
 ## D22. Embedding clusters, then one LLM statement per cluster
 
+Superseded by D38.
+
 Date: 2026-11-15. Details: CONTEXT.md 3.16.
 
 - Chose: I chose embeddings with agglomerative clustering, followed by one LLM call that
@@ -510,3 +512,53 @@ Date: 2026-11-17. Details: CONTEXT.md 3.14.
 - Accepted because: the cost difference is under a cent per run, truncation would lose
   the end of every report, and the limit is in the config.
 - If the project grew: I would tune the part size on a labeled sample of long reports.
+
+## D37. bge-base embeddings and a threshold of 0.17, set on labeled pairs
+
+Date: 2026-11-18. Details: CONTEXT.md 3.16.
+
+- Chose: I chose `bge-base-en-v1.5` with the statement, actor and process as the text,
+  and a cosine threshold of 0.17, over `bge-small` and the placeholder of 0.35, because
+  on 60 hand-labeled pairs bge-base separated same from different best (AUC 0.84,
+  against 0.76 to 0.80 for bge-small, bge-large and mxbai-large), and 0.35 merged 200 of
+  248 statements into one cluster.
+- Downside: 60 pairs with 12 same pairs is a small sample, and the threshold rests on a
+  few pairs near the boundary. At 0.17, 5 of the 12 same pairs are still split, three of
+  them on ground-truth items. The pairs come from one dev run with a temporary sector
+  config.
+- Accepted because: the choice is measured instead of guessed, the model is 0.21 GB and
+  runs on CPU, and the threshold is a config value that the real run in build stage 15
+  checks against recall.
+- If the project grew: I would label pairs from several runs, and compare models and
+  thresholds on recall of the ground truth, not only on pairs.
+
+## D38. Embedding clusters, and an LLM statement only for clusters with several members
+
+Date: 2026-11-18. Details: CONTEXT.md 3.16. Replaces D22.
+
+- Chose: I chose embeddings with agglomerative clustering (average linkage), followed by
+  one LLM call per cluster with two or more members, over a call for every cluster or an
+  LLM that merges all statements. A one-member cluster copies its member's fields. The
+  call also reports `mixed` when the members describe more than one problem.
+- Downside: one threshold still decides the grouping, and the LLM does not fix a wrong
+  cluster. A one-member cluster keeps the wording of the extraction call.
+- Accepted because: a one-member cluster has nothing to combine, and a rewrite could
+  drift from its excerpts. The `mixed` flag makes merges visible (9 of 30 on the dev
+  run), and average linkage does not chain unrelated statements the way single linkage
+  does.
+- If the project grew: I would let an LLM split the clusters flagged `mixed`.
+
+## D39. Cluster cost level and preliminary score from the members, by site
+
+Date: 2026-11-18. Details: CONTEXT.md 3.16.
+
+- Chose: I chose the strongest member cost level as the cluster cost level, and a
+  preliminary score from the number of evidence sites (registrable domains, through
+  `tldextract` with its bundled suffix list) and that cost level, over an LLM judgment or
+  a count of member statements, because both are free, repeatable and explainable.
+- Downside: one strong member lifts the whole cluster's cost level. Rewrites of one press
+  release on different sites still count as separate sites until build stage 10 groups
+  near-duplicates.
+- Accepted because: the score only picks the clusters for search pass 2, and the
+  solutions and cost check that follows looks at the evidence itself.
+- If the project grew: I would weight a cost level by how many members support it.

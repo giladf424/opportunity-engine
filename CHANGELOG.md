@@ -28,3 +28,11 @@ All notable changes to this project are documented in this file. The format foll
   demote to vendor marketing or forum. Long pages are split into parts. Rejected and
   cut excerpts, failed calls and demoted pages are reported. Three new run config
   limits: `max_chunk_chars`, `min_quote_chars` and `max_quote_chars`.
+- Clustering stage: statements are embedded with their actor and process and grouped by
+  agglomerative clustering. Each cluster with several members gets a canonical
+  statement from Claude and a `mixed` flag. Each cluster gets the strongest member cost
+  level and a preliminary score from its evidence sites. New config values:
+  `thresholds.cluster_linkage` and `limits.max_cluster_members`. The default embedding
+  model is now `bge-base-en-v1.5`, and the default `cluster_distance` is 0.17.
+- Labeled statement pairs in `configs/ground_truth/polymers_pairs.yaml`, and code that
+  measures how well a distance separates them.

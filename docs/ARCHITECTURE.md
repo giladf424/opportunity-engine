@@ -8,7 +8,8 @@ interfaces, the data models and the run folder. What the system must do is in
 Status: this is the approved design. The code so far holds the package scaffold (the
 package version and a CLI with `--version`), the data models except `Candidate`, the
 config, the cache, the run store, the usage tracking, the providers, and pipeline
-stages 1 to 3 (query generation, search and extraction). This document is updated in the same change as the code it describes.
+stages 1 to 4 (query generation, search, extraction and clustering), and the labeled
+pairs that set the clustering threshold. This document is updated in the same change as the code it describes.
 
 ## Overview
 
@@ -66,9 +67,18 @@ Notes:
   and the demoted pages. A call that raises `LLMError` is recorded as failed, its usage
   is still tracked, and the other parts of the page are kept. Where the outcome lists
   are written in the run folder is decided in stage 12.
-- Stage 4 uses agglomerative clustering with a distance threshold from the config. Each
-  cluster carries a cost level, which feeds the preliminary score and decides whether
-  stage 5 adds a cost query.
+- Stage 4 (`stages/cluster.py`) embeds each statement as "statement Actor: x. Process:
+  y." and groups the statements by agglomerative clustering on cosine distance, with
+  the threshold and the linkage from the config. Each cluster carries the strongest
+  member cost level, which feeds the preliminary score and decides whether stage 5 adds
+  a cost query. The preliminary score counts the evidence sites of the members
+  (`domains.site_of`), without lead-only sources. A cluster with two or more members gets
+  one LLM call (`prompts/cluster_statement.md`) that writes the canonical statement,
+  actor, process and cost, and sets `mixed`. The call sees at most `max_cluster_members`
+  members, those with the most concrete cost first. A one-member cluster copies its
+  member's fields. Stage 4 returns a `ClusteringOutcome`: the clusters, numbered `cl001`
+  and up in the order of preliminary score, size and first member, and the failed
+  calls. A failed call leaves the cluster with its top member's fields.
 - Stage 5 asks an LLM for 2 existing-solutions queries per cluster, plus 1 cost query when
   the cluster has no quantified cost signal.
 - Stage 7 merges the evidence from the cluster members (one evidence item per excerpt)
@@ -77,7 +87,7 @@ Notes:
   `Candidate` models, each passed or rejected.
 - Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
   cannot exist without a score.
-- Stages 2, 3, 5 and 6 run their calls in a thread pool. The worker limit is set in the
+- Stages 2, 3, 4, 5 and 6 run their calls in a thread pool. The worker limit is set in the
   config.
 
 ## Repository layout
@@ -94,6 +104,7 @@ opportunity-engine/
     run.default.yaml
     sectors/polymers.yaml
     ground_truth/polymers.yaml
+    ground_truth/polymers_pairs.yaml   statement pairs labeled same or different
   src/opportunity_engine/
     models.py
     config.py
@@ -105,6 +116,7 @@ opportunity-engine/
     cache.py
     runstore.py
     costs.py
+    domains.py
     evaluation/
     cli.py
   tests/
@@ -128,7 +140,8 @@ opportunity-engine/
 | `cache.py` | The on-disk cache for search results and LLM responses. |
 | `runstore.py` | Reading and writing the run folder. |
 | `costs.py` | Usage tracking per stage and the spend estimate. |
-| `evaluation/` | Recall, consistency and ablations, computed from run folders. |
+| `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
+| `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). |
 | `cli.py` | The command line wrapper. |
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls
@@ -165,7 +178,9 @@ imported by all of them and import none of them, except that `config` imports `m
   stages: `extraction`, `cluster_statement`, `pass2_queries`, `solutions_check` and
   `synthesis`. It also holds the limits, the discovery start date, the thresholds, the
   score weights, the prices and the LLM cache switch. The limits include
-  `max_chunk_chars`, `min_quote_chars` and `max_quote_chars` for extraction. `SectorConfig.source_type_for`
+  `max_chunk_chars`, `min_quote_chars` and `max_quote_chars` for extraction, and
+  `max_cluster_members` for the cluster statement call. The thresholds include
+  `cluster_distance` and `cluster_linkage` (average, complete or single). `SectorConfig.source_type_for`
   returns the source type of a domain, and a listed domain also covers its subdomains. A config that names a model or a
   search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
 - The sector config is a Pydantic model with a name, a description, the taxonomy (the
@@ -184,7 +199,7 @@ imported by all of them and import none of them, except that `config` imports `m
 | `SearchResult` | URL, domain, title, published date, retrieved time, page text |
 | `PageRecord` | a page without its text: URL, domain, title, published date, retrieved time, text length, source type when the domain is known, the query texts that returned it, and the cluster ids of pass 2 |
 | `PainStatement` | statement, actor, process, cost, cost level, 1 to 3 verbatim excerpts, source URL, source type |
-| `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score |
+| `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score, and `mixed` (None for a one-member cluster) |
 | `SolutionCheck` | existing solutions, solution gap, cost signal and the evidence items found in pass 2, for one cluster |
 | `EvidenceItem` | id (a hash of the URL and the quote), URL, domain, quote, published date, source type, retrieved time |
 | `CostSignal` | level (quantified, qualitative, none), text, id of the evidence item |
