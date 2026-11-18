@@ -20,12 +20,12 @@ are backed by evidence.
 | F3 | Search pass 1 runs the queries through a `SearchProvider` and caches the results on disk. |
 | F4 | Extraction returns pain statements per page. Each statement carries 1 to 3 verbatim excerpts, and the code verifies that each excerpt appears in the page text. |
 | F5 | Pain statements are clustered, and each cluster gets one canonical statement with an actor, a process, a cost and a cost level. |
-| F6 | Search pass 2 and the existing-solutions and cost check run for the top K clusters. |
+| F6 | Search pass 2 and the existing-solutions and cost check run for the top K clusters. Pass 2 can also search for corroborating sources for a cluster below the source gate. |
 | F7 | A cluster becomes a card only if it passes the card gates below. |
 | F8 | Cards are ranked by the evidence formula, show their score breakdown, and are cut at `max_cards`. The list is never padded. |
 | F9 | Every run writes a run folder with a config snapshot, one JSONL file per stage, `cards.json`, a readable summary and a usage file. |
 | F10 | The LLM cache can be turned off for a run while the search cache stays on. |
-| F11 | Evaluation functions compute recall, consistency and the two ablations from run folders. |
+| F11 | Evaluation functions compute recall, consistency and the three ablations from run folders. |
 | F12 | A run stops when its estimated spend passes `max_cost_usd` from the config. |
 
 ### Card gates

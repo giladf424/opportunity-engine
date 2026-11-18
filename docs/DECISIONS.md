@@ -562,3 +562,57 @@ Date: 2026-11-18. Details: CONTEXT.md 3.16.
 - Accepted because: the score only picks the clusters for search pass 2, and the
   solutions and cost check that follows looks at the evidence itself.
 - If the project grew: I would weight a cost level by how many members support it.
+
+## D40. A cheap page read, then a verdict on the notes
+
+Date: 2026-11-19. Details: CONTEXT.md 3.20, 3.15.
+
+- Chose: I chose to split the solutions check into a Haiku call per page that only takes
+  notes (does the page state the problem, a cost, named solutions and their limits, with
+  verified excerpts) and one Sonnet call per cluster that judges the notes, over one
+  Sonnet call that reads all the pages of a cluster, because 30 pages of about 7,000
+  tokens cost about $0.40 per cluster on Sonnet, which is about $10 for 25 clusters.
+- Downside: one more LLM stage and prompt, and the verdict sees only what the cheap
+  model wrote down. If Haiku misses a solution on a page, Sonnet never sees it.
+- Accepted because: the alternative was to cut pages short, which loses the end of every
+  report. Measured on 5 clusters, the page reads cost $0.15 and the verdicts $0.14 to
+  $0.17, and the page read reuses the excerpt check of extraction.
+- If the project grew: I would measure on labeled pages how many solutions the page read
+  misses, and send the pages with the most solutions to the stronger model in full.
+
+## D41. Solutions come only from pages, and the model's own knowledge is a separate list
+
+Date: 2026-11-19. Details: CONTEXT.md 3.20.
+
+- Chose: I chose to accept an existing solution only when it was found on a fetched page
+  with a verified excerpt, over letting the model also list solutions from its own
+  knowledge, because a model can invent a company or a link, its knowledge stops at its
+  training date and changes between models, and the solution gap is a gate and 30% of
+  the score.
+- Downside: when the two searches miss a well-known solution, the pain point comes out
+  as open, although the model may know the solution.
+- Accepted because: the verdict also returns the names it knows that no page showed, as
+  `unverified_solutions`. They are shown to the reviewer as leads to check and do not
+  change the gap or the score. On the dev run this list mixed fitting names with
+  unrelated ones, which confirms that it should not feed the gap.
+- If the project grew: I would run one more search for each unverified name, so that a
+  real one becomes a verified solution.
+
+## D42. A corroboration query for clusters below the source gate
+
+Date: 2026-11-19. Details: CONTEXT.md 3.13, 3.20.
+
+- Chose: I chose to add one corroboration query in search pass 2 for each top-K cluster
+  with fewer evidence sites than the gate needs, over searching only for solutions and
+  cost, or a corroboration query for every cluster, because on the dev run the specific,
+  buyer-level pains were mostly one-member clusters, and each of them fails the 2-source
+  gate unless pass 2 brings a second source.
+- Downside: a search for the statement itself looks for agreement, so it can return
+  rewrites of the same story, and the page read accepted some pages that only cover the
+  wider topic. Both inflate the source count. It also adds up to 25 queries and 250 page
+  reads, about $0.40 per run.
+- Accepted because: on the dev run, the evidence pages for the three clusters that got
+  the query all came from it and none from the solutions queries. It is a config switch,
+  so the run without it is a free ablation.
+- If the project grew: I would label corroborating excerpts as same problem or not, and
+  require a minimum precision before they count as sources.

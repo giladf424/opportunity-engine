@@ -36,3 +36,17 @@ All notable changes to this project are documented in this file. The format foll
   model is now `bge-base-en-v1.5`, and the default `cluster_distance` is 0.17.
 - Labeled statement pairs in `configs/ground_truth/polymers_pairs.yaml`, and code that
   measures how well a distance separates them.
+- Follow-up query writing for search pass 2: Claude writes 2 existing-solutions queries
+  for each top-K cluster, a cost query when the cluster has no quantified cost, and a
+  corroboration query when `search.corroboration` is on and the cluster has fewer
+  evidence sites than the source gate.
+  Search queries now carry a `purpose` (solutions, cost or corroboration) in pass 2.
+- Pass-2 page read: Claude reads each pass-2 page for its cluster and notes whether it
+  states the problem, its cost and the solutions it presents. Every excerpt is checked
+  against the page text, and a cost or solution without a verified excerpt is dropped.
+- Existing-solutions and cost check: Claude judges the solution gap and picks the cost
+  signal from the page notes and the member excerpts. Solutions whose URL is not a page
+  with a noted solution, and cost signals that cite no known excerpt, are discarded and
+  reported. The solution check now holds `unverified_solutions`: names the model knows
+  that no page showed, which do not affect the gap.
+- New required run config keys: `llm.pass2_reading` and `search.corroboration`.

@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-18
+Last updated: 2026-11-19
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what I decided, section 5 holds what is still open.
@@ -214,7 +214,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   the evidence item that states it.
 - Existing solutions: a list of `name`, `url`, `type` (startup, product or research) and
   `gap`, plus an overall `solution_gap` (`open`, `partial` or `solved`). Solved cards stay
-  in the run folder but are excluded from the ranked output.
+  in the run folder but are excluded from the ranked output. The `url` of a solution is
+  the pass-2 page it was found on (see 3.20).
 - Other fields: `title`, `affected_actors`, `value_chain_stage` (from the sector
   taxonomy), `sector_tags` (a list), optional `why_now` (not scored), `score`, `run`
   metadata (`run_id`, timestamp, config hash, models, `schema_version`), and a run-local
@@ -231,7 +232,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Pass 1 is broad discovery from the sector config queries.
 - Pass 2 runs after clustering, for the top K clusters by preliminary score (K in config,
   default 25). Each cluster gets 2 queries for existing solutions, plus 1 for cost when it
-  has no quantified cost signal. A cheap LLM writes the queries from the cluster
+  has no quantified cost signal, plus 1 for corroboration when it has fewer evidence
+  sites than the source gate (see 3.20). A cheap LLM writes the queries from the cluster
   statement, one call per cluster.
 - A bounded agentic search loop is a phase 2 option, as another query planner behind the
   same search stage.
@@ -255,7 +257,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   sample.
 - The spend estimate uses the cost that Exa reports in each response, and the configured
   price only when the response has none.
-- A run has about 40 pass-1 queries and up to 75 pass-2 queries. About half of pass 1 is
+- A run has about 40 pass-1 queries and up to 100 pass-2 queries. About half of pass 1 is
   restricted to the seed domains, and half is open web.
 - Pass-1 query texts come from the query templates in the sector config. A template with
   the `{stage}` placeholder gives one text per value-chain stage, and a template without
@@ -292,10 +294,11 @@ models through config. This also covers the API-or-local requirement from Flex.
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
   Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. All 14
   return results from Exa (smoke test below).
-- Date range: the last 3 years for discovery, and no date limit for the existing-solutions
-  check. The config holds the discovery range as an absolute start date
-  (`discovery_start_date`, default 2023-11-16), because a start date computed from the
-  run day would change the search cache key every day.
+- Date range: the last 3 years for discovery and for the cost and corroboration queries
+  of pass 2, and no date limit for the existing-solutions queries. The config holds the
+  discovery range as an absolute start date (`discovery_start_date`, default
+  2023-11-16), because a start date computed from the run day would change the search
+  cache key every day.
 - Exa smoke test, run on 2026-11-16: 11 requests, 109 pages, $0.077.
   - Cost: $0.007 per request with 10 results and full text.
   - Text: clean in the printed samples (title, byline, article body). Only the first
@@ -330,17 +333,20 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Pain point extraction, about 400 pages | Claude Haiku 5.5, low effort | $0.3 to $0.5 |
 | Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | under $0.05 |
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
-| Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | $1.0 to $1.5 |
+| Pass-2 page read, about 750 to 900 pages (see 3.20) | Claude Haiku 5.5, low effort | $0.65 to $0.80 |
+| Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | about $0.85 |
 | Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
 | Embeddings | local `bge-base-en-v1.5` through `fastembed` on CPU (see 3.16) | free |
 
 - The models are set per stage in config. The estimates are assumptions, not measured,
-  except extraction: in build stage 7, 98 smoke-test pages (104 calls) cost about $0.10
-  (about 560K input and 83K output tokens), so about $0.40 for 400 pages.
-- The effort is set per stage in config too: `low` for extraction, the cluster statement
-  and the pass-2 queries, and `medium` for the solutions check and the synthesis. Without
-  it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the thinking tokens are
-  billed as output. The values are untuned.
+  except extraction, the page read and the check. In build stage 9, 171 page read calls
+  cost $0.148 (about $0.00086 per call) and 5 checks cost $0.14 to $0.17 (about $0.03
+  per cluster). For extraction: in build stage 7, 98 smoke-test pages (104 calls) cost
+  about $0.10 (about 560K input and 83K output tokens), so about $0.40 for 400 pages.
+- The effort is set per stage in config too: `low` for extraction, the cluster statement,
+  the pass-2 queries and the pass-2 page read, and `medium` for the solutions check and
+  the synthesis. Without it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the
+  thinking tokens are billed as output. The values are untuned.
 - An LLM call takes a system prompt (the instructions) and a user message (the page or
   the cluster), so untrusted web text never sits in the same string as the instructions.
 - The server-side refusal fallback is not used. A refused or cut-off call raises an error
@@ -481,6 +487,61 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The report is also delivered as a PDF or an HTML page (with pipeline diagrams). The
   format is chosen at the end, depending on the time left.
 
+### 3.20 Search pass 2 and the solutions check
+
+Decided in build stage 9.
+
+- Query writing: one Haiku call per top-K cluster returns 2 existing-solutions queries
+  (one for products sold today, one for startups, pilots and research), a cost query
+  when the cluster has no quantified cost, and a corroboration query when the cluster
+  has fewer evidence sites than `min_independent_sources`. The code decides which
+  queries are wanted. All queries go to the open web.
+- Corroboration is a config switch (`search.corroboration`, default on). It exists
+  because a one-member cluster fails the 2-source gate unless pass 2 brings a second
+  source, and specific, buyer-level pains were mostly one-member clusters on the dev
+  run. With the switch off, the same run gives a free ablation.
+- A failed query-writing call is recorded, and its cluster gets no pass 2.
+- The check has two steps:
+  1. Page read (Haiku, low effort): one call per cluster and page. It notes whether the
+     page states the same problem (with 0 to 2 excerpts), a cost with its excerpt, the
+     named solutions (name, type, what it does, the stated limit, one excerpt) and the
+     page type. The code verifies every excerpt as in extraction, and drops a solution
+     or a cost whose excerpt is not on the page. A long page is split as in extraction.
+  2. Verdict (Sonnet, medium effort): one call per cluster on the page notes, not on the
+     pages. It returns the existing solutions with their gap, the overall
+     `solution_gap` and the cost signal.
+- Why two steps: one Sonnet call that reads 30 pages of about 7,000 tokens costs about
+  $0.40 per cluster, so about $10 for 25 clusters, against a run limit of $5.
+- Solutions come only from pass-2 pages. The `url` of a solution is the page it was
+  found on, and the code drops a solution whose url is not a page of the cluster with a
+  noted solution. The reasons: no invented names or links, current data, the same
+  result on every run, and the same behavior with a weaker local model.
+- The price of that rule is a false "open" when the searches miss a known solution. So
+  the verdict also returns `unverified_solutions`: names the model knows from its own
+  knowledge that no page showed. They are stored on the check and shown to the reviewer
+  as "to verify". They do not change the gap or the score.
+- The cost signal cites one excerpt by its id: an excerpt of a cluster member, or a
+  problem or cost excerpt of a pass-2 page. Excerpts from lead-only sources cannot be
+  cited. An id that is not in the list gives level `none`, and the case is recorded.
+- The source type of a pass-2 page follows the extraction rule: the domain list, and
+  the LLM can demote a page, never promote it. Demotions are recorded.
+- The evidence that a check adds to its cluster is the problem and cost excerpts of the
+  pass-2 pages that are not lead-only.
+- A cluster whose solutions queries all failed gets no verdict, because "no results"
+  must not read as "open". A solutions query that returns zero pages still counts as a
+  search, and the gap can then be `open` with an empty solutions list.
+- A failed page read or verdict is recorded and skipped.
+- Dev run in build stage 9, on 5 clusters of the build stage 8 dev run (16 queries, 153
+  pages, $0.43 for the first run and $0.28 for the rerun of the LLM steps):
+  - For the three clusters that got a corroboration query, every evidence page that
+    states the problem came from that query, and none from the solutions queries. The
+    two one-member clusters ended with 3 evidence pages each, on 3 and 2 domains.
+  - The gap was `partial` for four clusters and `open` for one. For black plastic the
+    list holds the known sorting products, each with a stated limit.
+  - Known weaknesses after two prompt versions (details in docs/PROMPT_HISTORY.md): the
+    same-problem test of the page read is still lenient, and the cost choice of the
+    verdict still accepts figures about a neighboring problem.
+
 ## 4. Environment and budget
 
 ### 4.1 Development environment
@@ -522,8 +583,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Perplexity Search API | $5 per 1,000 (a $1 fast tier is reported by one source) |
 | Jev (TypeSafe AI) | $0.042 per 1M input tokens, output free (third-party figure, no pricing page, waitlist) |
 
-- Rough estimate (assumptions, not measured): one full run with about 115 searches and
-  400 pages costs about $3 to $3.5 (see 3.15).
+- Rough estimate (partly measured, see 3.15): one full run with about 140 searches and
+  400 pass-1 pages costs about $3.3.
 
 ## 5. Open decisions for the design phase
 
@@ -617,8 +678,8 @@ Update the status column at the end of every build stage.
 | 6 | Queries and search stage | 1.5 | done |
 | 7 | Extraction and quote check | 3 | done |
 | 8 | Clustering | 4.5 | done |
-| 9 | Pass 2 and solutions check | 3 | next |
-| 10 | Cards, gates, near-duplicate grouping | 2.5 | |
+| 9 | Pass 2 and solutions check | 3 | done |
+| 10 | Cards, gates, near-duplicate grouping | 2.5 | next |
 | 11 | Ranking | 1 | |
 | 12 | Pipeline, CLI, progress | 2 | |
 | 13 | Sector config and ground-truth content | 2 | |
@@ -667,6 +728,27 @@ Update the status column at the end of every build stage.
     process and cause, so that a statement with several actors, processes or causes is
     split. Dev example: "recyclers face closures because of high energy costs, weak
     demand and low-priced imports". A re-extraction of the dev pages costs about $0.10.
+  - Tighten the same-problem test of the pass-2 page read. On the build stage 9 dev run,
+    2 of the 3 corroborating excerpts for `cl016` described the wider topic and not the
+    stated difficulty. Until it is tight, corroboration can inflate the source count.
+    Label a sample of corroborating excerpts as same or not, and measure the rate.
+  - Tighten the cost choice of the solutions check. It accepted a figure about a
+    neighboring problem (`cl019`) and the size of a problem as its cost (`cl009`), and
+    the prompt change of version 2 did not move either.
+  - Policy items (consultations, proposals) are still returned as solutions for a
+    problem caused by a regulation. Decide whether such problems should be filtered
+    earlier, since a venture cannot solve them.
+  - The extraction prompt has the old definition of `company_report`. The pass-2 page
+    prompt narrowed it (a page on a company's own site is vendor marketing). Apply the
+    same change to extraction and measure the demotions.
+  - Review the `unverified_solutions` lists by hand. On the dev run they mixed fitting
+    names with unrelated ones.
+  - Check the split of pass-2 cost per cluster on the real run. The build stage 9 dev
+    outputs are in `runs/dev-stage9-v1/` and `runs/dev-stage9-v2/`.
+- To do in build stage 10:
+  - Pages reached through `doi.org` share one domain, so several papers would count as
+    one source. Resolve the publisher, or group such pages by URL.
+  - Decide whether a card shows the `unverified_solutions` of its check, and where.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 
