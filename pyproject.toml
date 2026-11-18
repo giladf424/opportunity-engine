@@ -11,6 +11,8 @@ dependencies = [
     "pydantic>=2.14.3",
     "pydantic-settings>=2.16.3",
     "pyyaml>=6.0.3",
+    "scipy>=1.18.1",
+    "tldextract>=5.4.0",
     "typer>=0.29.1",
 ]
 
@@ -49,5 +51,6 @@ dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
+    "scipy-stubs>=1.18.1.1",
     "types-pyyaml>=6.0.12.20261113",
 ]

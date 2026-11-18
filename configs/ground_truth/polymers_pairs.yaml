@@ -1,0 +1,906 @@
+# Statement pairs labeled as the same pain point or different pain points.
+# They set thresholds.cluster_distance and choose the embedding model (see CONTEXT.md 3.16).
+# Labels by Claude, reviewed by the author. "same" means one Opportunity Card would cover
+# both statements: the same kind of actor and the same problem. unsure: false marks labels
+# to review first.
+source: runs/dev-stage7-p5 (extraction prompt version 3, temporary sector config)
+pairs:
+- id: p01
+  label: same
+  unsure: false
+  reason: 'Both: film wraps around MRF sorting equipment and stops the line.'
+  a:
+    statement: Plastic bags and flexible films entangle in MRF sorting machinery and must be cut
+      out by hand multiple times a day, causing safety, productivity and profitability problems
+      at material recovery facilities.
+    actor: Material recovery facility (MRF) operators and workers
+    process: Pre-sorting of collected recyclables on the conveyor line
+  b:
+    statement: Material recovery facilities (MRFs) face operational problems with plastic film
+      and flexibles that wrap around equipment, causing downtime and contaminating other commodity
+      streams.
+    actor: Material recovery facilities (MRFs)
+    process: Film and flexible plastic recovery and sorting
+- id: p02
+  label: same
+  unsure: false
+  reason: 'Both: recyclers undercut by cheap imports; UK against EU is a difference of region
+    only.'
+  a:
+    statement: UK plastic recyclers face cheap imports of virgin and recycled material that undercut
+      them in the market.
+    actor: UK plastic recyclers
+    process: selling recycled plastic into the market
+  b:
+    statement: EU recyclers are undercut by cheaper imported recycled and virgin polymers that
+      often carry fraudulent sustainability claims because the origin of materials is not transparent.
+    actor: European plastic recyclers
+    process: selling recycled polymers against imports
+- id: p03
+  label: same
+  unsure: false
+  reason: 'Both: missing waste collection in low- and middle-income countries leads to dumping,
+    burning and leakage.'
+  a:
+    statement: Waste collection and sorting systems in low- and middle-income countries are underdeveloped,
+      with open dumping and burning, so plastic leaks into the environment and harms health.
+    actor: Municipal waste management systems in low- and middle-income countries
+    process: Waste collection and sorting
+  b:
+    statement: Plastic leakage from ASEAN LMIC and China is high because waste systems lack formal
+      collection and treatment, so open dumping and burning persist.
+    actor: municipal waste systems in ASEAN lower middle-income countries
+    process: waste collection and treatment
+- id: p04
+  label: same
+  unsure: false
+  reason: 'Both: products and packaging are designed too complex to separate and recycle.'
+  a:
+    statement: Chemicals and plastics contain complex combinations of components and lack standardization
+      in materials and packaging, which makes separation and recycling complex and reuse inefficient.
+    actor: Chemical and plastics producers; packaging users; recyclers
+    process: Material design, packaging and waste separation for recycling and reuse
+  b:
+    statement: Plastic products and packaging are increasingly complex and not designed to be
+      sustainably managed once they become waste.
+    actor: Plastic product and packaging designers and producers
+    process: Product and packaging design
+- id: p05
+  label: same
+  unsure: false
+  reason: 'Both: plastic leakage from missing waste systems in ASEAN lower middle-income countries;
+    B adds the policy scenario.'
+  a:
+    statement: Plastic leakage from ASEAN LMIC and China is high because waste systems lack formal
+      collection and treatment, so open dumping and burning persist.
+    actor: municipal waste systems in ASEAN lower middle-income countries
+    process: waste collection and treatment
+  b:
+    statement: Under less ambitious downstream-only policies, ASEAN lower middle-income countries
+      keep large volumes of mismanaged plastic waste, which leaks into the environment.
+    actor: ASEAN lower middle-income countries
+    process: mismanaged plastic waste handling and leakage control
+- id: p06
+  label: different
+  unsure: false
+  reason: Missing collection against leakage caused by international trade in waste.
+  a:
+    statement: Plastic waste collection coverage is incomplete in many APT countries, so plastic
+      waste is not collected and ends up leaked, dumped or burned, causing pollution and leakage
+      into the environment.
+    actor: Municipal waste management systems in ASEAN countries and China
+    process: Collection of plastic waste
+  b:
+    statement: Plastic waste from countries with less rigorous environmental regulations leaks
+      into the environment as a result of international trade in plastics, creating pollution
+      risk.
+    actor: Countries with less rigorous environmental regulations
+    process: International trade in plastics and plastic waste
+- id: p07
+  label: different
+  unsure: false
+  reason: Sorting many packaging formats against telling apart visually similar plastics such
+    as black; related, but a separate sorting problem.
+  a:
+    statement: Recyclers and sorters of post-consumer plastic packaging struggle to accurately
+      sort the wide variety of packaging formats, so recycling streams are contaminated and recyclate
+      quality stays low.
+    actor: Recyclers and sorters of post-consumer plastic packaging
+    process: Sorting of post-consumer plastic packaging waste
+  b:
+    statement: Recyclers struggle to separate visually similar plastics, including black plastics,
+      in sorting operations.
+    actor: material recovery and recycling operators
+    process: optical sorting of plastic waste
+- id: p08
+  label: different
+  unsure: false
+  reason: Separating food-contact packaging against removing odor from recyclate.
+  a:
+    statement: Recyclers and sorters cannot reliably separate food-contact from non-food polyolefin
+      packaging at post-consumer sorting, which leaves a large unmet need.
+    actor: recyclers and waste sorters
+    process: post-consumer plastic packaging sorting
+  b:
+    statement: Recyclers of post-consumer plastic packaging cannot adequately remove odorous substances
+      that migrated into the material during product life, so recyclates cannot be used in high-quality
+      applications.
+    actor: Plastics recyclers processing post-consumer packaging waste
+    process: Recycling of post-consumer plastic waste into recyclates
+- id: p09
+  label: different
+  unsure: false
+  reason: Missing collection against missing or poor incineration; different step.
+  a:
+    statement: Plastic waste in ASEAN lower-middle-income countries lacks formal waste systems,
+      so open dumping and burning leak plastics into the environment, with leakage of 6.1 Mt in
+      the baseline for that group.
+    actor: ASEAN lower-middle-income countries waste systems
+    process: Plastic waste collection and treatment
+  b:
+    statement: Waste-to-energy incineration plants in ASEAN are largely absent or low-efficiency,
+      so much plastic waste is burned without energy recovery, causing air pollution and emissions.
+    actor: Waste treatment operators in ASEAN countries
+    process: Treatment of non-recyclable plastic waste by incineration
+- id: p10
+  label: same
+  unsure: false
+  reason: 'Both: incomplete collection in ASEAN countries leads to mismanaged waste and leakage.'
+  a:
+    statement: Thailand's waste collection and recycling infrastructure is limited, so much plastic
+      waste is mismanaged, especially in rural areas, which causes plastic pollution.
+    actor: Thai municipalities and waste management system
+    process: collection and recycling of plastic waste
+  b:
+    statement: Plastic waste collection coverage is incomplete in many APT countries, so plastic
+      waste is not collected and ends up leaked, dumped or burned, causing pollution and leakage
+      into the environment.
+    actor: Municipal waste management systems in ASEAN countries and China
+    process: Collection of plastic waste
+- id: p11
+  label: different
+  unsure: false
+  reason: Unregulated imports against compliance burden.
+  a:
+    statement: Recyclers are hindered by unregulated imports of plastic materials and weak enforcement,
+      which block expansion of the recycling industry.
+    actor: European plastics recyclers
+    process: import of plastic materials and enforcement
+  b:
+    statement: Plastics recyclers are burdened by compliance procedures.
+    actor: European plastics recyclers
+    process: regulatory compliance
+- id: p12
+  label: different
+  unsure: false
+  reason: Shrinking capacity against PPWR targets, against weak demand and margins; both recycler
+    economics, different cause.
+  a:
+    statement: European recyclers cannot reach the annual growth needed for PPWR targets because
+      capacity is shrinking and market conditions are unfavourable.
+    actor: European plastics recyclers
+    process: expansion of recycling capacity to meet PPWR targets
+  b:
+    statement: European plastics recyclers face weak demand for recycled resins from plastics
+      processors, leaving them little room to raise prices and unable to achieve healthy margins.
+    actor: European plastics recyclers
+    process: selling recycled resins (recyclates) to plastics processors
+- id: p13
+  label: different
+  unsure: false
+  reason: Policy effects hard to predict against packaging design complexity.
+  a:
+    statement: Policymakers and decision-makers struggle to predict the effects of plastic waste
+      management policies on end-of-life plastic management, material releases and environmental
+      impacts.
+    actor: policymakers and decision-makers
+    process: end-of-life plastic management policy design
+  b:
+    statement: Plastic products and packaging are increasingly complex and not designed to be
+      sustainably managed once they become waste.
+    actor: Plastic product and packaging designers and producers
+    process: Product and packaging design
+- id: p14
+  label: different
+  unsure: false
+  reason: Monitoring plastics in traded products against fragmented EPR fees.
+  a:
+    statement: Authorities and supply chain actors have difficulty monitoring plastics embedded
+      in other products that move through international trade.
+    process: International trade in plastic-containing products
+  b:
+    statement: Plastics value chain actors face inconsistent EPR fee schemes and fragmented regulation
+      across Member States, creating legal uncertainty and administrative burden.
+    actor: plastics value chain companies
+    process: extended producer responsibility compliance and EU legislation implementation
+- id: p15
+  label: different
+  unsure: false
+  reason: Quality of recycled PP against recycled flexibles losing to virgin on price.
+  a:
+    statement: Converters and brand owners that want recycled polypropylene for packaging and
+      products cannot get recycled PP with virgin-like quality because existing recycling leaves
+      odor, contaminants and color in the resin, limiting its applications.
+    actor: Companies using recycled polypropylene in products and packaging
+    process: Use of recycled PP resin in applications
+  b:
+    statement: Recyclers of flexible plastics cannot sell recycled material at scale because it
+      cannot compete with virgin resin, which keeps investment in collection, sorting and recycling
+      infrastructure constrained.
+    actor: Recyclers of flexible plastics
+    process: Sale of recycled flexible plastics to end markets
+- id: p16
+  label: different
+  unsure: false
+  reason: SMEs lack recycled feedstock against SMEs burdened by overlapping policies; same page,
+    different problems.
+  a:
+    statement: SMEs in the UK plastics sector struggle to access recycled plastic feedstock needed
+      to meet legislative recycled-content requirements, placing them at a disadvantage to larger
+      companies.
+    actor: SMEs / smaller brands and manufacturers
+    process: Sourcing recycled plastic feedstock to comply with the Plastic Packaging Tax
+  b:
+    statement: SMEs face disproportionate operational and administrative burdens from overlapping,
+      misaligned plastics policies, which are expensive, complex and resource-intensive to comply
+      with.
+    actor: SMEs in the UK plastics sector
+    process: Regulatory compliance with overlapping plastics policies (PRN, Plastic Packaging
+      Tax, EPR, DRS) and reporting
+- id: p17
+  label: different
+  unsure: false
+  reason: Glass and metal left in bales against labels, inks and oil left in washed flakes; different
+    contaminants and step.
+  a:
+    statement: Recyclers must perform additional sorting to remove lingering contaminants such
+      as glass and small metals from pre-sorted bales, and missorted plastic and waste have lower
+      value.
+    actor: Plastic recyclers
+    process: Sorting of bales before grinding
+  b:
+    statement: Recyclers of post-consumer plastic waste struggle to remove residual contaminants
+      such as oil, labels, inks and adhesives from washed flakes during the washing step.
+    actor: Plastic waste recyclers
+    process: Plastic washing and cleaning of post-consumer waste
+- id: p18
+  label: different
+  unsure: false
+  reason: Appliance makers unsure about recycled compounds against composites hard to recycle.
+  a:
+    statement: White goods manufacturers are reluctant to commit to developing recycled polymer
+      compounds because of uncertainty over material quality, long-term availability and price,
+      which delays recycled content use in new appliances.
+    actor: European white goods manufacturers
+    process: Developing and validating recycled polymer compounds for new appliances
+  b:
+    statement: Recycling of advanced plastics such as polymer composites is technically hard and
+      often not economically viable because separation and treatment technologies are not widely
+      available.
+    actor: Plastics recyclers
+    process: Recycling of advanced plastics and polymer composites
+- id: p19
+  label: different
+  unsure: false
+  reason: Complex formats break the whole infrastructure against sorting accuracy across formats;
+    overlap, but not one pain.
+  a:
+    statement: Multi-layer pouches, flexibles, polymer-lined paper cups and shrink-sleeved containers
+      challenge existing collection, sorting and reprocessing infrastructure.
+    actor: Brand owners and recyclers handling complex packaging formats
+    process: collection, sorting and reprocessing of complex packaging
+  b:
+    statement: Recyclers and sorters of post-consumer plastic packaging struggle to accurately
+      sort the wide variety of packaging formats, so recycling streams are contaminated and recyclate
+      quality stays low.
+    actor: Recyclers and sorters of post-consumer plastic packaging
+    process: Sorting of post-consumer plastic packaging waste
+- id: p20
+  label: different
+  unsure: false
+  reason: Waste imports overwhelm treatment against monitoring plastics in traded products.
+  a:
+    statement: Plastic waste imports into APT countries with weak domestic treatment capacity
+      overwhelm customs and domestic treatment systems.
+    actor: Governments of emerging plastic waste import destinations in Southeast Asia
+    process: Import and domestic treatment of imported plastic waste
+  b:
+    statement: Authorities and supply chain actors have difficulty monitoring plastics embedded
+      in other products that move through international trade.
+    process: International trade in plastic-containing products
+- id: p21
+  label: different
+  unsure: false
+  reason: Consumers throw film in the trash against sorting accuracy at recyclers.
+  a:
+    statement: Flexible plastic film is often thrown into the trash because people do not realize
+      it can be recycled, so recoverable material is lost from the recycling stream.
+    actor: Consumers
+    process: Disposal of flexible plastic film and flexible packaging after use
+  b:
+    statement: Recyclers and sorters of post-consumer plastic packaging struggle to accurately
+      sort the wide variety of packaging formats, so recycling streams are contaminated and recyclate
+      quality stays low.
+    actor: Recyclers and sorters of post-consumer plastic packaging
+    process: Sorting of post-consumer plastic packaging waste
+- id: p22
+  label: different
+  unsure: false
+  reason: Mass balance not counted for targets against import competition.
+  a:
+    statement: Recycled plastic attributed via mass balance does not count toward EU recycled
+      content targets, leaving recyclers uncertain about returns on investment.
+    actor: Chemical recyclers
+    process: meeting EU recycled content targets using mass balance attribution
+  b:
+    statement: European plastics recyclers face demand loss for EU-made recyclates from low-priced
+      recycled plastic imports, leading to plant closures and lost recycling capacity.
+    actor: European plastics recyclers
+    process: selling recyclates into the market
+- id: p23
+  label: different
+  unsure: false
+  reason: Lighter films that keep strength against low recycling of sachets.
+  a:
+    statement: Packaging producers face pressure to make recyclable films lighter while keeping
+      strength, sealability and processing efficiency during film production and packaging design.
+    actor: packaging producers
+    process: film production and packaging design
+  b:
+    statement: Producers and users of flexible plastic packaging (sachets, wrappers, pouches)
+      face low recycling rates and high leakage, making this packaging one of the hardest to manage
+      for circularity and pollution.
+    actor: Companies using flexible plastic packaging in sachet economies
+    process: End-of-life management of flexible packaging, including collection, recycling and
+      leakage
+- id: p24
+  label: different
+  unsure: false
+  reason: Weak demand for recyclate against a low recyclability rate.
+  a:
+    statement: European plastics recyclers face weak demand for recycled resins from plastics
+      processors, leaving them little room to raise prices and unable to achieve healthy margins.
+    actor: European plastics recyclers
+    process: selling recycled resins (recyclates) to plastics processors
+  b:
+    statement: Plastic waste collectors and recyclers face a recyclability rate of only about
+      10% for plastics, which Cyclyx aims to raise to 90%.
+    actor: plastic waste recyclers in the US
+    process: recycling of post-use plastic
+- id: p25
+  label: different
+  unsure: false
+  reason: Know-how lost when technicians retire against contaminated raw material in storage.
+  a:
+    statement: Plastics manufacturers lose process know-how when experienced technicians retire,
+      because craft knowledge is passed on informally on the plant floor.
+    actor: plastics manufacturers
+    process: knowledge transfer from experienced technicians to newer staff on the plant floor
+  b:
+    statement: Plastics processors lose product quality and incur rework and higher production
+      costs when raw materials are contaminated during handling and storage due to inadequate
+      practices, untrained operators and unclear procedures.
+    actor: plastics processors
+    process: raw material handling and storage
+- id: p26
+  label: different
+  unsure: false
+  reason: Storage and transport of voluminous flakes against energy costs.
+  a:
+    statement: Recyclers of film flakes and fibers need very large buffer storage because the
+      material is so voluminous, and transporting it from the waste source to the plant adds significant
+      cost.
+    actor: plastics recyclers
+    process: intermediate storage and transport of film flakes and fibers
+  b:
+    statement: Plastics recyclers carry high energy costs in their operations.
+    actor: European plastics recyclers
+    process: recycling plant operation
+- id: p27
+  label: same
+  unsure: false
+  reason: 'Both: plastics manufacturers cannot hire skilled technicians and trades.'
+  a:
+    statement: Plastics manufacturers cannot fill open mold technician, extrusion operator and
+      maintenance roles, so existing teams work overtime, burn out and make more mistakes while
+      production slips.
+    actor: plastics manufacturers
+    process: filling skilled trades roles such as mold technicians, extrusion operators and maintenance
+      mechanics
+  b:
+    statement: Plastics manufacturers compete for skilled CNC machinists, maintenance electricians
+      and process technicians with automotive, aerospace and tech companies that can pay more.
+    actor: plastics manufacturers
+    process: recruiting skilled trades talent
+- id: p28
+  label: same
+  unsure: false
+  reason: 'Both: inadequate waste disposal in Brazil harms the environment; a city against the
+    whole country.'
+  a:
+    statement: Poor waste management in Recife exposes the city's rivers and mangroves to pollution,
+      harming freshwater and coastal ecosystems.
+    actor: Residents and freshwater and coastal ecosystems of Recife
+    process: Waste management across the city
+  b:
+    statement: Brazilian municipalities and waste concessionaires leave around 26% of collected
+      urban solid waste with inadequate disposal, which contaminates the environment and harms
+      public health.
+    actor: Brazilian municipalities and waste concessionaires
+    process: Disposal of collected urban solid waste
+- id: p29
+  label: different
+  unsure: false
+  reason: Plastic pollution growth against recycling plant closures.
+  a:
+    statement: Plastic pollution from production, use and disposal is growing and harms ecosystems
+      and human health, with plastic use and waste projected to almost triple by 2060 without
+      intervention.
+    actor: Communities and ecosystems affected by plastic waste
+    process: Plastic production, use and disposal, with most plastic products not reused or recycled
+  b:
+    statement: Plastic recycling facilities are closing, with the capacity of plants shut in 2024
+      doubling compared to 2023, threatening small and large recyclers alike.
+    actor: EU plastic recycling companies
+    process: operation of recycling facilities
+- id: p30
+  label: different
+  unsure: false
+  reason: Contaminants in bales against hand sorting losing material at an MRF.
+  a:
+    statement: Recyclers must perform additional sorting to remove lingering contaminants such
+      as glass and small metals from pre-sorted bales, and missorted plastic and waste have lower
+      value.
+    actor: Plastic recyclers
+    process: Sorting of bales before grinding
+  b:
+    statement: Republic Services' Minneapolis Recycle Center lost recoverable material to residual
+      because hand sorting sent valuable material into trash, with high labor and low efficiency
+      in the old plant.
+    actor: Republic Services Minneapolis Recycle Center operators
+    process: MRF sorting and residual handling
+- id: p31
+  label: different
+  unsure: false
+  reason: Commodity competition of converters against energy costs.
+  a:
+    statement: Thai plastic converters, mostly SMEs, face intense competition and slim margins
+      because their output is standard commodity products.
+    actor: Thai plastic converters (mostly SMEs)
+    process: plastic conversion of standard commodity products
+  b:
+    statement: Recyclers and plastics converters face high energy costs that make circular plastics
+      production uncompetitive against global producers, as they are not eligible for energy-intensive
+      industry support.
+    actor: Plastics recyclers, compounders and converters
+    process: Recycling, masterbatching, compounding and converting
+- id: p32
+  label: different
+  unsure: false
+  reason: Delaminating layers in washing against sorting accuracy.
+  a:
+    statement: Multilayer plastic packaging with thin barrier layers delaminates during washing,
+      so those layers must be separately captured in an extra airstream step.
+    actor: Plastic recyclers
+    process: Washing and elutriation of plastic flake
+  b:
+    statement: Recyclers and sorters of post-consumer plastic packaging struggle to accurately
+      sort the wide variety of packaging formats, so recycling streams are contaminated and recyclate
+      quality stays low.
+    actor: Recyclers and sorters of post-consumer plastic packaging
+    process: Sorting of post-consumer plastic packaging waste
+- id: p33
+  label: different
+  unsure: false
+  reason: Naphtha feedstock costs against converter competition; same page, different actors.
+  a:
+    statement: Thai petrochemical producers face rising production costs and squeezed margins
+      because they increasingly depend on imported naphtha whose prices fluctuate globally, after
+      domestic natural gas availability declined.
+    actor: Thailand petrochemical producers
+    process: feedstock sourcing for olefin production
+  b:
+    statement: Thai plastic converters, mostly SMEs, face intense competition and slim margins
+      because their output is standard commodity products.
+    actor: Thai plastic converters (mostly SMEs)
+    process: plastic conversion of standard commodity products
+- id: p34
+  label: different
+  unsure: false
+  reason: PRN costs for SMEs against economies dependent on virgin material.
+  a:
+    statement: Market volatility in the PRN system and exporting of waste under ePRNs cause PRN
+      shortages and rising costs that SMEs struggle to cover, while reducing local recycling capacity.
+    actor: SMEs in UK plastics packaging and recycling
+    process: Packaging Recovery Note (PRN) compliance and recycling of packaging waste
+  b:
+    statement: Economies that depend on a constant flow of virgin raw materials are exposed to
+      price shocks, supply disruptions and resource waste.
+    actor: Economies relying on virgin raw materials
+    process: Resource extraction and use of virgin materials
+- id: p35
+  label: different
+  unsure: false
+  reason: Rising virgin plastic use against recycler energy costs.
+  a:
+    statement: Virgin plastic use keeps rising in the wider market, with non-signatory companies
+      increasing virgin plastic use while plastic pollution worsens.
+    actor: Companies outside the Global Commitment
+    process: Use of virgin plastic in packaging
+  b:
+    statement: EU plastic recyclers face high energy costs and soaring input waste costs that
+      raise their operating expenses.
+    actor: European plastic recyclers
+    process: recycling operations (energy use and sourcing of input waste)
+- id: p36
+  label: different
+  unsure: false
+  reason: Policy prediction against Shell dropping a pyrolysis target.
+  a:
+    statement: Policymakers and decision-makers struggle to predict the effects of plastic waste
+      management policies on end-of-life plastic management, material releases and environmental
+      impacts.
+    actor: policymakers and decision-makers
+    process: end-of-life plastic management policy design
+  b:
+    statement: Shell has abandoned its goal of converting 1 million tonnes of plastic waste into
+      pyrolysis oil by 2025 because feedstock is scarce, technology develops slowly and regulation
+      is uncertain.
+    actor: Shell
+    process: chemical recycling of plastic waste into pyrolysis oil
+- id: p37
+  label: different
+  unsure: false
+  reason: Odor in recyclate against waste collection on islands.
+  a:
+    statement: Recyclers of post-consumer plastic packaging cannot adequately remove odorous substances
+      that migrated into the material during product life, so recyclates cannot be used in high-quality
+      applications.
+    actor: Plastics recyclers processing post-consumer packaging waste
+    process: Recycling of post-consumer plastic waste into recyclates
+  b:
+    statement: Archipelagic countries face high logistical and cost barriers to establishing waste
+      collection and management systems across remote islands and rural areas.
+    actor: Waste management authorities in archipelagic and rural APT countries
+    process: Waste collection and management across remote islands and rural areas
+- id: p38
+  label: different
+  unsure: false
+  reason: PRN price volatility against film curbside access.
+  a:
+    statement: Price volatility of PRN and PERN evidence notes makes the financing of recycling
+      unpredictable for reprocessors and exporters.
+    actor: UK plastic reprocessors and exporters
+    process: Selling recycling evidence (PRN and PERN) to producers
+  b:
+    statement: Only about 2 percent of U.S. households can recycle film and flexible packaging
+      through curbside programs, due to lack of collection, processing and end markets, while
+      film makes up about 34 percent of U.S. plastic packaging by weight.
+    actor: U.S. households and residential recycling programs
+    process: Curbside collection of film and flexible packaging
+- id: p39
+  label: different
+  unsure: false
+  reason: Dependence on virgin material against low recyclability rate.
+  a:
+    statement: Economies that depend on a constant flow of virgin raw materials are exposed to
+      price shocks, supply disruptions and resource waste.
+    actor: Economies relying on virgin raw materials
+    process: Resource extraction and use of virgin materials
+  b:
+    statement: Plastic waste collectors and recyclers face a recyclability rate of only about
+      10% for plastics, which Cyclyx aims to raise to 90%.
+    actor: plastic waste recyclers in the US
+    process: recycling of post-use plastic
+- id: p40
+  label: different
+  unsure: false
+  reason: Opaque PET in clear bales against material properties lost in reuse cycles.
+  a:
+    statement: Opaque PET left in clear PET bales causes yield loss and extra residue for mechanical
+      reclaimers, who must handle it downstream.
+    actor: Mechanical PET reclaimers
+    process: Reclaiming of clear PET bales
+  b:
+    statement: Many industrial processes in the chemical sector use materials whose properties
+      are hard to preserve after repeated use cycles, limiting circularity.
+    actor: Chemical sector manufacturers
+    process: Repeated material use cycles in industrial processes
+- id: p41
+  label: same
+  unsure: false
+  reason: 'Both: European recyclers carry high energy costs in operation.'
+  a:
+    statement: EU plastic recyclers face high energy costs and soaring input waste costs that
+      raise their operating expenses.
+    actor: European plastic recyclers
+    process: recycling operations (energy use and sourcing of input waste)
+  b:
+    statement: Plastics recyclers carry high energy costs in their operations.
+    actor: European plastics recyclers
+    process: recycling plant operation
+- id: p42
+  label: same
+  unsure: false
+  reason: 'Both: European recyclers face high energy costs; B adds transport costs.'
+  a:
+    statement: EU plastic recyclers face high energy costs and soaring input waste costs that
+      raise their operating expenses.
+    actor: European plastic recyclers
+    process: recycling operations (energy use and sourcing of input waste)
+  b:
+    statement: European plastics recyclers face higher energy and transport costs from oil price
+      fluctuations and Middle East conflict, making recycling margins uncertain.
+    actor: European plastics recyclers
+    process: recycling operations and transport of recyclates
+- id: p43
+  label: different
+  unsure: true
+  reason: Closures from costs, demand and imports against slow and costly permits.
+  a:
+    statement: European plastics recyclers face shrinking turnover and facility closures because
+      of high production and energy costs, falling demand and low-priced unregulated imports.
+    actor: European plastics recyclers
+    process: plastics recycling capacity operation
+  b:
+    statement: European recyclers face economic pressure and slow, costly permit procedures that
+      burden their operations.
+    actor: European plastics recyclers
+    process: obtaining and renewing operating permits
+- id: p44
+  label: different
+  unsure: true
+  reason: Low formal collection needing investment against recycling that rests on informal sorters.
+  a:
+    statement: Municipal waste managers in ASEAN lower-middle-income countries face high mismanaged
+      plastic waste shares because waste collection rates are low, requiring large additional
+      investments in collection and sorting.
+    actor: ASEAN lower-middle-income countries waste management systems
+    process: waste collection and sorting
+  b:
+    statement: Informal waste collectors and sorters in ASEAN LMIC countries rely on separating
+      high-value plastics for recycling, with recycling depending on informal collection and separation
+      rather than formal systems.
+    actor: Informal waste workers and sorters in ASEAN LMIC countries
+    process: Collection and sorting of plastic waste for recycling
+- id: p45
+  label: different
+  unsure: false
+  reason: Leakage of residual waste dumped by informal pickers against leakage through trade.
+  a:
+    statement: Mismanaged plastic waste in ASEAN and China leaks into the environment because
+      informal waste pickers discard, dump or burn low-value residual waste, so the formal collection
+      and sorting system does not capture it.
+    actor: informal waste pickers and waste management systems in ASEAN countries and China
+    process: waste collection and sorting
+  b:
+    statement: Plastic waste from countries with less rigorous environmental regulations leaks
+      into the environment as a result of international trade in plastics, creating pollution
+      risk.
+    actor: Countries with less rigorous environmental regulations
+    process: International trade in plastics and plastic waste
+- id: p46
+  label: different
+  unsure: true
+  reason: Waste exported out of the EU against recyclate imports undercutting EU recyclers; both
+    lose capacity, different mechanism.
+  a:
+    statement: Plastic waste is increasingly exported out of the EU instead of being recycled
+      in-region, shifting recycling capacity away from European facilities.
+    actor: EU plastic waste collectors and recyclers
+    process: collection and export of plastic waste
+  b:
+    statement: European plastics recyclers face demand loss for EU-made recyclates from low-priced
+      recycled plastic imports, leading to plant closures and lost recycling capacity.
+    actor: European plastics recyclers
+    process: selling recyclates into the market
+- id: p47
+  label: different
+  unsure: true
+  reason: Closures from imports, energy and regulation together against compliance burden alone.
+  a:
+    statement: Plastics recyclers in Europe face plant closures and lost recycling capacity because
+      of low-priced imports, soaring energy costs and regulatory burdens.
+    actor: European plastics recycling plants
+    process: plastics recycling capacity operation
+  b:
+    statement: Plastics recyclers are burdened by compliance procedures.
+    actor: European plastics recyclers
+    process: regulatory compliance
+- id: p48
+  label: different
+  unsure: false
+  reason: Leakage into rivers in Brazil against leakage through trade.
+  a:
+    statement: Mismanaged plastic waste in Brazil leaks into drainage systems and accumulates
+      in rivers, threatening freshwater, marine and terrestrial ecosystems and the communities
+      that depend on them.
+    actor: Brazilian cities and their waste management systems
+    process: Management and disposal of plastic waste
+  b:
+    statement: Plastic waste from countries with less rigorous environmental regulations leaks
+      into the environment as a result of international trade in plastics, creating pollution
+      risk.
+    actor: Countries with less rigorous environmental regulations
+    process: International trade in plastics and plastic waste
+- id: p49
+  label: different
+  unsure: false
+  reason: Permit procedures against the capital cost of sorting equipment.
+  a:
+    statement: European recyclers face economic pressure and slow, costly permit procedures that
+      burden their operations.
+    actor: European plastics recyclers
+    process: obtaining and renewing operating permits
+  b:
+    statement: Recyclers face considerable capital expenditure for complex sorting equipment needed
+      to recycle flexible packaging, which could strain project economics.
+    actor: Recyclers and material recovery facility operators
+    process: Sorting of flexible plastic packaging waste
+- id: p50
+  label: different
+  unsure: false
+  reason: Contaminants left in washed flakes against variable odor of recyclate.
+  a:
+    statement: Recyclers of post-consumer plastic waste struggle to remove residual contaminants
+      such as oil, labels, inks and adhesives from washed flakes during the washing step.
+    actor: Plastic waste recyclers
+    process: Plastic washing and cleaning of post-consumer waste
+  b:
+    statement: Post-consumer recycled plastic odor varies widely with feedstock, washing efficiency
+      and degradation history, making odor control hard to standardize across recycled streams.
+    actor: Recyclers and compounders processing post-consumer recycled plastic
+    process: Washing and reprocessing of post-consumer recycled feedstock
+- id: p51
+  label: different
+  unsure: true
+  reason: Inconsistent rules across countries for companies against compliance procedures for
+    recyclers.
+  a:
+    statement: Companies face inconsistent regulations across countries and regions, and some
+      rules give too little incentive for reuse or make recycling more difficult and costly.
+    actor: Chemical and plastics companies
+    process: Compliance with regulations for circular practices
+  b:
+    statement: Plastics recyclers are burdened by compliance procedures.
+    actor: European plastics recyclers
+    process: regulatory compliance
+- id: p52
+  label: different
+  unsure: false
+  reason: Opaque bottles in clear PET bales against low PET bale prices for municipalities.
+  a:
+    statement: Big PET buyers may reject recovered PET bales when opaque bottles contaminate them,
+      so recyclers lose buyers for their clear PET output during collection and sorting.
+    actor: PET recyclers and MRF operators selling baled PET
+    process: Sorting and baling of recovered PET
+  b:
+    statement: Low PET bale prices lead smaller municipalities to lose a reliable material to
+      sell, and buyers see lower bale quality and yield when collectors are paid to remove material.
+    actor: Smaller municipalities and PET bale buyers
+    process: Collecting and selling PET bales
+- id: p53
+  label: different
+  unsure: false
+  reason: Upfront cost of circular processes against material properties lost in reuse.
+  a:
+    statement: Plastics and chemical producers face high upfront costs to move from linear to
+      circular processes, since linear production is often cheaper in the short term where virgin
+      raw materials are abundant.
+    actor: Chemical and plastics companies
+    process: Transition to circular production processes
+  b:
+    statement: Many industrial processes in the chemical sector use materials whose properties
+      are hard to preserve after repeated use cycles, limiting circularity.
+    actor: Chemical sector manufacturers
+    process: Repeated material use cycles in industrial processes
+- id: p54
+  label: same
+  unsure: true
+  reason: 'Both: brand owners and converters cannot get multilayer or flexible packaging recycled
+    to meet EU targets.'
+  a:
+    statement: Brand owners and converters of high-barrier food packaging cannot recycle PVDC
+      multilayer packaging mechanically, so most of it goes to incineration or landfill while
+      they face EU packaging waste targets.
+    actor: brand owners and converters of high-barrier food packaging
+    process: end-of-life recycling of PVDC multilayer packaging
+  b:
+    statement: Flexible plastic packaging is one of the most challenging formats to recycle at
+      scale, limiting the recycled content that brands can achieve to meet EU recycled content
+      requirements.
+    actor: Brand owners and converters of flexible packaging
+    process: Recycling of flexible plastic packaging to meet recycled content targets
+- id: p55
+  label: different
+  unsure: false
+  reason: Mass balance not counted for targets against a general need for recycling innovation.
+  a:
+    statement: Recycled plastic attributed via mass balance does not count toward EU recycled
+      content targets, leaving recyclers uncertain about returns on investment.
+    actor: Chemical recyclers
+    process: meeting EU recycled content targets using mass balance attribution
+  b:
+    statement: European plastics recyclers face gaps in recycling technology and need further
+      innovation and investment to keep Europe at the forefront of plastics circularity.
+    actor: European plastics recyclers
+    process: recycling technology development
+- id: p56
+  label: different
+  unsure: false
+  reason: Contaminated raw material in storage against import competition.
+  a:
+    statement: Plastics processors lose product quality and incur rework and higher production
+      costs when raw materials are contaminated during handling and storage due to inadequate
+      practices, untrained operators and unclear procedures.
+    actor: plastics processors
+    process: raw material handling and storage
+  b:
+    statement: Plastics recyclers lose competitiveness to low-cost, unverified imports of virgin
+      and recycled plastics that distort the market.
+    actor: European plastics recyclers
+    process: selling recycled material against imports in the market
+- id: p57
+  label: same
+  unsure: true
+  reason: 'Both: molders lack the experience and know-how to troubleshoot running processes.'
+  a:
+    statement: When injection molding processes go out of match, operators lacking experience
+      make misguided adjustments that worsen the problem, causing poor-quality parts, wasted materials
+      and costly downtime while engineers diagnose the issue.
+    actor: Injection molders and their engineers
+    process: Process adjustment and troubleshooting when injection molding processes go out of
+      match
+  b:
+    statement: Injection molders' process technicians face unique, undocumented workaround issues
+      on running jobs, so the know-how stays as tribal knowledge that new technicians must relearn.
+    actor: Injection molders' process technicians
+    process: Running production jobs and troubleshooting issues on molding machines
+- id: p58
+  label: different
+  unsure: true
+  reason: No agreed recyclability assessment for flexible PE design against inks and labels lowering
+    rPET quality; both lack a common test standard.
+  a:
+    statement: Flexible PE packaging is hard to design for recycling because inks, barrier materials
+      and laminating adhesives are not yet clearly assessed, and the two organizations cannot
+      agree on their recyclability levels.
+    actor: Flexible packaging converters and brand owners
+    process: Design of PE flexible packaging for recyclability
+  b:
+    statement: Recycled PET quality is reduced by labels, adhesives, inks and additives, and the
+      testing methods to evaluate their recycling impact are not yet harmonized, leaving recyclers
+      and designers without a common standard.
+    actor: PET bottle recyclers and packaging designers
+    process: Recycling of PET bottles and trays and rPET quality control
+- id: p59
+  label: different
+  unsure: false
+  reason: System-wide lack of collection infrastructure against one recycler unable to afford
+    sorting technology.
+  a:
+    statement: Collection and recycling infrastructure falls far short of what a circular system
+      requires, and no single company can justify building it alone.
+    actor: Plastic packaging companies and waste management systems
+    process: Collection and recycling of plastic packaging waste
+  b:
+    statement: Recyclers cannot afford the advanced technologies needed to separate flexible packaging
+      into different fractions, which limits granular sorting at individual recycling plants.
+    actor: Individual plastics recyclers
+    process: Granular sorting of flexible packaging into fractions
+- id: p60
+  label: different
+  unsure: true
+  reason: Recyclers losing to unverified imports against authorities unable to check imports;
+    linked, but different actors.
+  a:
+    statement: European recyclers lack demand for EU-recycled plastics and face imports of unverified
+      virgin and recycled plastic that do not meet EU requirements, which slows their activity.
+    actor: European plastics recyclers
+    process: selling recycled plastic into the market
+  b:
+    statement: Customs and market surveillance authorities lack the staffing, equipment and harmonised
+      rules to detect non-compliant imports, so non-compliant plastics and recycled content claims
+      go unchecked.
+    actor: National enforcement and customs authorities
+    process: Verifying imports and recycled content claims

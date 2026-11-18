@@ -56,7 +56,7 @@ def test_default_run_config_matches_decisions() -> None:
 
     assert run.search.provider == "exa"
     assert run.search.replay is False
-    assert run.embedding.model == "BAAI/bge-small-en-v1.5"
+    assert run.embedding.model == "BAAI/bge-base-en-v1.5"
     assert run.llm.extraction.model == "claude-haiku-5-5"
     assert run.llm.extraction.effort == "low"
     assert run.llm.cluster_statement.model == "claude-haiku-5-5"
@@ -76,11 +76,16 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.limits.max_chunk_chars == 40000
     assert run.limits.min_quote_chars == 30
     assert run.limits.max_quote_chars == 500
+    assert run.limits.max_cluster_members == 12
     assert run.prices.llm["claude-haiku-5-5"].input_per_mtok == 0.10
     assert run.prices.llm["claude-haiku-5-5"].long_prompt_tokens == 100_000
     assert run.prices.llm["claude-sonnet-5-5"].output_per_mtok == 10.0
     assert run.prices.search["exa"] == 0.007
     assert run.thresholds.min_independent_sources == 2
+    assert run.thresholds.cluster_distance == 0.17
+    assert run.thresholds.cluster_linkage == "average"
+    assert run.thresholds.cluster_distance == 0.17
+    assert run.thresholds.cluster_linkage == "average"
     assert (run.weights.sources, run.weights.cost, run.weights.gap) == (0.4, 0.3, 0.3)
     assert run.llm_cache is True
 

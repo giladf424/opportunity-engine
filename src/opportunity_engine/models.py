@@ -132,7 +132,11 @@ class PainStatement(StrictModel):
 
 
 class Cluster(StrictModel):
-    """A group of pain statements that describe the same pain point."""
+    """A group of pain statements that describe the same pain point.
+
+    `mixed` is the LLM's report that the members describe more than one problem. It is
+    None for a cluster with one member, which gets no LLM call.
+    """
 
     id: NonEmptyStr
     statement: NonEmptyStr
@@ -142,6 +146,7 @@ class Cluster(StrictModel):
     cost_level: CostLevel
     members: list[PainStatement] = Field(min_length=1)
     preliminary_score: float = Field(ge=0.0)
+    mixed: bool | None = None
 
 
 def evidence_id(url: str, quote: str) -> str:

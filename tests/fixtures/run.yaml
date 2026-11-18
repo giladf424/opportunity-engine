@@ -39,9 +39,11 @@ limits:
   max_chunk_chars: 400
   min_quote_chars: 10
   max_quote_chars: 120
+  max_cluster_members: 4
 
 thresholds:
   cluster_distance: 0.4
+  cluster_linkage: average
   near_duplicate_overlap: 0.8
   min_independent_sources: 2
 

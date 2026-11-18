@@ -10,7 +10,7 @@ search:
 
 embedding:
   provider: fastembed
-  model: BAAI/bge-small-en-v1.5
+  model: BAAI/bge-base-en-v1.5   # chosen on 60 labeled pairs, see DECISIONS.md
 
 # effort: null means the default of the model. The values below are untuned.
 llm:
@@ -46,9 +46,11 @@ limits:
   max_chunk_chars: 40000        # longer pages are split for extraction, untuned placeholder
   min_quote_chars: 30           # untuned placeholder
   max_quote_chars: 500          # untuned placeholder
+  max_cluster_members: 12        # members sent to the cluster statement call, untuned placeholder
 
 thresholds:
-  cluster_distance: 0.35        # cosine distance, untuned placeholder
+  cluster_distance: 0.17        # cosine distance, set on 60 labeled pairs (configs/ground_truth)
+  cluster_linkage: average
   near_duplicate_overlap: 0.8   # untuned placeholder
   min_independent_sources: 2
 

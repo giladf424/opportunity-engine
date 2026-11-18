@@ -5,6 +5,7 @@ import json
 import math
 import string
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
 
@@ -56,8 +57,10 @@ class LLMStages(StrictModel):
 class Limits(StrictModel):
     """Size, cost and concurrency limits of a run.
 
-    A page longer than `max_chunk_chars` is sent to extraction in several parts. A quote
-    shorter than `min_quote_chars` or longer than `max_quote_chars` is rejected.
+    A page longer than `max_chunk_chars` is sent to extraction in several parts. An
+    excerpt longer than `max_quote_chars` is cut to its leading whole sentences, and one
+    shorter than `min_quote_chars` is rejected. The canonical statement call of a cluster
+    sees at most `max_cluster_members` of its members.
     """
 
     results_per_query: int = Field(gt=0)
@@ -70,6 +73,7 @@ class Limits(StrictModel):
     max_chunk_chars: int = Field(gt=0)
     min_quote_chars: int = Field(gt=0)
     max_quote_chars: int = Field(gt=0)
+    max_cluster_members: int = Field(gt=1)
 
     @model_validator(mode="after")
     def _quote_limits_are_ordered(self) -> Self:
@@ -78,10 +82,23 @@ class Limits(StrictModel):
         return self
 
 
+class ClusterLinkage(StrEnum):
+    """How agglomerative clustering measures the distance between two groups."""
+
+    AVERAGE = "average"
+    COMPLETE = "complete"
+    SINGLE = "single"
+
+
 class Thresholds(StrictModel):
-    """Thresholds for clustering, near-duplicate grouping and the card gates."""
+    """Thresholds for clustering, near-duplicate grouping and the card gates.
+
+    Two groups of statements are merged while their `cluster_linkage` distance (cosine)
+    is at most `cluster_distance`.
+    """
 
     cluster_distance: float = Field(gt=0.0, le=2.0)
+    cluster_linkage: ClusterLinkage
     near_duplicate_overlap: float = Field(gt=0.0, le=1.0)
     min_independent_sources: int = Field(ge=1)
 
