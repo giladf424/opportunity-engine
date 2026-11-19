@@ -75,7 +75,8 @@ Section 3 holds what I decided, section 5 holds what is still open.
   candidate, stays a phase 2 option (see 5.4).
 - The design must make phase 2 an extension, not a rewrite (see 3.8).
 - The project is standalone. I do not coordinate interfaces with other teams.
-- The deadline is 2026-11-19. I prefer the simplest option that meets 3.3 and
+- The deadline was 2026-11-19. A new date is not confirmed yet, and the working
+  assumption is 2026-11-22. I prefer the simplest option that meets 3.3 and
   mark the rest as phase 2. I give time estimates when relevant.
 - Phase 1 runs locally (laptop, WSL). Cloud deployment (for example AWS) is phase 2.
 
@@ -176,6 +177,11 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Every card shows its score breakdown, so the order is explainable.
 - Ranking sits behind an interface, so phase 2 Scoring can replace or extend it without
   changing the pipeline.
+- Order (build stage 11, see D46): the score total, then the number of independent
+  sources without the cap of 5, then the cluster id. The list is then cut at
+  `max_cards`.
+- On the five dev cards, three tie at 0.85 because 6, 10 and 12 sources all count as 5.
+  The tie-break orders them 12, 10, 6.
 
 ### 3.12 Opportunity Card schema
 
@@ -225,8 +231,12 @@ models through config. This also covers the API-or-local requirement from Flex.
   the pass-2 page it was found on (see 3.20).
 - Other fields: `title`, `affected_actors`, `value_chain_stage` (from the sector
   taxonomy), `sector_tags` (a list), optional `why_now` (not scored), `score`, `run`
-  metadata (`run_id`, timestamp, config hash, models, `schema_version`), and a run-local
-  `id`. There is no confidence field, because the score breakdown covers it.
+  metadata (`run_id`, timestamp, config hash, models, `schema_version`), and an `id`.
+  The `id` is the cluster id (for example `cl050`), so a card links to the cluster,
+  check and candidate files of its run, and the rank is its position in `cards.json`.
+  There is no confidence field, because the score breakdown covers it.
+- The card carries `mixed` from its cluster (see 3.16). The summary marks a mixed card
+  for review, and the flag does not change the score.
 - Card synthesis (build stage 10): the gates run first, and one LLM call per passed
   candidate writes only `title`, `value_chain_stage`, `affected_actors` and `why_now`.
   The statement, actor, process and cost stay as the cluster has them, and
@@ -699,8 +709,8 @@ Update the status column at the end of every build stage.
 | 8 | Clustering | 4.5 | done |
 | 9 | Pass 2 and solutions check | 3 | done |
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | done |
-| 11 | Ranking | 1 | next |
-| 12 | Pipeline, CLI, progress | 2 | |
+| 11 | Ranking and summary renderer | 2 | done |
+| 12 | Pipeline, CLI, progress | 1 | next |
 | 13 | Sector config and ground-truth content | 2 | |
 | 14 | Evaluation code | 3 | |
 | 15 | Prompt tuning on real data | 4 | |
@@ -771,8 +781,11 @@ Update the status column at the end of every build stage.
   - Card titles pass the 12-word limit of the synthesis prompt (16 words on 2 of 5
     dev cards), and some affected actors are a part of the actor itself. The build
     stage 10 dev outputs are in `runs/dev-stage10-sonnet/` and `runs/dev-stage10-haiku/`.
-  - Stage 12 must render the single-source leads in `summary.md` (the selection is
-    `single_source_leads` in `stages/cards.py`).
+  - Stage 12 writes `summary.md` with `render_summary` (`summary.py`), which takes the
+    leads from `single_source_leads` in `stages/cards.py`.
+  - The source cap of 5 was reached by 3 of the 5 dev cards. Check on the real run how
+    many cards reach it, and whether the cap or the source weight should change. The
+    build stage 11 dev outputs are in `runs/dev-stage11/` and `runs/dev-stage11-haiku/`.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 

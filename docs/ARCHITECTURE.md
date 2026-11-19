@@ -10,8 +10,8 @@ package version and a CLI with `--version`), the data models, the config, the ca
 the run store, the usage tracking, the providers, pipeline stages 1 to 4 (query
 generation, search, extraction and clustering), the labeled pairs that set the
 clustering threshold, pipeline stages 5 and 6 (the follow-up query writing, the pass-2
-page read, and the solutions and cost check), and pipeline stage 7 (gates and card
-synthesis). Search pass 2 reuses the search stage function. This document is updated in
+page read, and the solutions and cost check), pipeline stage 7 (gates and card
+synthesis), pipeline stage 8 (ranking) and the summary renderer of stage 9. Search pass 2 reuses the search stage function. This document is updated in
 the same change as the code it describes.
 
 ## Overview
@@ -130,8 +130,15 @@ Notes:
   makes one call per passed candidate (`prompts/card_synthesis.md`) for the title, the
   value-chain stage, the affected actors and `why_now`. `single_source_leads` picks the
   leads for the summary. The rules are in the docstrings.
-- Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
-  cannot exist without a score.
+- Stage 8 (`ranking.py`) turns the passed candidates into `OpportunityCard` models,
+  because a card cannot exist without a score. `EvidenceRanker` gets the weights,
+  `max_cards` and the `RunMetadata` (built by `config.run_metadata`). It orders by the
+  score total, then the independent sources, then the cluster id, and the card id is
+  the cluster id. `stages/cluster.py` takes the component values of its preliminary
+  score from `ranking.py`.
+- Stage 9 writes `cards.json`, and `summary.md` from `render_summary` (`summary.py`):
+  the counts with the rejections per gate, the ranking table, one section per card and
+  the single-source leads.
 - Stages 2 to 6 run their calls in a thread pool: the searches of both passes, the
   extraction, the cluster statement, the query writing, the page read and the check.
   The worker limit is set in the config. A call that raises `LLMError` in stages 3 to 6
@@ -158,6 +165,7 @@ opportunity-engine/
     pipeline.py
     stages/
     ranking.py
+    summary.py
     providers/
     prompts/
     cache.py
@@ -182,7 +190,8 @@ opportunity-engine/
 | `config.py` | The run config, the sector config, and the settings read from `.env`. |
 | `pipeline.py` | `run_discovery`: the stage order, the progress callback and the budget stop. |
 | `stages/` | One module per stage: `queries` (the discovery queries and the follow-up queries of pass 2), `search` (both passes), `extract`, `cluster`, `solutions` (the pass-2 page read and the solutions and cost check), `cards`. A stage is a function from input models to output models. |
-| `ranking.py` | The `Ranker` interface and the evidence ranker. |
+| `ranking.py` | The `Ranker` interface, the score function with its component values, and the evidence ranker. |
+| `summary.py` | `render_summary`: the Markdown text of `summary.md`. |
 | `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names. |
 | `prompts/` | One Markdown prompt file per LLM stage, loaded with `load_prompt(name)`. |
 | `cache.py` | The on-disk cache for search results and LLM responses. |
@@ -257,7 +266,7 @@ imported by all of them and import none of them, except that `config` imports `m
 | `ExistingSolution` | name, URL, type, gap |
 | `ScoreBreakdown` | the three components, the weights and the total |
 | `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, and every `Gate` that rejected it |
-| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups` and `unverified_solutions`. The actor, process, cost and score are required. |
+| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups`, `unverified_solutions` and `mixed`. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
 | `Usage` | paid calls, cached calls, input tokens, output tokens, cost and call time, for one call or summed over many |
 | `StageUsage` | the summed usage of one stage and its wall time |

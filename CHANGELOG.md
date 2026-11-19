@@ -55,3 +55,8 @@ All notable changes to this project are documented in this file. The format foll
   fields from Claude. Cards hold `unverified_solutions` and `source_groups`. New config
   key `limits.max_leads`; the default `near_duplicate_overlap` is now 0.6. Pages of type
   `other` no longer count as evidence.
+- Ranking: passed candidates become cards with a score breakdown, ordered by score,
+  then by independent sources, then by cluster id, and cut at `max_cards`. The card id
+  is the cluster id, and cards hold the `mixed` flag of their cluster.
+- Summary renderer for `summary.md`: counts, rejections per gate, a ranking table, one
+  section per card and the single-source leads.

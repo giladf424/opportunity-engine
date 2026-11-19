@@ -666,3 +666,20 @@ Date: 2026-11-19. Details: CONTEXT.md 3.12.
   verify", because a false "open" gap is the main risk of D41.
 - If the project grew: I would let the model propose new taxonomy stages from the cards
   marked `other`.
+
+## D46. Ties broken by the uncapped source count, and the card id is the cluster id
+
+Date: 2026-11-19. Details: CONTEXT.md 3.11, 3.12.
+
+- Chose: I chose to order cards with the same score by their number of independent
+  sources without the cap of 5, and then by cluster id, over leaving ties in input
+  order, because three of my five dev cards had the same score and the order must be
+  the same on every run. I also chose the cluster id as the card id, over an id made
+  from the rank, because it links a card to the cluster, check and candidate files, and
+  it does not change when I change the weights.
+- Downside: the source count decides between equal scores although the cap exists to
+  limit its weight. The rank is not written on the card, only its place in the file.
+- Accepted because: the tie-break acts only between cards with an equal score, and a
+  card copied out of the file still names its run and its cluster.
+- If the project grew: I would replace the cap with a smooth curve, so that 6 and 12
+  sources do not give the same score.
