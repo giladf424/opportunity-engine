@@ -20,3 +20,6 @@ runs/
 
 # Notebooks
 .ipynb_checkpoints/
+
+# Exported agent transcripts
+.claude/agent-logs/
