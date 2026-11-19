@@ -9,7 +9,6 @@ from pydantic import AwareDatetime
 from opportunity_engine.config import Limits, SectorConfig, StageLLM
 from opportunity_engine.costs import UsageTracker
 from opportunity_engine.models import (
-    LEAD_ONLY_SOURCE_TYPES,
     Cluster,
     CostLevel,
     CostSignal,
@@ -22,6 +21,7 @@ from opportunity_engine.models import (
     SolutionType,
     SourceType,
     StrictModel,
+    counts_as_evidence,
     evidence_id,
 )
 from opportunity_engine.prompts import load_prompt
@@ -455,17 +455,17 @@ def cost_candidates(cluster: Cluster, notes: list[PageNote]) -> dict[str, str]:
     """Return the excerpts the check may pick a cost from, as evidence id to quote.
 
     The member excerpts come first, then the problem and cost excerpts of the cluster's
-    notes. Members and notes with a lead-only source type are left out. When two
-    excerpts have the same id, the first one is kept.
+    notes. Members and notes whose source type does not count as evidence are left out.
+    When two excerpts have the same id, the first one is kept.
     """
     candidates: dict[str, str] = {}
     for member in cluster.members:
-        if member.source_type in LEAD_ONLY_SOURCE_TYPES:
+        if not counts_as_evidence(member.source_type):
             continue
         for quote in member.quotes:
             candidates.setdefault(evidence_id(member.source_url, quote), quote)
     for note in _notes_of(cluster, notes):
-        if note.source_type in LEAD_ONLY_SOURCE_TYPES:
+        if not counts_as_evidence(note.source_type):
             continue
         quotes = [*note.problem_quotes]
         if note.cost_quote is not None:
@@ -505,7 +505,7 @@ def _evidence(notes: list[PageNote]) -> list[EvidenceItem]:
     evidence, without duplicates."""
     items: dict[str, EvidenceItem] = {}
     for note in notes:
-        if note.source_type in LEAD_ONLY_SOURCE_TYPES:
+        if not counts_as_evidence(note.source_type):
             continue
         quotes = [*note.problem_quotes]
         if note.cost_quote is not None:
@@ -622,7 +622,7 @@ def check_clusters(
       solutions.
 
     The evidence of a check holds the problem and cost excerpts of the cluster's notes
-    that are not lead-only. The checks follow the order of `clusters`.
+    whose source type counts as evidence. The checks follow the order of `clusters`.
     """
     queried = {
         query.cluster_id

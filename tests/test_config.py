@@ -82,6 +82,8 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.limits.min_quote_chars == 30
     assert run.limits.max_quote_chars == 500
     assert run.limits.max_cluster_members == 12
+    assert run.limits.max_leads == 20
+    assert run.thresholds.near_duplicate_overlap == 0.6
     assert run.prices.llm["claude-haiku-5-5"].input_per_mtok == 0.10
     assert run.prices.llm["claude-haiku-5-5"].long_prompt_tokens == 100_000
     assert run.prices.llm["claude-sonnet-5-5"].output_per_mtok == 10.0

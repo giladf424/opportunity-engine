@@ -554,6 +554,17 @@ def test_cost_candidates_skip_lead_only(run: RunConfig) -> None:
     ]
 
 
+def test_cost_candidates_skip_other_members_and_notes() -> None:
+    cluster = make_cluster(
+        members=[
+            member("https://member.example/a"),
+            member("https://misc.example/b", SourceType.OTHER),
+        ]
+    )
+    candidates = cost_candidates(cluster, [note(UNKNOWN, source_type=SourceType.OTHER)])
+    assert list(candidates) == [evidence_id("https://member.example/a", MEMBER_QUOTE)]
+
+
 def test_check_user_message_content() -> None:
     cluster = make_cluster()
     notes = [note(PRESS), note(VENDOR, source_type=SourceType.VENDOR_MARKETING)]
@@ -723,6 +734,13 @@ def test_check_evidence_excludes_lead_only_notes(run: RunConfig, sector: SectorC
     assert evidence[0].published_date == date(2025, 5, 1)
     assert evidence[0].source_type is SourceType.INDUSTRY_PRESS
     assert evidence[0].retrieved_at == NOW
+
+
+def test_check_evidence_excludes_other_notes(run: RunConfig, sector: SectorConfig) -> None:
+    notes = [note(UNKNOWN, source_type=SourceType.OTHER), note(PRESS)]
+    search = outcome([("cl001", QueryPurpose.SOLUTIONS, [make_page()])])
+    result = check([make_cluster()], search, notes, run, sector)
+    assert {e.url for e in result.checks[0].evidence} == {PRESS}
 
 
 def test_check_failed_call_tracks_usage(run: RunConfig, sector: SectorConfig) -> None:

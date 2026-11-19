@@ -64,7 +64,8 @@ class Limits(StrictModel):
     A page longer than `max_chunk_chars` is sent to extraction in several parts. An
     excerpt longer than `max_quote_chars` is cut to its leading whole sentences, and one
     shorter than `min_quote_chars` is rejected. The canonical statement call of a cluster
-    sees at most `max_cluster_members` of its members.
+    sees at most `max_cluster_members` of its members. The summary lists at most
+    `max_leads` single-source leads.
     """
 
     results_per_query: int = Field(gt=0)
@@ -78,6 +79,7 @@ class Limits(StrictModel):
     min_quote_chars: int = Field(gt=0)
     max_quote_chars: int = Field(gt=0)
     max_cluster_members: int = Field(gt=1)
+    max_leads: int = Field(ge=0)
 
     @model_validator(mode="after")
     def _quote_limits_are_ordered(self) -> Self:
@@ -98,7 +100,9 @@ class Thresholds(StrictModel):
     """Thresholds for clustering, near-duplicate grouping and the card gates.
 
     Two groups of statements are merged while their `cluster_linkage` distance (cosine)
-    is at most `cluster_distance`.
+    is at most `cluster_distance`. Two evidence pages are near-duplicates when the share
+    of the word 5-grams of the shorter page that also occur in the other page is at
+    least `near_duplicate_overlap`.
     """
 
     cluster_distance: float = Field(gt=0.0, le=2.0)

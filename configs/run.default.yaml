@@ -52,11 +52,12 @@ limits:
   min_quote_chars: 30           # untuned placeholder
   max_quote_chars: 500          # untuned placeholder
   max_cluster_members: 12        # members sent to the cluster statement call, untuned placeholder
+  max_leads: 20                 # single-source leads listed in the summary
 
 thresholds:
   cluster_distance: 0.17        # cosine distance, set on 60 labeled pairs (configs/ground_truth)
   cluster_linkage: average
-  near_duplicate_overlap: 0.8   # untuned placeholder
+  near_duplicate_overlap: 0.6   # share of word 5-grams of the shorter page, set on 3 duplicate pairs
   min_independent_sources: 2
 
 weights:

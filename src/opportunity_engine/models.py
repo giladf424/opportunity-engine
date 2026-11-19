@@ -37,6 +37,14 @@ class SourceType(StrEnum):
 LEAD_ONLY_SOURCE_TYPES = frozenset({SourceType.FORUM, SourceType.VENDOR_MARKETING})
 """Source types that can surface a pain point but do not count as evidence."""
 
+NON_EVIDENCE_SOURCE_TYPES = LEAD_ONLY_SOURCE_TYPES | {SourceType.OTHER}
+"""Source types that do not count as evidence: the lead-only types, and pages that fit no type."""
+
+
+def counts_as_evidence(source_type: SourceType) -> bool:
+    """Return True when a page of this source type counts as evidence for a card."""
+    return source_type not in NON_EVIDENCE_SOURCE_TYPES
+
 
 class CostLevel(StrEnum):
     """How concretely a source states the cost or impact of a pain point."""
@@ -236,6 +244,72 @@ class SolutionCheck(StrictModel):
     unverified_solutions: list[NonEmptyStr] = Field(default_factory=list)
 
 
+class Gate(StrEnum):
+    """A card gate. `not_checked` fails for a cluster without a solutions check, and
+    `synthesis` for a candidate whose header fields could not be written."""
+
+    NOT_CHECKED = "not_checked"
+    SOURCES = "sources"
+    COST = "cost"
+    GRANULARITY = "granularity"
+    SOLUTION_GAP = "solution_gap"
+    SYNTHESIS = "synthesis"
+
+
+OTHER_STAGE = "other"
+"""The value-chain stage of a card whose problem fits no stage of the sector taxonomy."""
+
+
+def _check_source_groups(independent_sources: int, source_groups: list[list[str]]) -> None:
+    """Raise ValueError when the source count is not the number of source groups."""
+    if independent_sources != len(source_groups):
+        raise ValueError("independent_sources is not the number of source_groups")
+
+
+class Candidate(StrictModel):
+    """A cluster on its way to a card, with the gates that rejected it.
+
+    `cost_level` is the level of the cost signal when the cluster was checked, and the
+    cost level of the cluster otherwise. `source_groups` holds the page URLs of each
+    independent source, and `sources_without_near_duplicates` the count when
+    near-duplicate pages are not merged. `cost_signal` and `solution_gap` are None when
+    the cluster was not checked. `rejected_by` lists every gate that failed; an empty
+    list means the candidate passed.
+    """
+
+    cluster_id: NonEmptyStr
+    statement: NonEmptyStr
+    actor: str | None = None
+    process: str | None = None
+    cost: str | None = None
+    cost_level: CostLevel
+    mixed: bool | None = None
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    source_groups: list[list[str]] = Field(default_factory=list)
+    independent_sources: int = Field(ge=0)
+    sources_without_near_duplicates: int = Field(ge=0)
+    cost_signal: CostSignal | None = None
+    existing_solutions: list[ExistingSolution] = Field(default_factory=list)
+    solution_gap: SolutionGap | None = None
+    unverified_solutions: list[NonEmptyStr] = Field(default_factory=list)
+    title: str | None = None
+    value_chain_stage: str | None = None
+    affected_actors: list[str] = Field(default_factory=list)
+    sector_tags: list[str] = Field(default_factory=list)
+    why_now: str | None = None
+    rejected_by: list[Gate] = Field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        """True when no gate failed."""
+        return not self.rejected_by
+
+    @model_validator(mode="after")
+    def _sources_match_groups(self) -> Self:
+        _check_source_groups(self.independent_sources, self.source_groups)
+        return self
+
+
 class ScoreBreakdown(StrictModel):
     """The three score components, their weights and the weighted total."""
 
@@ -305,7 +379,12 @@ class RunUsage(StrictModel):
 
 
 class OpportunityCard(StrictModel):
-    """A ranked pain point backed by evidence. This is the deliverable of a run."""
+    """A ranked pain point backed by evidence. This is the deliverable of a run.
+
+    `source_groups` holds the page URLs of each independent source.
+    `unverified_solutions` holds names that the LLM knows and that no page showed, to
+    verify by hand.
+    """
 
     id: NonEmptyStr
     title: NonEmptyStr
@@ -314,10 +393,12 @@ class OpportunityCard(StrictModel):
     process: NonEmptyStr
     cost: NonEmptyStr
     evidence: list[EvidenceItem] = Field(min_length=1)
+    source_groups: list[list[str]] = Field(min_length=1)
     independent_sources: int = Field(ge=1)
     cost_signal: CostSignal
     existing_solutions: list[ExistingSolution] = Field(default_factory=list)
     solution_gap: SolutionGap
+    unverified_solutions: list[NonEmptyStr] = Field(default_factory=list)
     affected_actors: list[str] = Field(default_factory=list)
     value_chain_stage: NonEmptyStr
     sector_tags: list[str] = Field(default_factory=list)
@@ -330,4 +411,9 @@ class OpportunityCard(StrictModel):
         ref = self.cost_signal.evidence_id
         if ref is not None and ref not in {item.id for item in self.evidence}:
             raise ValueError("cost_signal.evidence_id is not the id of an evidence item")
+        return self
+
+    @model_validator(mode="after")
+    def _sources_match_groups(self) -> Self:
+        _check_source_groups(self.independent_sources, self.source_groups)
         return self

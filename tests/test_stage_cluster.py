@@ -204,6 +204,14 @@ def test_evidence_sites_merge_subdomains_and_skip_lead_only() -> None:
     assert evidence_sites(members) == {"example.com", "bpf.co.uk"}
 
 
+def test_evidence_sites_skip_other() -> None:
+    members = [
+        pain("x", url="https://news.example.com/a"),
+        pain("x", url="https://misc.example.org/b", source_type=SourceType.OTHER),
+    ]
+    assert evidence_sites(members) == {"example.com"}
+
+
 def test_preliminary_score() -> None:
     members = [
         pain("x", url="https://one.example/a", level=CostLevel.QUALITATIVE),

@@ -12,11 +12,11 @@ from opportunity_engine.config import Limits, ScoreWeights, SectorConfig, StageL
 from opportunity_engine.costs import UsageTracker
 from opportunity_engine.domains import site_of_url
 from opportunity_engine.models import (
-    LEAD_ONLY_SOURCE_TYPES,
     Cluster,
     CostLevel,
     PainStatement,
     StrictModel,
+    counts_as_evidence,
 )
 from opportunity_engine.prompts import load_prompt
 from opportunity_engine.providers.base import EmbeddingProvider, LLMError, LLMProvider
@@ -101,7 +101,7 @@ def evidence_sites(members: Sequence[PainStatement]) -> set[str]:
     return {
         site_of_url(member.source_url)
         for member in members
-        if member.source_type not in LEAD_ONLY_SOURCE_TYPES
+        if counts_as_evidence(member.source_type)
     }
 
 
@@ -110,7 +110,7 @@ def preliminary_score(members: Sequence[PainStatement], weights: ScoreWeights) -
 
     It is `weights.sources * min(evidence sites, 5) / 5 + weights.cost * cost value`, where
     the cost value is 0, 0.5 or 1 for the strongest member level. Subdomains count as
-    their site, and lead-only sources are not counted.
+    their site, and sources that do not count as evidence are not counted.
     """
     sources = min(len(evidence_sites(members)), MAX_SOURCES) / MAX_SOURCES
     cost = COST_VALUE[strongest_level([member.cost_level for member in members])]

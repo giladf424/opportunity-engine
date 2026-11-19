@@ -9,10 +9,12 @@ from pydantic import ValidationError
 from factories import NOW, QUOTE, URL, make_card, make_evidence, make_score, make_statement
 from opportunity_engine.models import (
     SCHEMA_VERSION,
+    Candidate,
     Cluster,
     CostLevel,
     CostSignal,
     EvidenceItem,
+    Gate,
     OpportunityCard,
     PageRecord,
     PainStatement,
@@ -25,6 +27,7 @@ from opportunity_engine.models import (
     SolutionGap,
     SourceType,
     Usage,
+    counts_as_evidence,
     evidence_id,
 )
 
@@ -69,6 +72,60 @@ def test_card_rejects_cost_signal_without_matching_evidence() -> None:
 
     with pytest.raises(ValidationError, match="evidence_id"):
         OpportunityCard.model_validate(card_data(cost_signal=signal))
+
+
+def test_card_source_count_must_match_groups() -> None:
+    with pytest.raises(ValidationError, match="source_groups"):
+        OpportunityCard.model_validate(card_data(independent_sources=3))
+
+
+def test_card_needs_a_source_group() -> None:
+    with pytest.raises(ValidationError, match="source_groups"):
+        OpportunityCard.model_validate(card_data(source_groups=[], independent_sources=0))
+
+
+def test_card_unverified_solutions_are_not_blank() -> None:
+    with pytest.raises(ValidationError, match="unverified_solutions"):
+        OpportunityCard.model_validate(card_data(unverified_solutions=[" "]))
+
+
+def make_candidate(**changes: Any) -> Candidate:
+    data: dict[str, Any] = {
+        "cluster_id": "cl001",
+        "statement": "Recyclers cannot sort black widgets.",
+        "cost_level": "quantified",
+        "source_groups": [[URL]],
+        "independent_sources": 1,
+        "sources_without_near_duplicates": 1,
+    }
+    data.update(changes)
+    return Candidate.model_validate(data)
+
+
+def test_candidate_defaults_and_round_trip() -> None:
+    candidate = make_candidate(evidence=[make_evidence().model_dump(mode="json")])
+    assert candidate.passed
+    assert candidate.cost_signal is None and candidate.solution_gap is None
+    assert (candidate.actor, candidate.title, candidate.value_chain_stage) == (None, None, None)
+    assert Candidate.model_validate_json(candidate.model_dump_json()) == candidate
+
+
+def test_candidate_with_a_failed_gate_did_not_pass() -> None:
+    candidate = make_candidate(rejected_by=["sources", "cost"])
+    assert not candidate.passed
+    assert candidate.rejected_by == [Gate.SOURCES, Gate.COST]
+
+
+def test_candidate_source_count_must_match_groups() -> None:
+    with pytest.raises(ValidationError, match="source_groups"):
+        make_candidate(independent_sources=2)
+
+
+def test_counts_as_evidence() -> None:
+    assert counts_as_evidence(SourceType.INDUSTRY_PRESS)
+    assert counts_as_evidence(SourceType.ACADEMIC_PAPER)
+    for source_type in (SourceType.FORUM, SourceType.VENDOR_MARKETING, SourceType.OTHER):
+        assert not counts_as_evidence(source_type)
 
 
 def test_evidence_id_is_hash_of_url_and_quote() -> None:

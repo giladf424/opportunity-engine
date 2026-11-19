@@ -44,6 +44,7 @@ limits:
   min_quote_chars: 10
   max_quote_chars: 120
   max_cluster_members: 4
+  max_leads: 3
 
 thresholds:
   cluster_distance: 0.4

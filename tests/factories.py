@@ -62,6 +62,7 @@ def make_card() -> OpportunityCard:
         process="optical sorting",
         cost="120 EUR per tonne",
         evidence=[evidence, other],
+        source_groups=[[evidence.url], [other.url]],
         independent_sources=2,
         cost_signal=CostSignal(
             level=CostLevel.QUANTIFIED, text="120 EUR per tonne", evidence_id=evidence.id
@@ -75,6 +76,7 @@ def make_card() -> OpportunityCard:
             )
         ],
         solution_gap=SolutionGap.PARTIAL,
+        unverified_solutions=["WidgetSort"],
         affected_actors=["recyclers", "brand owners"],
         value_chain_stage="recycling",
         sector_tags=["widgets"],
