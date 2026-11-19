@@ -6,12 +6,13 @@ interfaces, the data models and the run folder. What the system must do is in
 [DECISIONS.md](DECISIONS.md).
 
 Status: this is the approved design. The code so far holds the package scaffold (the
-package version and a CLI with `--version`), the data models except `Candidate`, the
-config, the cache, the run store, the usage tracking, the providers, pipeline stages 1
-to 4 (query generation, search, extraction and clustering), the labeled pairs that set
-the clustering threshold, and pipeline stages 5 and 6 (the follow-up query writing, the
-pass-2 page read, and the solutions and cost check). Search pass 2 reuses the search
-stage function. This document is updated in the same change as the code it describes.
+package version and a CLI with `--version`), the data models, the config, the cache,
+the run store, the usage tracking, the providers, pipeline stages 1 to 4 (query
+generation, search, extraction and clustering), the labeled pairs that set the
+clustering threshold, pipeline stages 5 and 6 (the follow-up query writing, the pass-2
+page read, and the solutions and cost check), and pipeline stage 7 (gates and card
+synthesis). Search pass 2 reuses the search stage function. This document is updated in
+the same change as the code it describes.
 
 ## Overview
 
@@ -35,7 +36,7 @@ sits behind an interface, and the config selects the implementation for each sta
 | 4 | Clustering | all statements | clusters with a canonical statement | `EmbeddingProvider`, `LLMProvider` |
 | 5 | Search pass 2 | top K clusters | targeted pages per cluster | `LLMProvider`, `SearchProvider` |
 | 6 | Page read and solutions check | cluster and its pass-2 pages | page notes, existing solutions, solution gap, cost signal | `LLMProvider` (one model for the page read, one for the verdict) |
-| 7 | Card synthesis and gates | cluster and its check | candidate cards, each passed or rejected | `LLMProvider` |
+| 7 | Gates and card synthesis | clusters, their checks and the pages | candidates, each passed or rejected, the passed ones with header fields | `LLMProvider` |
 | 8 | Ranking | passed candidates | ranked cards, cut at `max_cards` | `Ranker` |
 | 9 | Output | ranked cards | `cards.json` and `summary.md` | none |
 
@@ -74,7 +75,7 @@ Notes:
   the threshold and the linkage from the config. Each cluster carries the strongest
   member cost level, which feeds the preliminary score and decides whether stage 5 adds
   a cost query. The preliminary score counts the evidence sites of the members
-  (`domains.site_of`), without lead-only sources. A cluster with two or more members gets
+  (`domains.site_of`), without non-evidence sources. A cluster with two or more members gets
   one LLM call (`prompts/cluster_statement.md`) that writes the canonical statement,
   actor, process and cost, and sets `mixed`. The call sees at most `max_cluster_members`
   members, those with the most concrete cost first. A one-member cluster copies its
@@ -112,20 +113,23 @@ Notes:
   recorded as skipped and gets no call. The user message holds the pain point, a
   `<solutions>` block with the noted solutions of the cluster's pages, and a
   `<cost_excerpts>` block with the cost candidates and their evidence ids: the member
-  excerpts, then the problem and cost excerpts of the notes, without lead-only members
+  excerpts, then the problem and cost excerpts of the notes, without non-evidence members
   and notes. In the answer, a solution is kept only when its name and gap are not blank
   and its URL is a page of the cluster with a noted solution; the others are recorded as
   dropped. A cost signal that does not cite a candidate id or has a blank text is
   replaced by level none and recorded as invalid. The unverified solutions are stored
   without blanks, duplicates and names of kept solutions. The evidence of the
   `SolutionCheck` is one item per problem and cost excerpt of the cluster's notes that
-  are not lead-only. Stage 6 returns a `CheckOutcome`: the checks, the skipped clusters,
+  count as evidence. Stage 6 returns a `CheckOutcome`: the checks, the skipped clusters,
   the failed calls, the dropped solutions and the invalid cost signals. A failed call
   leaves the cluster with no `SolutionCheck`.
-- Stage 7 merges the evidence from the cluster members (one evidence item per excerpt)
-  with the evidence found in search pass 2, counts independent sources by grouping evidence items that share a domain or
-  have near-duplicate page text, then applies the card gates. Its output is a list of
-  `Candidate` models, each passed or rejected.
+- Stage 7 (`stages/cards.py`) takes the clusters, their checks and the pages of both
+  passes. `build_candidates` merges the member and pass-2 evidence, counts the
+  independent sources (`sources.py`: by site, an academic paper per page, merged on
+  near-duplicate text) and applies the card gates, with no LLM call. Then `synthesize`
+  makes one call per passed candidate (`prompts/card_synthesis.md`) for the title, the
+  value-chain stage, the affected actors and `why_now`. `single_source_leads` picks the
+  leads for the summary. The rules are in the docstrings.
 - Stage 8 turns the passed candidates into `OpportunityCard` models, because a card
   cannot exist without a score.
 - Stages 2 to 6 run their calls in a thread pool: the searches of both passes, the
@@ -160,6 +164,7 @@ opportunity-engine/
     runstore.py
     costs.py
     domains.py
+    sources.py
     evaluation/
     cli.py
   tests/
@@ -184,6 +189,7 @@ opportunity-engine/
 | `runstore.py` | Reading and writing the run folder. |
 | `costs.py` | Usage tracking per stage and the spend estimate. |
 | `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
+| `sources.py` | `group_sources`: groups evidence pages into independent sources by site and by near-duplicate text (word 5-grams). |
 | `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). |
 | `cli.py` | The command line wrapper. |
 
@@ -224,7 +230,7 @@ imported by all of them and import none of them, except that `config` imports `m
   run config also holds the limits, the discovery start date, the thresholds, the
   score weights, the prices and the LLM cache switch. The limits include
   `max_chunk_chars`, `min_quote_chars` and `max_quote_chars` for extraction, and
-  `max_cluster_members` for the cluster statement call. The thresholds include
+  `max_cluster_members` for the cluster statement call, and `max_leads` for the summary. The thresholds include
   `cluster_distance` and `cluster_linkage` (average, complete or single). `SectorConfig.source_type_for`
   returns the source type of a domain, and a listed domain also covers its subdomains. A config that names a model or a
   search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
@@ -250,15 +256,16 @@ imported by all of them and import none of them, except that `config` imports `m
 | `CostSignal` | level (quantified, qualitative, none), text, id of the evidence item |
 | `ExistingSolution` | name, URL, type, gap |
 | `ScoreBreakdown` | the three components, the weights and the total |
-| `Candidate` | the card content with optional fields and no score, plus the gate that rejected it. Not implemented yet. |
-| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12. The actor, process, cost and score are required. |
+| `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, and every `Gate` that rejected it |
+| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups` and `unverified_solutions`. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
 | `Usage` | paid calls, cached calls, input tokens, output tokens, cost and call time, for one call or summed over many |
 | `StageUsage` | the summed usage of one stage and its wall time |
 | `RunUsage` | the usage of every stage and the total. This is the content of `usage.json`. |
 
 `models.LEAD_ONLY_SOURCE_TYPES` holds the source types that can surface a pain point but
-do not count as evidence (forum and vendor marketing). Every model rejects unknown fields. Actor, process and cost are optional on
+do not count as evidence (forum and vendor marketing). `models.counts_as_evidence` also
+excludes `other`, and every evidence test uses it. Every model rejects unknown fields. Actor, process and cost are optional on
 `PainStatement`, `Cluster` and `Candidate`, and required on `OpportunityCard`. The JSON
 schemas of the deliverable are exported from these models.
 

@@ -156,8 +156,11 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The pipeline never pads. If fewer candidates pass the evidence thresholds, it returns
   fewer cards.
 - The submitted dataset is the final run, which should give 10-15 cards.
-- `summary.md` also lists "single-source leads": one-member clusters with a quantified
-  or qualitative cost, apart from the cards and not ranked (built in build stage 10).
+- `summary.md` also lists "single-source leads", apart from the cards and not ranked.
+  A lead is a candidate with exactly 1 independent source, a quantified or qualitative
+  cost, all three granularity fields, and a gap that is not solved. Quantified leads
+  come first, and the list is cut at `max_leads` (default 20), with the total stated:
+  the first rule (every one-member cluster with a cost) gave 128 leads on the dev run.
   They are not cards and do not pad the list. They show specific signals that the
   2-source gate holds back.
 
@@ -205,11 +208,15 @@ models through config. This also covers the API-or-local requirement from Flex.
     statements (13%) were lost, 23 of them with no invented text (18 joined sentences
     from different places, 5 just over 500 characters). With 1 to 3 excerpts, 3 of 257
     (1.2%) were lost.
-- Independent sources: evidence items are grouped when they share a domain or when their
-  page texts are near-duplicates (text overlap above a threshold in config). The count of
-  groups is the number of independent sources. So one press release republished on five
-  sites counts as one. Known weakness, to be stated in the limitations: articles that
-  rewrite the same press release in their own words still count separately.
+- Independent sources (rule set in build stage 10, see D43): the pages of the evidence
+  items are grouped by site, except that a page typed `academic_paper` is a source of
+  its own, because `doi.org` and the publisher sites hold many unrelated papers. Groups
+  are then merged when two of their pages are near-duplicates: at least
+  `near_duplicate_overlap` (0.6) of the word 5-grams of the shorter page appear in the
+  other. The count of groups is the number of independent sources, and the card lists
+  the groups (`source_groups`). So one press release republished on five sites counts
+  as one. Known weakness, to be stated in the limitations: articles that rewrite the
+  same press release in their own words still count separately.
 - Cost signal: `level` (`quantified`, `qualitative` or `none`), `text`, and the `id` of
   the evidence item that states it.
 - Existing solutions: a list of `name`, `url`, `type` (startup, product or research) and
@@ -220,6 +227,15 @@ models through config. This also covers the API-or-local requirement from Flex.
   taxonomy), `sector_tags` (a list), optional `why_now` (not scored), `score`, `run`
   metadata (`run_id`, timestamp, config hash, models, `schema_version`), and a run-local
   `id`. There is no confidence field, because the score breakdown covers it.
+- Card synthesis (build stage 10): the gates run first, and one LLM call per passed
+  candidate writes only `title`, `value_chain_stage`, `affected_actors` and `why_now`.
+  The statement, actor, process and cost stay as the cluster has them, and
+  `sector_tags` is copied from the sector config. A problem that fits no stage of the
+  taxonomy gets the stage `other` and stays a card. Only a failed call rejects a
+  candidate (gate `synthesis`).
+- A candidate records every gate that failed, not only the first. Clusters outside the
+  top K are candidates too, rejected by `not_checked`.
+- The card also carries `unverified_solutions` (see 3.20), marked as names to verify.
 - Score: `w_s * sources + w_c * cost + w_g * gap`, each component between 0 and 1.
   `sources` is min(independent sources, 5) / 5. `cost` is 0 for none, 0.5 for qualitative
   and 1 for quantified. `gap` is 0.5 for partial and 1 for open. Starting weights are 0.4,
@@ -282,7 +298,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   domain the domain type wins, except that an LLM type that is lead-only (forum, vendor
   marketing) replaces an evidence type. The LLM can demote a page, never promote it.
   Every demotion is recorded with the domain type, the LLM type and the number of
-  statements. Whether `other` counts as evidence is still open.
+  statements. A page of type `other` does not count as evidence (D44), but an LLM
+  answer of `other` does not demote a listed domain.
 - Vendor marketing means a page written or paid for by the company that sells what it
   presents: product pages, supplier listings, sponsored or contributed articles, case
   studies, and press releases published unchanged. A staff article about one product
@@ -335,14 +352,16 @@ models through config. This also covers the API-or-local requirement from Flex.
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
 | Pass-2 page read, about 750 to 900 pages (see 3.20) | Claude Haiku 5.5, low effort | $0.65 to $0.80 |
 | Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | about $0.85 |
-| Card synthesis, 15 cards | Claude Sonnet 5.5 | about $0.5 |
+| Card synthesis, up to 25 candidates (see 3.12) | Claude Sonnet 5.5 | about $0.25 |
 | Embeddings | local `bge-base-en-v1.5` through `fastembed` on CPU (see 3.16) | free |
 
 - The models are set per stage in config. The estimates are assumptions, not measured,
   except extraction, the page read and the check. In build stage 9, 171 page read calls
   cost $0.148 (about $0.00086 per call) and 5 checks cost $0.14 to $0.17 (about $0.03
-  per cluster). For extraction: in build stage 7, 98 smoke-test pages (104 calls) cost
-  about $0.10 (about 560K input and 83K output tokens), so about $0.40 for 400 pages.
+  per cluster). In build stage 10, 5 synthesis calls cost $0.046 on Sonnet (about
+  $0.009 per card) and $0.004 on Haiku. For extraction: in build stage 7, 98 smoke-test
+  pages (104 calls) cost about $0.10 (about 560K input and 83K output tokens), so about
+  $0.40 for 400 pages.
 - The effort is set per stage in config too: `low` for extraction, the cluster statement,
   the pass-2 queries and the pass-2 page read, and `medium` for the solutions check and
   the synthesis. Without it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the
@@ -679,8 +698,8 @@ Update the status column at the end of every build stage.
 | 7 | Extraction and quote check | 3 | done |
 | 8 | Clustering | 4.5 | done |
 | 9 | Pass 2 and solutions check | 3 | done |
-| 10 | Cards, gates, near-duplicate grouping | 2.5 | next |
-| 11 | Ranking | 1 | |
+| 10 | Cards, gates, near-duplicate grouping | 2.5 | done |
+| 11 | Ranking | 1 | next |
 | 12 | Pipeline, CLI, progress | 2 | |
 | 13 | Sector config and ground-truth content | 2 | |
 | 14 | Evaluation code | 3 | |
@@ -745,10 +764,15 @@ Update the status column at the end of every build stage.
     names with unrelated ones.
   - Check the split of pass-2 cost per cluster on the real run. The build stage 9 dev
     outputs are in `runs/dev-stage9-v1/` and `runs/dev-stage9-v2/`.
-- To do in build stage 10:
-  - Pages reached through `doi.org` share one domain, so several papers would count as
-    one source. Resolve the publisher, or group such pages by URL.
-  - Decide whether a card shows the `unverified_solutions` of its check, and where.
+  - Tune `near_duplicate_overlap`. The value 0.6 rests on 3 duplicate pairs (overlap
+    0.71 to 0.89) against 0.44 for the closest other pair.
+  - Check how many cards get the stage `other`, and extend the taxonomy if needed.
+    On the dev run the workforce cluster (`cl009`) got `other`.
+  - Card titles pass the 12-word limit of the synthesis prompt (16 words on 2 of 5
+    dev cards), and some affected actors are a part of the actor itself. The build
+    stage 10 dev outputs are in `runs/dev-stage10-sonnet/` and `runs/dev-stage10-haiku/`.
+  - Stage 12 must render the single-source leads in `summary.md` (the selection is
+    `single_source_leads` in `stages/cards.py`).
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 

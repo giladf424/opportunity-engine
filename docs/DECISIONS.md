@@ -616,3 +616,53 @@ Date: 2026-11-19. Details: CONTEXT.md 3.13, 3.20.
   so the run without it is a free ablation.
 - If the project grew: I would label corroborating excerpts as same problem or not, and
   require a minimum precision before they count as sources.
+
+## D43. Sources grouped by site, papers counted per page, near-duplicates by word 5-grams
+
+Date: 2026-11-19. Details: CONTEXT.md 3.12. Refines D06.
+
+- Chose: I chose to group evidence pages by site, to count each academic paper as its
+  own source, and to merge pages when 60% of the word 5-grams of the shorter page appear
+  in the other, over grouping every page by domain, because `doi.org` and publisher
+  sites hold many unrelated papers. On the dev run, three different papers under
+  `doi.org` counted as one source.
+- Downside: a page that the model wrongly types as a paper counts on its own. The 0.6
+  threshold rests on three duplicate pairs (0.71 to 0.89, against 0.44 for the closest
+  other pair).
+- Accepted because: the same paper under `doi.org`, the publisher and PubMed Central is
+  still merged by its text, and the placeholder of 0.8 would have missed two of the
+  three real duplicates. Resolving each DOI needs the network and still merges papers
+  of one publisher.
+- If the project grew: I would label more page pairs and tune the threshold on them.
+
+## D44. Pages of type `other` do not count as evidence
+
+Date: 2026-11-19. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to leave pages that fit no source type out of the evidence, over
+  counting them, because the evidence types are a list of trusted kinds of publisher,
+  and `other` is by definition none of them.
+- Downside: a good source that the type list does not cover, for example a general
+  newspaper that the model does not read as business press, adds no evidence.
+- Accepted because: a wrong exclusion removes evidence instead of inventing it, as in
+  D33. On the dev run no statement and no corroborating page had this type, so nothing
+  changed.
+- If the project grew: I would review the `other` pages of real runs and add a source
+  type when one kind keeps appearing.
+
+## D45. Gates before synthesis, and a narrow synthesis call
+
+Date: 2026-11-19. Details: CONTEXT.md 3.12.
+
+- Chose: I chose to apply the gates in code first and to let the LLM write only the
+  title, the value-chain stage, the affected actors and "why now" of the candidates that
+  passed, over a synthesis call that rewrites the whole card, because the statement and
+  the cost are what the solutions check judged, and a rewrite could drift from them.
+- Downside: a card keeps the wording of the cluster, which can be long. A problem that
+  fits no stage of my taxonomy gets the stage `other`.
+- Accepted because: rejected candidates cost nothing, every other card field comes from
+  checked data, and a missing label should not remove a card with good evidence. The
+  card also shows the solutions the model knows but no page confirmed, marked "to
+  verify", because a false "open" gap is the main risk of D41.
+- If the project grew: I would let the model propose new taxonomy stages from the cards
+  marked `other`.

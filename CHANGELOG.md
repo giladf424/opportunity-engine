@@ -50,3 +50,8 @@ All notable changes to this project are documented in this file. The format foll
   reported. The solution check now holds `unverified_solutions`: names the model knows
   that no page showed, which do not affect the gap.
 - New required run config keys: `llm.pass2_reading` and `search.corroboration`.
+- Card stage: candidates with every card gate they fail, independent sources counted by
+  site (an academic paper per page) with near-duplicate pages merged, and card header
+  fields from Claude. Cards hold `unverified_solutions` and `source_groups`. New config
+  key `limits.max_leads`; the default `near_duplicate_overlap` is now 0.6. Pages of type
+  `other` no longer count as evidence.
