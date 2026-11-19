@@ -130,9 +130,14 @@ models through config. This also covers the API-or-local requirement from Flex.
 ### 3.8 Prototype form and extension points
 
 - A Python package with a CLI, plus one demo notebook for the report.
-- The core entry point is a library function, for example
-  `run_discovery(config) -> list[OpportunityCard]`. The CLI is a thin wrapper around it.
-- The pipeline reports progress through a callback.
+- The core entry point is the library function
+  `run_discovery(config, progress, providers, run_id) -> list[OpportunityCard]`. The CLI
+  (`opportunity-engine run`) is a thin wrapper around it.
+- The pipeline reports progress through a callback that gets one event when a stage
+  starts, one after each search or LLM call, and one when the stage finishes (build
+  stage 12). Call events exist because the page read alone is about 900 calls.
+- The providers can be passed in, so tests and a later UI can run the pipeline with
+  their own.
 - Every run writes its outputs to a run folder keyed by a `run_id`.
 - All data types are Pydantic models.
 - Sector-specific content lives in sector config files, so a new sector is a new config,
@@ -489,6 +494,9 @@ models through config. This also covers the API-or-local requirement from Flex.
   gap that is open or partial. The thresholds live in config.
 - A fresh run costs at most $5 (target $3.5) and takes at most 30 minutes. A run stops
   when its estimated spend passes `max_cost_usd` from config.
+- The budget is checked before every search and LLM call, not between stages (D47). A
+  stopped run keeps its finished stage files, `usage.json` and `diagnostics.json`, and
+  has no `cards.json`.
 - A fully cached rerun makes no API call, takes under 2 minutes, and gives an identical
   `cards.json`, apart from `run.run_id` and `run.timestamp` on each card. The run
   metadata stays on every card, so a card copied out of the file can still be traced to
@@ -507,6 +515,10 @@ models through config. This also covers the API-or-local requirement from Flex.
 
 - Files only, no database. Each run has a folder with a config snapshot, one JSONL file
   per stage, `cards.json`, a readable summary and a usage file.
+- Build stage 12 added three files that the evaluation needs: the pass-2 queries, the
+  page notes of pass 2 (the excerpts of a demoted pass-2 page exist only there), and
+  `diagnostics.json` with everything a stage skipped, dropped, cut or failed on (D48).
+  The layout is in docs/ARCHITECTURE.md.
 - The search and LLM cache is shared across runs and git-ignored.
 - The final run is committed as the sample dataset, without full page text.
 - The report is written in Markdown in the repo, about 8-10 pages: introduction and Flex
@@ -710,8 +722,8 @@ Update the status column at the end of every build stage.
 | 9 | Pass 2 and solutions check | 3 | done |
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | done |
 | 11 | Ranking and summary renderer | 2 | done |
-| 12 | Pipeline, CLI, progress | 1 | next |
-| 13 | Sector config and ground-truth content | 2 | |
+| 12 | Pipeline, CLI, progress | 1 | done |
+| 13 | Sector config and ground-truth content | 2 | next |
 | 14 | Evaluation code | 3 | |
 | 15 | Prompt tuning on real data | 4 | |
 | 16 | Notebook | 2 | |
@@ -781,11 +793,13 @@ Update the status column at the end of every build stage.
   - Card titles pass the 12-word limit of the synthesis prompt (16 words on 2 of 5
     dev cards), and some affected actors are a part of the actor itself. The build
     stage 10 dev outputs are in `runs/dev-stage10-sonnet/` and `runs/dev-stage10-haiku/`.
-  - Stage 12 writes `summary.md` with `render_summary` (`summary.py`), which takes the
-    leads from `single_source_leads` in `stages/cards.py`.
   - The source cap of 5 was reached by 3 of the 5 dev cards. Check on the real run how
     many cards reach it, and whether the cap or the source weight should change. The
     build stage 11 dev outputs are in `runs/dev-stage11/` and `runs/dev-stage11-haiku/`.
+  - Duplicate cards: on the build stage 12 dev run (`runs/dev-stage12/`, 4 queries, 3
+    checked clusters, $0.20, 90 s; cached rerun 7 s with identical cards), cards 2 and 3
+    were the same pain (skilled workers), split by clustering. Check on the real run
+    whether the top cards repeat each other, and whether cards need a merge step.
 - If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
   the Opus comparison, CI, and the notebook beyond a minimal demo.
 

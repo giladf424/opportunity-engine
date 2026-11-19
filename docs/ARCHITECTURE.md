@@ -5,22 +5,34 @@ interfaces, the data models and the run folder. What the system must do is in
 [REQUIREMENTS.md](REQUIREMENTS.md). The reasons for the design choices are in
 [DECISIONS.md](DECISIONS.md).
 
-Status: this is the approved design. The code so far holds the package scaffold (the
-package version and a CLI with `--version`), the data models, the config, the cache,
-the run store, the usage tracking, the providers, pipeline stages 1 to 4 (query
-generation, search, extraction and clustering), the labeled pairs that set the
-clustering threshold, pipeline stages 5 and 6 (the follow-up query writing, the pass-2
-page read, and the solutions and cost check), pipeline stage 7 (gates and card
-synthesis), pipeline stage 8 (ranking) and the summary renderer of stage 9. Search pass 2 reuses the search stage function. This document is updated in
-the same change as the code it describes.
+Status: this is the approved design. The code holds the nine pipeline stages,
+`run_discovery` and the CLI `run` command. Not built yet: the polymers sector config,
+the evaluation code (except the labeled pairs) and the notebook. This document is
+updated in the same change as the code it describes.
 
 ## Overview
 
 The core is a Python library with one entry function:
 
 ```python
-run_discovery(config: RunConfig, progress: ProgressCallback | None = None) -> list[OpportunityCard]
+run_discovery(
+    config: RunConfig,
+    progress: ProgressCallback | None = None,
+    *,
+    providers: ProviderSet | None = None,
+    run_id: str | None = None,
+) -> list[OpportunityCard]
 ```
+
+- `providers` holds the search provider, the embedding provider and the LLM providers
+  by name. None builds them from the run config and `.env` (`build_providers` in the
+  registry). Tests pass fake providers here.
+- `run_id` names the run folder. None gives an id made of the start time.
+- `progress` receives `ProgressEvent` models: a started and a finished event per stage,
+  and a call event after every search or LLM call. An event holds the stage, its step
+  number, the calls done in the stage, the estimated spend so far and, when finished, a
+  one-line result. Call events come from worker threads, one at a time. The eight
+  stages reported are the stage names of `usage.json` (`pipeline.STEPS`).
 
 The CLI and the demo notebook are thin wrappers around this function. The pipeline is a
 fixed sequence of stages in plain Python. Every external service (search, LLM, embeddings)
@@ -68,8 +80,8 @@ Notes:
 - Stage 3 returns an `ExtractionOutcome`: the statements, the rejected excerpts with
   their reason and whether the statement was kept, the cut excerpts, the failed calls,
   and the demoted pages. A call that raises `LLMError` is recorded as failed, its usage
-  is still tracked, and the other parts of the page are kept. Where the outcome lists
-  are written in the run folder is decided in stage 12.
+  is still tracked, and the other parts of the page are kept. The extra lists of every stage
+  outcome are written to `diagnostics.json`.
 - Stage 4 (`stages/cluster.py`) embeds each statement as "statement Actor: x. Process:
   y." and groups the statements by agglomerative clustering on cosine distance, with
   the threshold and the linkage from the config. Each cluster carries the strongest
@@ -166,6 +178,7 @@ opportunity-engine/
     stages/
     ranking.py
     summary.py
+    diagnostics.py
     providers/
     prompts/
     cache.py
@@ -192,6 +205,7 @@ opportunity-engine/
 | `stages/` | One module per stage: `queries` (the discovery queries and the follow-up queries of pass 2), `search` (both passes), `extract`, `cluster`, `solutions` (the pass-2 page read and the solutions and cost check), `cards`. A stage is a function from input models to output models. |
 | `ranking.py` | The `Ranker` interface, the score function with its component values, and the evidence ranker. |
 | `summary.py` | `render_summary`: the Markdown text of `summary.md`. |
+| `diagnostics.py` | `RunDiagnostics`: per stage, what was skipped, dropped, cut or failed. |
 | `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names. |
 | `prompts/` | One Markdown prompt file per LLM stage, loaded with `load_prompt(name)`. |
 | `cache.py` | The on-disk cache for search results and LLM responses. |
@@ -200,7 +214,7 @@ opportunity-engine/
 | `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
 | `sources.py` | `group_sources`: groups evidence pages into independent sources by site and by near-duplicate text (word 5-grams). |
 | `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). |
-| `cli.py` | The command line wrapper. |
+| `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` and `--no-llm-cache`, calls `run_discovery` and prints the progress. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls
 `stages`, and `stages` call `providers` through the interfaces. `models` and `config` are
@@ -287,15 +301,21 @@ runs/<run_id>/
   02_pages.jsonl         one PageRecord per unique URL; the page text stays in the cache
   03_statements.jsonl
   04_clusters.jsonl
+  05_pass2_queries.jsonl the follow-up queries, with their cluster and purpose
   05_pass2_pages.jsonl
+  06_notes.jsonl         one PageNote per cluster and pass-2 page, also for demoted pages
   06_checks.jsonl
-  07_candidates.jsonl    every candidate, with the gate that rejected it
+  07_candidates.jsonl    every candidate, with every gate that rejected it
   cards.json
   summary.md
   usage.json             calls, tokens, cost and wall time per stage
+  diagnostics.json       one RunDiagnostics model
 ```
 
-Each JSONL line is one Pydantic model. The run id is the UTC start time, for example
+Each JSONL line is one Pydantic model. A stage file is written when its stage ends.
+`usage.json` and `diagnostics.json` are written also when a run stops with an error, and
+then cover the stages that ran. `cards.json` and `summary.md` exist only for a finished
+run. The run id is the UTC start time, for example
 `20261116-153000`, and creating a run folder that already exists is an error. The final run is copied to `data/sample_run/` and
 committed, without page text.
 
@@ -326,7 +346,9 @@ committed, without page text.
 - The tracker measures the wall time of each stage separately from the call time,
   because calls run in parallel.
 - `check_budget` raises `BudgetExceededError` when the estimated spend is above
-  `max_cost_usd`.
+  `max_cost_usd`. The pipeline wraps the search and LLM providers in a guard that calls
+  it before every call, so a run overshoots by at most the calls already sent. The same
+  guard sends the call events of the progress callback.
 
 ## Extension points for phase 2
 

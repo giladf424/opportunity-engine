@@ -60,3 +60,10 @@ All notable changes to this project are documented in this file. The format foll
   is the cluster id, and cards hold the `mixed` flag of their cluster.
 - Summary renderer for `summary.md`: counts, rejections per gate, a ranking table, one
   section per card and the single-source leads.
+- `run_discovery`: runs the whole pipeline, writes the run folder stage by stage and
+  reports progress through a callback. The run folder also holds the pass-2 queries,
+  the pass-2 page notes and `diagnostics.json`.
+- Budget stop: a run whose estimated spend passes `max_cost_usd` stops before the next
+  search or LLM call and keeps its partial run folder.
+- CLI command `opportunity-engine run`, with `--config`, `--run-id`, `--replay` and
+  `--no-llm-cache`.

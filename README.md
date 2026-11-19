@@ -25,7 +25,13 @@ cp .env.example .env   # then fill in the API keys
 
 ```bash
 uv run opportunity-engine --version
+uv run opportunity-engine run --config configs/run.default.yaml
 ```
+
+`run` calls paid APIs (Claude and Exa) unless every call is in the cache. It prints the
+progress per stage and writes `cards.json`, `summary.md` and the stage files to
+`runs/<run_id>/`. Options: `--run-id NAME`, `--replay` (answer searches only from the
+cache) and `--no-llm-cache`.
 
 ## Development
 

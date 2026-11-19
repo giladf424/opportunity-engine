@@ -683,3 +683,33 @@ Date: 2026-11-19. Details: CONTEXT.md 3.11, 3.12.
   card copied out of the file still names its run and its cluster.
 - If the project grew: I would replace the cap with a smooth curve, so that 6 and 12
   sources do not give the same score.
+
+## D47. The budget is checked before every call
+
+Date: 2026-11-19. Details: CONTEXT.md 3.19.
+
+- Chose: I chose to check the estimated spend before every search and LLM call, in a
+  guard around the providers, over a check between stages, because one stage can cost
+  $0.80, so a run at $4.90 could end near $5.70 with a limit of $5.
+- Downside: the calls that were already sent still end, so the run can pass the limit
+  by a few calls. A stopped run has no cards.
+- Accepted because: the overshoot is at most a few cents, the stages did not change,
+  and the stopped run keeps its finished stage files and its usage file, so I can see
+  where the money went.
+- If the project grew: I would estimate the cost of a stage before it starts, and stop
+  before a stage that cannot fit in the budget.
+
+## D48. One diagnostics file per run
+
+Date: 2026-11-19. Details: CONTEXT.md 3.18.
+
+- Chose: I chose to write everything a stage skipped, dropped, cut or failed on into one
+  `diagnostics.json`, over one file per list (about 15 files) or leaving these lists out
+  of the run folder, because I read them together when I review a run, and the
+  demotion ablation needs the demoted pages.
+- Downside: the file mixes several stages, and it is written once at the end of the
+  run, not stage by stage.
+- Accepted because: the main output of each stage still has its own JSONL file, and
+  after a stopped run the file covers the stages that finished.
+- If the project grew: I would move the diagnostics to a database table with the stage
+  and the kind as columns.
