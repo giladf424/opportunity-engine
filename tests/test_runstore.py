@@ -12,6 +12,7 @@ from opportunity_engine.models import PainStatement, RunUsage, StageUsage, Usage
 from opportunity_engine.runstore import (
     CARDS_FILE,
     CONFIG_FILE,
+    DIAGNOSTICS_FILE,
     STATEMENTS_FILE,
     SUMMARY_FILE,
     USAGE_FILE,
@@ -112,3 +113,12 @@ def test_usage_round_trip(store: RunStore) -> None:
 
     assert store.read_usage() == usage
     assert (store.path / USAGE_FILE).read_text().endswith("}\n")
+
+
+def test_json_round_trip(store: RunStore) -> None:
+    usage = RunUsage(stages={}, total=StageUsage(usage=Usage(calls=2), wall_seconds=1.5))
+
+    store.write_json(DIAGNOSTICS_FILE, usage)
+
+    assert store.read_json(DIAGNOSTICS_FILE, RunUsage) == usage
+    assert (store.path / DIAGNOSTICS_FILE).read_text(encoding="utf-8").endswith("}\n")

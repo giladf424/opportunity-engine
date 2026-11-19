@@ -378,6 +378,33 @@ class RunUsage(StrictModel):
     total: StageUsage
 
 
+class ProgressStatus(StrEnum):
+    """What a progress event reports: a stage started, one of its calls ended, or the
+    stage finished."""
+
+    STARTED = "started"
+    CALL = "call"
+    FINISHED = "finished"
+
+
+class ProgressEvent(StrictModel):
+    """One progress report of a run, passed to the progress callback.
+
+    `step` counts the stages from 1 and `steps` is their number. `calls_done` counts the
+    search or LLM calls of the stage that ended so far, cached ones included. `cost_usd`
+    is the estimated spend of the run so far. `detail` is a short summary of the stage
+    result, set only on a finished event.
+    """
+
+    stage: NonEmptyStr
+    status: ProgressStatus
+    step: int = Field(ge=1)
+    steps: int = Field(ge=1)
+    calls_done: int = Field(default=0, ge=0)
+    cost_usd: float = Field(default=0.0, ge=0.0)
+    detail: str = ""
+
+
 class OpportunityCard(StrictModel):
     """A ranked pain point backed by evidence. This is the deliverable of a run.
 

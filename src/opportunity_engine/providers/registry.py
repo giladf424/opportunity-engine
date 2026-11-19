@@ -1,5 +1,8 @@
 """Builds the providers that the run config names."""
 
+from collections.abc import Mapping
+from dataclasses import dataclass
+
 from pydantic import SecretStr
 
 from opportunity_engine.cache import DiskCache
@@ -61,3 +64,23 @@ def build_embedding_provider(run: RunConfig) -> EmbeddingProvider:
     if name != FASTEMBED:
         raise ValueError(f"unknown embedding provider: {name}")
     return FastembedProvider(run.embedding.model, run.cache_dir / FASTEMBED)
+
+
+@dataclass(frozen=True)
+class ProviderSet:
+    """The providers of one run. `llm` maps a provider name to its LLM provider."""
+
+    search: SearchProvider
+    embedder: EmbeddingProvider
+    llm: Mapping[str, LLMProvider]
+
+
+def build_providers(run: RunConfig, settings: Settings, cache: DiskCache) -> ProviderSet:
+    """Return the search provider, the embedding provider and one LLM provider for each
+    provider name that an LLM stage of the run config names."""
+    names = sorted({stage.provider for _, stage in run.llm})
+    return ProviderSet(
+        search=build_search_provider(run, settings, cache),
+        embedder=build_embedding_provider(run),
+        llm={name: build_llm_provider(name, run, settings, cache) for name in names},
+    )

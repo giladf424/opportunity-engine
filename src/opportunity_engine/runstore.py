@@ -15,12 +15,15 @@ QUERIES_FILE = "01_queries.jsonl"
 PAGES_FILE = "02_pages.jsonl"
 STATEMENTS_FILE = "03_statements.jsonl"
 CLUSTERS_FILE = "04_clusters.jsonl"
+PASS2_QUERIES_FILE = "05_pass2_queries.jsonl"
 PASS2_PAGES_FILE = "05_pass2_pages.jsonl"
+NOTES_FILE = "06_notes.jsonl"
 CHECKS_FILE = "06_checks.jsonl"
 CANDIDATES_FILE = "07_candidates.jsonl"
 CARDS_FILE = "cards.json"
 SUMMARY_FILE = "summary.md"
 USAGE_FILE = "usage.json"
+DIAGNOSTICS_FILE = "diagnostics.json"
 
 _CARDS = TypeAdapter(list[OpportunityCard])
 
@@ -84,6 +87,14 @@ class RunStore:
         lines = self._read(name).splitlines()
         return [model_type.model_validate_json(line) for line in lines if line.strip()]
 
+    def write_json(self, name: str, model: BaseModel) -> None:
+        """Write one model as an indented JSON file."""
+        self._write(name, model.model_dump_json(indent=2) + "\n")
+
+    def read_json[T: BaseModel](self, name: str, model_type: type[T]) -> T:
+        """Read a file written by `write_json` back into a model."""
+        return model_type.model_validate_json(self._read(name))
+
     def write_cards(self, cards: list[OpportunityCard]) -> None:
         """Write the ranked cards as one JSON array."""
         self._write(CARDS_FILE, _CARDS.dump_json(cards, indent=2).decode() + "\n")
@@ -98,8 +109,8 @@ class RunStore:
 
     def write_usage(self, usage: RunUsage) -> None:
         """Write the usage per stage."""
-        self._write(USAGE_FILE, usage.model_dump_json(indent=2) + "\n")
+        self.write_json(USAGE_FILE, usage)
 
     def read_usage(self) -> RunUsage:
         """Read the usage per stage."""
-        return RunUsage.model_validate_json(self._read(USAGE_FILE))
+        return self.read_json(USAGE_FILE, RunUsage)

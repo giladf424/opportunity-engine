@@ -13,6 +13,7 @@ from opportunity_engine.providers.fastembed import FastembedProvider
 from opportunity_engine.providers.registry import (
     build_embedding_provider,
     build_llm_provider,
+    build_providers,
     build_search_provider,
 )
 
@@ -114,3 +115,14 @@ def test_unknown_embedding_provider(run: RunConfig) -> None:
 
     with pytest.raises(ValueError, match="unknown embedding provider: other"):
         build_embedding_provider(other)
+
+
+def test_build_providers_makes_one_llm_provider_per_name(
+    run: RunConfig, settings: Settings, cache: DiskCache
+) -> None:
+    providers = build_providers(run, settings, cache)
+
+    assert isinstance(providers.search, CachedSearchProvider)
+    assert isinstance(providers.embedder, FastembedProvider)
+    assert list(providers.llm) == ["anthropic"]
+    assert isinstance(providers.llm["anthropic"], CachedLLMProvider)
