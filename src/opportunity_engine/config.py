@@ -4,7 +4,7 @@ import hashlib
 import json
 import math
 import string
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
@@ -13,7 +13,7 @@ import yaml
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
-from opportunity_engine.models import NonEmptyStr, SourceType, StrictModel
+from opportunity_engine.models import NonEmptyStr, RunMetadata, SourceType, StrictModel
 
 _PATH_FIELDS = {"sector_file", "runs_dir", "cache_dir"}
 
@@ -304,3 +304,20 @@ def config_hash(run: RunConfig, sector: SectorConfig) -> str:
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()[:16]
+
+
+def run_metadata(
+    run: RunConfig, sector: SectorConfig, run_id: str, timestamp: datetime
+) -> RunMetadata:
+    """Return the run metadata stored on every card of a run.
+
+    `models` maps each LLM stage and `embedding` to its model name.
+    """
+    models = {name: stage.model for name, stage in run.llm}
+    models["embedding"] = run.embedding.model
+    return RunMetadata(
+        run_id=run_id,
+        timestamp=timestamp,
+        config_hash=config_hash(run, sector),
+        models=models,
+    )

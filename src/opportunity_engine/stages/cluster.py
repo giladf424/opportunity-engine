@@ -20,10 +20,9 @@ from opportunity_engine.models import (
 )
 from opportunity_engine.prompts import load_prompt
 from opportunity_engine.providers.base import EmbeddingProvider, LLMError, LLMProvider
+from opportunity_engine.ranking import COST_VALUE, sources_value
 
 STAGE = "clustering"
-MAX_SOURCES = 5
-COST_VALUE = {CostLevel.NONE: 0.0, CostLevel.QUALITATIVE: 0.5, CostLevel.QUANTIFIED: 1.0}
 
 
 class ClusterAnswer(StrictModel):
@@ -112,7 +111,7 @@ def preliminary_score(members: Sequence[PainStatement], weights: ScoreWeights) -
     the cost value is 0, 0.5 or 1 for the strongest member level. Subdomains count as
     their site, and sources that do not count as evidence are not counted.
     """
-    sources = min(len(evidence_sites(members)), MAX_SOURCES) / MAX_SOURCES
+    sources = sources_value(len(evidence_sites(members)))
     cost = COST_VALUE[strongest_level([member.cost_level for member in members])]
     return weights.sources * sources + weights.cost * cost
 

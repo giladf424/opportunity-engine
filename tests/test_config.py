@@ -1,6 +1,6 @@
 """Tests for the run config, the sector config, the settings and the config hash."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,7 @@ from opportunity_engine.config import (
     load_run_config,
     load_sector_config,
     load_settings,
+    run_metadata,
     template_has_stage,
 )
 from opportunity_engine.models import SourceType
@@ -327,3 +328,20 @@ def test_settings_ignore_shell_environment(tmp_path: Path, monkeypatch: pytest.M
 
     assert settings.anthropic_api_key is None
     assert settings.exa_api_key is None
+
+
+def test_run_metadata(run: RunConfig, sector: SectorConfig) -> None:
+    moment = datetime(2026, 11, 16, 15, 30, tzinfo=UTC)
+    metadata = run_metadata(run, sector, "20261116-153000", moment)
+    assert metadata.run_id == "20261116-153000"
+    assert metadata.timestamp == moment
+    assert metadata.config_hash == config_hash(run, sector)
+    assert metadata.models == {
+        "extraction": run.llm.extraction.model,
+        "cluster_statement": run.llm.cluster_statement.model,
+        "pass2_queries": run.llm.pass2_queries.model,
+        "pass2_reading": run.llm.pass2_reading.model,
+        "solutions_check": run.llm.solutions_check.model,
+        "synthesis": run.llm.synthesis.model,
+        "embedding": run.embedding.model,
+    }

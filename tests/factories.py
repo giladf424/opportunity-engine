@@ -3,6 +3,7 @@
 from datetime import UTC, date, datetime
 
 from opportunity_engine.models import (
+    Candidate,
     CostLevel,
     CostSignal,
     EvidenceItem,
@@ -81,6 +82,7 @@ def make_card() -> OpportunityCard:
         value_chain_stage="recycling",
         sector_tags=["widgets"],
         why_now="New sorting rules start in 2027.",
+        mixed=False,
         score=make_score(),
         run=RunMetadata(
             run_id="20261116-120000",
@@ -88,4 +90,45 @@ def make_card() -> OpportunityCard:
             config_hash="0123456789abcdef",
             models={"extraction": "fake-small"},
         ),
+    )
+
+
+def make_candidate(
+    cluster_id: str = "cl001",
+    sources: int = 2,
+    level: CostLevel = CostLevel.QUANTIFIED,
+    gap: SolutionGap = SolutionGap.PARTIAL,
+) -> Candidate:
+    """Return a passed candidate with one evidence page per independent source."""
+    evidence = [
+        make_evidence(url=f"https://site{index}.example/{cluster_id}") for index in range(sources)
+    ]
+    return Candidate(
+        cluster_id=cluster_id,
+        statement="Recyclers cannot sort black widgets.",
+        actor="recyclers",
+        process="optical sorting",
+        cost="120 EUR per tonne",
+        cost_level=level,
+        mixed=True,
+        evidence=evidence,
+        source_groups=[[item.url] for item in evidence],
+        independent_sources=sources,
+        sources_without_near_duplicates=sources,
+        cost_signal=CostSignal(level=level, text="120 EUR per tonne", evidence_id=evidence[0].id),
+        existing_solutions=[
+            ExistingSolution(
+                name="SortCo",
+                url="https://sortco.example",
+                type=SolutionType.STARTUP,
+                gap="Works only on rigid widgets.",
+            )
+        ],
+        solution_gap=gap,
+        unverified_solutions=["WidgetSort"],
+        title=f"Black widgets are not sortable ({cluster_id})",
+        value_chain_stage="recycling",
+        affected_actors=["brand owners"],
+        sector_tags=["widgets"],
+        why_now="New sorting rules start in 2027.",
     )

@@ -383,7 +383,8 @@ class OpportunityCard(StrictModel):
 
     `source_groups` holds the page URLs of each independent source.
     `unverified_solutions` holds names that the LLM knows and that no page showed, to
-    verify by hand.
+    verify by hand. `mixed` is True when the LLM reported that the statements behind the
+    card describe more than one problem, and None when the card rests on one statement.
     """
 
     id: NonEmptyStr
@@ -403,6 +404,7 @@ class OpportunityCard(StrictModel):
     value_chain_stage: NonEmptyStr
     sector_tags: list[str] = Field(default_factory=list)
     why_now: str | None = None
+    mixed: bool | None = None
     score: ScoreBreakdown
     run: RunMetadata
 

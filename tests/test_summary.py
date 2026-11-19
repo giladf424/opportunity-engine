@@ -1,0 +1,91 @@
+"""Tests for the summary renderer."""
+
+from factories import NOW, make_candidate
+from opportunity_engine.config import ScoreWeights
+from opportunity_engine.models import Candidate, CostLevel, Gate, RunMetadata, SolutionGap
+from opportunity_engine.ranking import EvidenceRanker
+from opportunity_engine.summary import render_summary
+
+RUN = RunMetadata(
+    run_id="20261116-120000",
+    timestamp=NOW,
+    config_hash="0123456789abcdef",
+    models={"extraction": "fake-small"},
+)
+RANKER = EvidenceRanker(ScoreWeights(sources=0.4, cost=0.3, gap=0.3), 15, RUN)
+
+
+def make_lead(cluster_id: str, level: CostLevel = CostLevel.QUANTIFIED) -> Candidate:
+    return make_candidate(cluster_id, sources=1, level=level).model_copy(
+        update={"rejected_by": [Gate.NOT_CHECKED, Gate.SOURCES], "statement": "Lead | one.\nMore."}
+    )
+
+
+def test_summary_lists_counts_ranking_cards_and_leads() -> None:
+    first = make_candidate("cl001", sources=6, gap=SolutionGap.OPEN)
+    second = make_candidate("cl002", sources=2).model_copy(update={"mixed": None})
+    lead = make_lead("cl003")
+    solved = make_candidate("cl004").model_copy(update={"rejected_by": [Gate.SOLUTION_GAP]})
+    candidates = [first, second, lead, solved]
+    cards = RANKER.rank(candidates)
+
+    text = render_summary(cards, candidates, [lead], 7, RUN, "Widgets")
+
+    assert text.startswith("# Opportunity Cards: Widgets\n")
+    assert text.endswith("\n") and not text.endswith("\n\n")
+    assert "Run `20261116-120000` at 2026-11-16T12:00:00+00:00, config `0123456789abcdef`." in text
+    assert "- Clusters: 4" in text
+    assert "- Passed the card gates: 2" in text
+    assert "- Cards listed: 2" in text
+    assert "- Single-source leads: 7" in text
+    assert "| not_checked | 1 |" in text
+    assert "| sources | 1 |" in text
+    assert "| solution_gap | 1 |" in text
+    assert "| cost |" not in text
+    assert (
+        "| 1 | `cl001` | Black widgets are not sortable (cl001) | 1.00 | 6 | quantified | open |"
+        in text
+    )
+    assert text.index("### 1. Black widgets are not sortable (cl001) (`cl001`)") < text.index(
+        "### 2. Black widgets are not sortable (cl002) (`cl002`)"
+    )
+    assert "Score 1.00: `0.40 * 1.00 (sources) + 0.30 * 1.00 (cost) + 0.30 * 1.00 (gap)`" in text
+    assert "Cost signal (quantified): 120 EUR per tonne" in text
+    assert '> "Sorters lose about 120 EUR per tonne of black widgets." (widgetnews.example)' in text
+    assert "Existing solutions (gap: open):" in text
+    assert "- [SortCo](<https://sortco.example>) (startup): Works only on rigid widgets." in text
+    assert "To verify (named by the model, not found on a page): WidgetSort" in text
+    assert "Independent sources (6), one excerpt each:" in text
+    assert (
+        "([widgetnews.example](<https://site5.example/cl001>), industry_press, 2025-03-01)" in text
+    )
+    assert text.count("Mixed cluster:") == 1
+    assert "## Single-source leads (1 of 7)" in text
+    assert "- `cl003` (quantified): Lead \\| one. More. Source: https://site0.example/cl003" in text
+
+
+def test_summary_marks_several_pages_of_one_source_and_no_solutions() -> None:
+    candidate = make_candidate("cl001", sources=2)
+    merged = candidate.model_copy(
+        update={
+            "source_groups": [[item.url for item in candidate.evidence]],
+            "independent_sources": 1,
+            "existing_solutions": [],
+            "unverified_solutions": [],
+        }
+    )
+    (card,) = RANKER.rank([merged])
+    text = render_summary([card], [merged], [], 0, RUN, "Widgets")
+    assert "industry_press, 2025-03-01, 1 more page)" in text
+    assert "- None found in the searched pages." in text
+    assert "To verify" not in text
+    assert "Single-source leads (" not in text
+
+
+def test_summary_without_cards() -> None:
+    lead = make_lead("cl001", CostLevel.QUALITATIVE)
+    text = render_summary([], [lead], [lead], 1, RUN, "Widgets")
+    assert "No cluster passed the card gates." in text
+    assert "## Ranking" not in text
+    assert "## Cards" not in text
+    assert "## Single-source leads (1 of 1)" in text
