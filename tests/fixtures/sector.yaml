@@ -7,9 +7,10 @@ query_templates:
   - "{stage} problems in widget making"
   - "widget {stage} cost increase"
   - "widget makers skilled labor shortage"
-seed_domains:
-  - widgetnews.example
-  - widgets.example.org
+seed_groups:
+  trusted:
+    - widgetnews.example
+    - widgets.example.org
 source_types:
   widgetnews.example: industry_press
   widgets.example.org: trade_association

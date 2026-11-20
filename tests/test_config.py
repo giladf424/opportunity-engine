@@ -191,9 +191,25 @@ def test_load_sector_config(sector: SectorConfig) -> None:
 
 def test_sector_seed_domain_needs_source_type(sector: SectorConfig) -> None:
     data = sector.model_dump(mode="json")
-    data["seed_domains"].append("unknown.example")
+    data["seed_groups"]["trusted"].append("unknown.example")
 
     with pytest.raises(ValidationError, match="unknown.example"):
+        SectorConfig.model_validate(data)
+
+
+def test_sector_rejects_empty_seed_group(sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["seed_groups"]["empty"] = []
+
+    with pytest.raises(ValidationError, match="seed groups without a domain: empty"):
+        SectorConfig.model_validate(data)
+
+
+def test_sector_rejects_seed_domain_in_two_groups(sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["seed_groups"]["second"] = ["widgetnews.example"]
+
+    with pytest.raises(ValidationError, match="listed more than once: widgetnews.example"):
         SectorConfig.model_validate(data)
 
 

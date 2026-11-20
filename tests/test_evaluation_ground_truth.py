@@ -82,10 +82,12 @@ def test_polymers_sector_config_gives_the_planned_queries() -> None:
     assert len(sector.value_chain_stages) == 6
     assert len(discovery_query_texts(sector)) == 20
     queries = build_discovery_queries(sector, run)
-    assert len(queries) == 40
-    assert sum(1 for query in queries if query.include_domains) == 20
-    assert len(sector.seed_domains) == 13
-    assert "plasticsnews.com" not in sector.seed_domains
+    assert len(queries) == 80
+    assert sum(1 for query in queries if query.include_domains) == 60
+    assert list(sector.seed_groups) == ["press", "associations", "institutions"]
+    seeds = [domain for group in sector.seed_groups.values() for domain in group]
+    assert len(seeds) == 13
+    assert "plasticsnews.com" not in seeds
     assert sector.source_type_for("plasticsnews.com") is not None
 
 

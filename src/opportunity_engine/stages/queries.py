@@ -34,11 +34,11 @@ def discovery_query_texts(sector: SectorConfig) -> list[str]:
 
 
 def build_discovery_queries(sector: SectorConfig, run: RunConfig) -> list[SearchQuery]:
-    """Return two discovery queries per text: one on the open web, then one restricted
-    to the seed domains."""
+    """Return the discovery queries of each text: one on the open web, then one per seed
+    group, restricted to the domains of the group."""
     queries: list[SearchQuery] = []
     for text in discovery_query_texts(sector):
-        for domains in ([], list(sector.seed_domains)):
+        for domains in ([], *(list(group) for group in sector.seed_groups.values())):
             queries.append(
                 SearchQuery(
                     text=text,

@@ -202,20 +202,30 @@ class SectorConfig(StrictModel):
     """Sector-specific content: taxonomy, query templates, sources and tags.
 
     A query template may contain the `{stage}` placeholder, which is filled with each
-    value-chain stage. A template without it is one query as written.
+    value-chain stage. A template without it is one query as written. `seed_groups` maps
+    a group name to its seed domains. Each query text is searched once per group, with
+    the domains of the group as the filter, so one strong group cannot take the results
+    of the others.
     """
 
     name: NonEmptyStr
     description: NonEmptyStr
     value_chain_stages: list[NonEmptyStr] = Field(min_length=1)
     query_templates: list[NonEmptyStr] = Field(min_length=1)
-    seed_domains: list[NonEmptyStr] = Field(min_length=1)
+    seed_groups: dict[NonEmptyStr, list[NonEmptyStr]] = Field(min_length=1)
     source_types: dict[str, SourceType]
     sector_tags: list[NonEmptyStr] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _seed_domains_have_a_source_type(self) -> Self:
-        missing = sorted(set(self.seed_domains) - set(self.source_types))
+    def _seed_groups_are_valid(self) -> Self:
+        empty = sorted(name for name, domains in self.seed_groups.items() if not domains)
+        if empty:
+            raise ValueError(f"seed groups without a domain: {', '.join(empty)}")
+        domains = [domain for group in self.seed_groups.values() for domain in group]
+        repeated = sorted({domain for domain in domains if domains.count(domain) > 1})
+        if repeated:
+            raise ValueError(f"seed domains listed more than once: {', '.join(repeated)}")
+        missing = sorted(set(domains) - set(self.source_types))
         if missing:
             raise ValueError(f"seed domains without a source type: {', '.join(missing)}")
         return self

@@ -16,7 +16,7 @@ value_chain_stages:
   - recycling
 
 # A template with {stage} gives one query text per value-chain stage. Each text is issued
-# twice: on the open web and restricted to the seed domains.
+# once on the open web and once per seed group.
 # The texts name kinds of problems, never the mechanism of a ground-truth item
 # (configs/ground_truth/polymers.yaml, leak_terms). A test checks this.
 query_templates:
@@ -31,22 +31,27 @@ query_templates:
   - "testing, certification and traceability difficulties in the plastics supply chain"
   - "limits of current machinery and equipment that hold back plastics processors and recyclers"
 
+# Each group is one search filter, so the press sites cannot take the result places of
+# the associations and the institutions.
 # plasticsnews.com is not a seed: its pages come back without the article body. It keeps
 # its source type below, for pages found on the open web.
-seed_domains:
-  - plasticstoday.com
-  - ptonline.com
-  - recyclingtoday.com
-  - resource-recycling.com
-  - sustainableplastics.com
-  - bpf.co.uk
-  - plasticseurope.org
-  - plasticsrecyclers.eu
-  - plasticsrecycling.org
-  - joint-research-centre.ec.europa.eu
-  - epa.gov
-  - oecd.org
-  - ellenmacarthurfoundation.org
+seed_groups:
+  press:
+    - plasticstoday.com
+    - ptonline.com
+    - recyclingtoday.com
+    - resource-recycling.com
+    - sustainableplastics.com
+  associations:
+    - bpf.co.uk
+    - plasticseurope.org
+    - plasticsrecyclers.eu
+    - plasticsrecycling.org
+  institutions:
+    - joint-research-centre.ec.europa.eu
+    - epa.gov
+    - oecd.org
+    - ellenmacarthurfoundation.org
 
 # A listed domain also covers its subdomains. Pages on other domains are typed by the
 # extraction call.

@@ -61,3 +61,19 @@ def test_queries_take_limits_from_the_run_config(run: RunConfig, sector: SectorC
 
 def test_queries_are_the_same_on_every_call(run: RunConfig, sector: SectorConfig) -> None:
     assert build_discovery_queries(sector, run) == build_discovery_queries(sector, run)
+
+
+def test_each_seed_group_gives_its_own_query(run: RunConfig, sector: SectorConfig) -> None:
+    data = sector.model_dump(mode="json")
+    data["seed_groups"] = {"press": ["widgetnews.example"], "bodies": ["widgets.example.org"]}
+    grouped = SectorConfig.model_validate(data)
+
+    queries = build_discovery_queries(grouped, run)
+
+    assert len(queries) == 15
+    assert [query.include_domains for query in queries[:3]] == [
+        [],
+        ["widgetnews.example"],
+        ["widgets.example.org"],
+    ]
+    assert len({query.text for query in queries[:3]}) == 1
