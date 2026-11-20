@@ -436,6 +436,8 @@ Date: 2026-11-16. Details: CONTEXT.md 3.15.
 
 ## D32. One seed filter per query
 
+Superseded by D53.
+
 Date: 2026-11-17. Details: CONTEXT.md 3.14.
 
 - Chose: I chose to restrict each seed query to all seed domains in one filter, over one
@@ -769,10 +771,28 @@ Date: 2026-11-20. Details: CONTEXT.md 3.17.
   that counts only statements from pages returned by the 12 `{stage}` texts, over
   removing these texts, because labor, downtime and traceability are problem kinds any
   analyst would search, and removing them would harm discovery to protect a metric.
-- Downside: two recall numbers to explain, and the blind one rests on 24 of the 40
+- Downside: two recall numbers to explain, and the blind one rests on 48 of the 80
   queries, so it is lower for reasons other than the leak too.
 - Accepted because: the gap between the two numbers shows how much the topic queries
   help, instead of hiding it, and it is free: each page record lists the query texts
   that returned it.
 - If the project grew: I would measure recall on a sector where someone else wrote the
   known pain points after the queries were fixed.
+
+## D53. One seed filter per source group
+
+Date: 2026-11-20. Details: CONTEXT.md 3.14. Replaces D32.
+
+- Chose: I chose to search each query text once per seed group (press, associations,
+  institutions), over one filter with all seed domains, because on the first run with
+  the polymers config three press sites took 137 of the 162 seed pages, and epa.gov and
+  sustainableplastics.com gave none. The institutions publish the reports with
+  measured costs, and independent sources are counted by site.
+- Downside: 80 discovery queries instead of 40, about $0.65 more per run (about $4.0,
+  above my $3.5 target), and a longer extraction. Institution pages may be off-topic
+  for texts about plant operations.
+- Accepted because: the run stays under the $5 limit, and the groups are named lists in
+  the sector config, so regrouping needs no code change. I grouped by hand instead of
+  by source type, because the one NGO seed would get a filter of its own.
+- If the project grew: I would cap the results per domain instead of grouping, if the
+  search provider offered it.

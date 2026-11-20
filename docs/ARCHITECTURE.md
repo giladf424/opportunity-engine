@@ -57,8 +57,8 @@ Notes:
 
 - Stage 1 builds queries from the taxonomy and the query templates in the sector config.
   A template with the `{stage}` placeholder gives one text per value-chain stage, and a
-  template without it gives one text as written. Each text becomes two queries: one on
-  the open web and one restricted to the seed domains.
+  template without it gives one text as written. Each text becomes one query on the open
+  web and one query per seed group, restricted to the domains of the group.
 - Stage 2 runs the queries in a thread pool and returns a `SearchOutcome`: the results
   per query, the failed queries, and the number of results dropped for having less text
   than `min_page_chars`. A failed query is skipped, and the stage raises only when every
@@ -259,8 +259,8 @@ imported by all of them and import none of them, except that `config` imports `m
   returns the source type of a domain, and a listed domain also covers its subdomains. A config that names a model or a
   search provider without a price is rejected. `configs/run.default.yaml` holds the default values.
 - The sector config is a Pydantic model with a name, a description, the taxonomy (the
-  value-chain stages), the query templates, the seed domains, the source-type map and the
-  sector tags. A new sector is a new config file.
+  value-chain stages), the query templates, the seed groups (a name and its domains), the source-type map
+  and the sector tags. A new sector is a new config file.
 - The settings hold the API keys. They are read only from `.env`, and shell environment
   variables are ignored.
 - The config hash covers the run config and the sector config, without the path fields

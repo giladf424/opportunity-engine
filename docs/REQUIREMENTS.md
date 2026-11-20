@@ -16,7 +16,7 @@ are backed by evidence.
 | ID | Requirement |
 | --- | --- |
 | F1 | `run_discovery(config)` returns a ranked list of Opportunity Cards. The CLI wraps this function, and progress is reported through a callback. |
-| F2 | A sector config file holds the taxonomy, the query templates, the seed domains, the source-type map and the sector tags. |
+| F2 | A sector config file holds the taxonomy, the query templates, the seed domain groups, the source-type map and the sector tags. |
 | F3 | Search pass 1 runs the queries through a `SearchProvider` and caches the results on disk. |
 | F4 | Extraction returns pain statements per page. Each statement carries 1 to 3 verbatim excerpts, and the code verifies that each excerpt appears in the page text. |
 | F5 | Pain statements are clustered, and each cluster gets one canonical statement with an actor, a process, a cost and a cost level. |

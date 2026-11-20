@@ -288,22 +288,24 @@ models through config. This also covers the API-or-local requirement from Flex.
   sample.
 - The spend estimate uses the cost that Exa reports in each response, and the configured
   price only when the response has none.
-- A run has about 40 pass-1 queries and up to 100 pass-2 queries. About half of pass 1 is
-  restricted to the seed domains, and half is open web.
+- A run has 80 pass-1 queries and up to 100 pass-2 queries. A quarter of pass 1 is
+  open web, and three quarters are restricted to a seed group.
 - Pass-1 query texts come from the query templates in the sector config. A template with
   the `{stage}` placeholder gives one text per value-chain stage, and a template without
   it is one text as written, for topics that are not tied to one stage. Each text is
-  issued twice: once on the open web, and once restricted to all seed domains in one
-  filter.
+  issued once on the open web and once per seed group, restricted to the domains of
+  that group (D53). The polymers groups are press (5 domains), associations (4) and
+  institutions (4). With one filter for all seeds, three press sites took 85% of the
+  seed pages (check run below).
 - The polymers config (build stage 13) has 10 templates: 2 with `{stage}` and 8 that
   name a kind of problem (workforce, regulation, quality, downtime, costs, supply,
-  testing, equipment). That gives 20 texts and 40 queries. No text names the mechanism
+  testing, equipment). That gives 20 texts and 80 queries. No text names the mechanism
   of a ground-truth item, and a test checks it against the `leak_terms` of the items
   (D49).
 - The taxonomy is the six value-chain stages of the dev runs. Workforce is not a stage
   (D51).
 - Check run of the polymers config on 2026-11-20 (`runs/dev-stage13/`, `top_k_clusters`
-  1): 40 queries, 324 unique pages (3 dropped as too short), 1,225 statements, 937
+  1, still with one seed filter): 40 queries, 324 unique pages (3 dropped as too short), 1,225 statements, 937
   clusters (185 with two or more members), $0.84 and 687 s. Extraction was 370 paid
   calls for $0.48. Every text returned 16 to 20 pages, and 321 of the 324 pages gave at
   least one statement. Of the 162 pages from seed domains, 137 are from three sites
@@ -335,7 +337,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   stays industry press. With a first, looser definition, two staff articles about black
   plastic sorting were demoted; with this one they were not. On the last smoke-test run
   11 pages were demoted, and the list changed between prompt versions.
-- The seed list is 13 domains in the sector config: Plastics Today,
+- The seed list is 13 domains in three groups in the sector config: Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
   Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. Plastics
@@ -375,7 +377,7 @@ models through config. This also covers the API-or-local requirement from Flex.
 
 | Stage | Model | Estimate per run |
 | --- | --- | --- |
-| Pain point extraction, about 400 pages | Claude Haiku 5.5, low effort | $0.3 to $0.5 |
+| Pain point extraction, about 600 to 700 pages (see 3.14) | Claude Haiku 5.5, low effort | about $0.85 |
 | Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | under $0.05 |
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
 | Pass-2 page read, about 750 to 900 pages (see 3.20) | Claude Haiku 5.5, low effort | $0.65 to $0.80 |
@@ -644,8 +646,9 @@ Decided in build stage 9.
 | Perplexity Search API | $5 per 1,000 (a $1 fast tier is reported by one source) |
 | Jev (TypeSafe AI) | $0.042 per 1M input tokens, output free (third-party figure, no pricing page, waitlist) |
 
-- Rough estimate (partly measured, see 3.15): one full run with about 140 searches and
-  400 pass-1 pages costs about $3.3.
+- Rough estimate (partly measured, see 3.15): one full run with about 180 searches and
+  600 to 700 pass-1 pages costs about $4.0. This is above the $3.5 target of 3.19 and
+  under its $5 limit. The seed groups added about $0.65 (D53).
 
 ## 5. Open decisions for the design phase
 
@@ -755,11 +758,12 @@ Update the status column at the end of every build stage.
 - To do in stage 15, on the first real run (raise both at the start of the stage):
   - Tune `min_page_chars`. The default of 700 is an untuned placeholder: the shortest
     real page in the smoke test had 716 characters and the longest teaser 637.
-  - Seed domain spread: measured in build stage 13 (see 3.14). Three press sites take
-    85% of the seed pages, so decide on one filter per source type (changes D32).
+  - Seed groups (D53): measure the spread again, and how many pages of the
+    institutions group give statements. If the group is mostly off-topic, regroup in
+    the sector config. Check the run cost against the $3.5 target.
   - Run time: the check run took 687 s with one checked cluster (extraction 463 s,
-    clustering 177 s). With 25 clusters the 30-minute limit is at risk. Measure it, and
-    raise `workers` if needed.
+    clustering 177 s). With 25 clusters and 80 pass-1 queries the 30-minute limit is at risk.
+    Measure it, and raise `workers` if needed.
   - The open-web "unsolved technical bottleneck" texts return many academic papers (287
     of 1,225 statements). Each paper counts as its own source, so check whether papers
     inflate the source count of the top cards.

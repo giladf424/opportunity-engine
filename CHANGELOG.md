@@ -68,6 +68,6 @@ All notable changes to this project are documented in this file. The format foll
 - CLI command `opportunity-engine run`, with `--config`, `--run-id`, `--replay` and
   `--no-llm-cache`.
 - Polymers sector config in `configs/sectors/polymers.yaml`: six value-chain stages, 10
-  query templates (40 discovery queries) and 13 seed domains.
+  query templates (80 discovery queries) and 13 seed domains in three groups.
 - Ground-truth set in `configs/ground_truth/polymers.yaml` with 11 known pain points,
   its loader, and a check that no discovery query names one of them.
