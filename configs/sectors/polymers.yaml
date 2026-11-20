@@ -1,0 +1,70 @@
+# Sector config for polymers and plastics (CONTEXT.md 3.14).
+
+name: polymers and plastics
+description: >-
+  Producers of polymers and compounds, converters such as molders and extruders, brand
+  owners that use plastic parts and packaging, and the collectors, sorters and recyclers
+  of plastic waste.
+
+# The value chain, in order. A card gets one of these stages, or "other".
+value_chain_stages:
+  - feedstock and resin production
+  - compounding and additives
+  - conversion (molding, extrusion, film)
+  - use in packaging and products
+  - collection and sorting
+  - recycling
+
+# A template with {stage} gives one query text per value-chain stage. Each text is issued
+# twice: on the open web and restricted to the seed domains.
+# The texts name kinds of problems, never the mechanism of a ground-truth item
+# (configs/ground_truth/polymers.yaml, leak_terms). A test checks this.
+query_templates:
+  - "operational problems and cost burdens reported by plastics companies in {stage}"
+  - "unsolved technical bottleneck in {stage} of plastics, with no good solution available yet"
+  - "plastics manufacturers struggle to hire and keep skilled workers on the plant floor"
+  - "new regulation creates compliance costs and technical difficulties for plastics companies"
+  - "scrap, rejects and quality defects that cost plastics processors money"
+  - "unplanned downtime and lost machine time at plastics processing plants"
+  - "rising energy and raw material costs squeeze margins of plastics processors and recyclers"
+  - "plastics buyers cannot get enough material that meets their specifications"
+  - "testing, certification and traceability difficulties in the plastics supply chain"
+  - "limits of current machinery and equipment that hold back plastics processors and recyclers"
+
+# plasticsnews.com is not a seed: its pages come back without the article body. It keeps
+# its source type below, for pages found on the open web.
+seed_domains:
+  - plasticstoday.com
+  - ptonline.com
+  - recyclingtoday.com
+  - resource-recycling.com
+  - sustainableplastics.com
+  - bpf.co.uk
+  - plasticseurope.org
+  - plasticsrecyclers.eu
+  - plasticsrecycling.org
+  - joint-research-centre.ec.europa.eu
+  - epa.gov
+  - oecd.org
+  - ellenmacarthurfoundation.org
+
+# A listed domain also covers its subdomains. Pages on other domains are typed by the
+# extraction call.
+source_types:
+  plasticsnews.com: industry_press
+  plasticstoday.com: industry_press
+  ptonline.com: industry_press
+  recyclingtoday.com: industry_press
+  resource-recycling.com: industry_press
+  sustainableplastics.com: industry_press
+  bpf.co.uk: trade_association
+  plasticseurope.org: trade_association
+  plasticsrecyclers.eu: trade_association
+  plasticsrecycling.org: trade_association
+  joint-research-centre.ec.europa.eu: government_report
+  epa.gov: government_report
+  oecd.org: government_report
+  ellenmacarthurfoundation.org: ngo_report
+
+sector_tags:
+  - polymers

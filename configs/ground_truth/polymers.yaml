@@ -1,0 +1,154 @@
+# Known, documented pain points of the polymers sector (CONTEXT.md 3.17). A run should
+# rediscover them. The statement, actor and process are embedded like a cluster and
+# matched to the clusters of a run.
+# leak_terms: words that name the mechanism of the item. No discovery query in
+# configs/sectors/polymers.yaml may contain one (checked by a test).
+# reference_urls: pages that document the item, collected on verified_on. Each page was
+# fetched and read by a tool, except where a comment says otherwise.
+
+sector: polymers and plastics
+verified_on: 2026-11-20
+items:
+  - id: gt01
+    title: Black plastic is not sortable by NIR
+    statement: >-
+      Sorting plants cannot recover black plastic packaging, because near-infrared
+      sorters get no signal from plastics colored with carbon black, so the material
+      ends up in the residue.
+    actor: Material recovery facilities and plastics sorting plants
+    process: Optical sorting of plastic packaging by polymer type
+    reference_urls:
+      - https://www.packagingdive.com/news/recycling-technology-advancements-black-rigid-plastic-packaging/759439/
+      - https://www.plasticsengineering.org/2026/02/when-color-becomes-waste-010718/
+    leak_terms: [black plastic, carbon black, near-infrared, NIR]
+
+  - id: gt02
+    title: Multilayer flexible packaging cannot be recycled mechanically
+    statement: >-
+      Recyclers cannot mechanically recycle multilayer flexible packaging, because its
+      bonded layers of different polymers and aluminium cannot be separated, so it is
+      burned or landfilled.
+    actor: Plastics recyclers
+    process: Mechanical recycling of flexible packaging films
+    reference_urls:
+      - https://www.packaging-gateway.com/newsletters/why-multi-layer-packaging-is-hard-to-recycle
+      - https://pmc.ncbi.nlm.nih.gov/articles/PMC11207984
+    leak_terms: [multilayer, multi-layer, laminate, flexible packaging]
+
+  - id: gt03
+    title: Food-grade recycled polyolefins are scarce
+    statement: >-
+      Food packaging producers cannot buy enough food-grade recycled polypropylene and
+      polyethylene, because little recycled polyolefin is approved for food contact.
+    actor: Food packaging converters and brand owners
+    process: Sourcing recycled polyolefins for food-contact packaging
+    reference_urls:
+      - https://resource-recycling.com/plastics/2021/12/08/multiple-factors-constraining-food-contact-pcr-supply
+    leak_terms: [food-grade, food grade, food-contact, food contact]
+
+  - id: gt04
+    title: Recycled polyolefins have an odor that limits their use
+    statement: >-
+      Recyclers can sell post-consumer recycled polyethylene and polypropylene only into
+      low-value applications, because the material keeps an odor from volatile
+      contaminants that standard washing and extrusion do not remove.
+    actor: Recyclers of post-consumer polyolefins
+    process: Washing, extrusion and degassing of recycled polyolefins
+    # Both sites block automated reading. Read by the author on 2026-11-20.
+    reference_urls:
+      - https://pubs.rsc.org/en/content/articlehtml/2025/su/d5su00242g
+      - https://pmc.ncbi.nlm.nih.gov/articles/PMC10143108/
+    leak_terms: [odor, odour, smell, deodor]
+
+  - id: gt05
+    title: PVC traces degrade PET during recycling
+    statement: >-
+      PET recyclers lose material quality and damage equipment when traces of PVC stay in
+      the PET flake, because PVC releases hydrochloric acid at PET processing
+      temperatures, which degrades the PET and corrodes the machines.
+    actor: PET recyclers
+    process: Sorting and melt processing of PET flake
+    reference_urls:
+      - https://foodpackagingforum.org/news/chemical-complexity-increases-with-pet-recycling-scientists-find
+      # Blocks automated reading. Read by the author on 2026-11-20.
+      - https://core.ac.uk/download/158138128.pdf
+    leak_terms: [PVC, polyvinyl chloride, hydrochloric]
+
+  - id: gt06
+    title: Pellet loss, and the new EU rules on it
+    statement: >-
+      Companies that make, transport and process plastic pellets lose pellets to the
+      environment during handling, and the EU regulation on pellet losses now obliges
+      them to prevent, contain and report these losses.
+    actor: Pellet producers, transporters and converters
+    process: Handling, storage and transport of plastic pellets
+    reference_urls:
+      - https://oeil.europarl.europa.eu/oeil/en/document-summary?id=1856533
+      - https://environment.ec.europa.eu/news/new-law-reducing-microplastic-pollution-enters-force-2025-12-16_en
+    leak_terms: [pellet, nurdle]
+
+  - id: gt07
+    title: PFAS processing aids are being phased out in film extrusion
+    statement: >-
+      Film extruders have to replace fluoropolymer (PFAS) processing aids, and the
+      PFAS-free replacements bring melt fracture, die build-up and process adjustments.
+    actor: Polyolefin film extruders
+    process: Blown and cast film extrusion
+    # The site blocks automated reading. Read by the author on 2026-11-20.
+    reference_urls:
+      - https://www.ptonline.com/articles/pfas-free-ppas-are-advancing-but-processing-adjustments-still-critical
+      - https://www.ptonline.com/articles/materials-suppliers-team-on-pfas-free-solutions
+    leak_terms: [PFAS, fluoropolymer, processing aid]
+
+  - id: gt08
+    title: Recyclate quality varies between batches
+    statement: >-
+      Converters that process recycled plastic have to readjust machine settings and
+      formulations for every delivery, because melt flow, color and composition of
+      recyclate vary from batch to batch.
+    actor: Converters that use recycled plastic
+    process: Processing recyclate in molding and extrusion
+    reference_urls:
+      - https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12252111/
+      - https://www.tno.nl/en/newsroom/insights/2024/10/recycling-household-waste/
+    leak_terms: [batch, recyclate quality, inconsisten, variab]
+
+  - id: gt09
+    title: Recycled-content claims under mass balance cannot be checked
+    statement: >-
+      Buyers of plastic with a recycled-content claim cannot check how much recycled
+      material a product physically holds, because the claim rests on mass-balance
+      accounting that assigns recycled input to products on paper.
+    actor: Brand owners and packaging buyers
+    process: Buying and labeling plastics with recycled-content claims
+    reference_urls:
+      - https://www.nrdc.org/bio/renee-sharp/plastics-industrys-latest-deception-mass-balance
+      - https://foodpackagingforum.org/news/investigation-criticizes-consumer-and-retail-brands-marketing-fossil-plastics-as-green-plastics
+    leak_terms: [mass balance, mass-balance, recycled content, recycled-content]
+
+  - id: gt10
+    title: Color and material changeovers cost machine time and purge scrap
+    statement: >-
+      Injection molders and extruders lose machine time and material at every color or
+      material changeover, because the old material has to be purged from the screw,
+      barrel and hot runner.
+    actor: Injection molders and extruders
+    process: Color and material changeover on molding machines and extrusion lines
+    # Both sites block automated reading. Read by the author on 2026-11-20.
+    reference_urls:
+      - https://www.ptonline.com/articles/run-lots-of-colors-time-to-consider-a-commercial-purging-compound
+      - https://www.mdpi.com/2073-4360/16/7/1012
+    leak_terms: [changeover, change-over, purg, color change, colour change]
+
+  - id: gt11
+    title: Injection molders cannot find skilled process technicians
+    statement: >-
+      Injection molders cannot find enough skilled process technicians, because
+      experienced staff retire and few trained people enter the trade.
+    actor: Injection molders
+    process: Setting up and running injection molding processes
+    # Both sites block automated reading. Read by the author on 2026-11-20.
+    reference_urls:
+      - https://www.plasticstoday.com/workforce-training/plastics-industry-faces-critical-worker-shortage-as-experienced-employees-retire-and-fewer-enter
+      - https://www.ptonline.com/articles/what-processors-are-doing-to-bridge-the-skills-gap
+    leak_terms: [technician, injection mold, retire]
