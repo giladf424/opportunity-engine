@@ -6,8 +6,9 @@ interfaces, the data models and the run folder. What the system must do is in
 [DECISIONS.md](DECISIONS.md).
 
 Status: this is the approved design. The code holds the nine pipeline stages,
-`run_discovery` and the CLI `run` command. Not built yet: the polymers sector config,
-the evaluation code (except the labeled pairs) and the notebook. This document is
+`run_discovery`, the CLI `run` command and the polymers sector config. Not built yet:
+the evaluation code (except the labeled pairs and the ground-truth set) and the
+notebook. This document is
 updated in the same change as the code it describes.
 
 ## Overview
@@ -213,7 +214,7 @@ opportunity-engine/
 | `costs.py` | Usage tracking per stage and the spend estimate. |
 | `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
 | `sources.py` | `group_sources`: groups evidence pages into independent sources by site and by near-duplicate text (word 5-grams). |
-| `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). |
+| `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). `ground_truth` holds the known pain points of a sector and finds discovery queries that name one of them (`leaking_queries`). |
 | `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` and `--no-llm-cache`, calls `run_discovery` and prints the progress. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls

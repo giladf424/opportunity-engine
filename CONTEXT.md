@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-19
+Last updated: 2026-11-20
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what I decided, section 5 holds what is still open.
@@ -295,6 +295,20 @@ models through config. This also covers the API-or-local requirement from Flex.
   it is one text as written, for topics that are not tied to one stage. Each text is
   issued twice: once on the open web, and once restricted to all seed domains in one
   filter.
+- The polymers config (build stage 13) has 10 templates: 2 with `{stage}` and 8 that
+  name a kind of problem (workforce, regulation, quality, downtime, costs, supply,
+  testing, equipment). That gives 20 texts and 40 queries. No text names the mechanism
+  of a ground-truth item, and a test checks it against the `leak_terms` of the items
+  (D49).
+- The taxonomy is the six value-chain stages of the dev runs. Workforce is not a stage
+  (D51).
+- Check run of the polymers config on 2026-11-20 (`runs/dev-stage13/`, `top_k_clusters`
+  1): 40 queries, 324 unique pages (3 dropped as too short), 1,225 statements, 937
+  clusters (185 with two or more members), $0.84 and 687 s. Extraction was 370 paid
+  calls for $0.48. Every text returned 16 to 20 pages, and 321 of the 324 pages gave at
+  least one statement. Of the 162 pages from seed domains, 137 are from three sites
+  (plasticstoday.com 70, resource-recycling.com 38, ptonline.com 29); epa.gov and
+  sustainableplastics.com gave none.
 - Pages with less than `min_page_chars` characters of text (default 700, an untuned
   placeholder) are dropped before extraction and counted. This removes paywall teasers
   and landing pages.
@@ -321,11 +335,11 @@ models through config. This also covers the API-or-local requirement from Flex.
   stays industry press. With a first, looser definition, two staff articles about black
   plastic sorting were demoted; with this one they were not. On the last smoke-test run
   11 pages were demoted, and the list changed between prompt versions.
-- The seed list is about 14 domains in the sector config: Plastics News, Plastics Today,
+- The seed list is 13 domains in the sector config: Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
-  Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. All 14
-  return results from Exa (smoke test below).
+  Recyclers Europe, EU JRC, US EPA, OECD and the Ellen MacArthur Foundation. Plastics
+  News was removed because it is paywalled (D50). It keeps its source type.
 - Date range: the last 3 years for discovery and for the cost and corroboration queries
   of pass 2, and no date limit for the existing-solutions queries. The config holds the
   discovery range as an absolute start date (`discovery_start_date`, default
@@ -348,8 +362,7 @@ models through config. This also covers the API-or-local requirement from Flex.
     topic and the year), with no guarantee. The text of a returned PDF may be partial.
   - plasticsnews.com is paywalled: its pages come back as 250 to 640 characters that
     hold the headline, a photo caption, the byline and a promotion line for another
-    article, with no article body. Whether it stays in the seed list is open (build
-    stage 13).
+    article, with no article body. It was removed from the seed list in build stage 13.
   - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`). The
     source-type lookup matches them. The grouping of sources by domain must do the
     same (build stage 10).
@@ -466,8 +479,15 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Lithium battery fires at sorting plants were dropped from the list, because it is a
   waste-sector problem and not a polymer one. Items 10 and 11 were added to balance a list
   that leaned toward recycling.
+- The items are in `configs/ground_truth/polymers.yaml`, each with a statement, an
+  actor and a process (embedded like a cluster), its reference URLs and its
+  `leak_terms`. The URLs were not stored on 2026-11-15, so they were collected again on
+  2026-11-20, after dev outputs existed. The 11 items did not change.
 - Recall: ground-truth items found among all clusters, and among the top 15 cards. A match
   is proposed by embedding similarity and confirmed by hand.
+- Blind recall (D52): the same count on statements from pages that the 12 `{stage}`
+  texts returned. Three problem-kind texts share a topic with an item (workforce,
+  downtime and scrap, traceability), so the full recall is optimistic.
 - Precision: the author reviews the top 10 cards on four yes/no questions (the problem is
   real, the granularity is right, the evidence supports it, it is not already solved). A
   card passes with four yes.
@@ -723,8 +743,8 @@ Update the status column at the end of every build stage.
 | 10 | Cards, gates, near-duplicate grouping | 2.5 | done |
 | 11 | Ranking and summary renderer | 2 | done |
 | 12 | Pipeline, CLI, progress | 1 | done |
-| 13 | Sector config and ground-truth content | 2 | next |
-| 14 | Evaluation code | 3 | |
+| 13 | Sector config and ground-truth content | 2 | done |
+| 14 | Evaluation code | 3 | next |
 | 15 | Prompt tuning on real data | 4 | |
 | 16 | Notebook | 2 | |
 | 17 | README and ARCHITECTURE.md update | 2 | |
@@ -735,9 +755,23 @@ Update the status column at the end of every build stage.
 - To do in stage 15, on the first real run (raise both at the start of the stage):
   - Tune `min_page_chars`. The default of 700 is an untuned placeholder: the shortest
     real page in the smoke test had 716 characters and the longest teaser 637.
-  - Measure the domain spread of the seed-restricted queries. If a few strong domains
-    take most of the results, switch from one seed filter to one filter per source
-    type.
+  - Seed domain spread: measured in build stage 13 (see 3.14). Three press sites take
+    85% of the seed pages, so decide on one filter per source type (changes D32).
+  - Run time: the check run took 687 s with one checked cluster (extraction 463 s,
+    clustering 177 s). With 25 clusters the 30-minute limit is at risk. Measure it, and
+    raise `workers` if needed.
+  - The open-web "unsolved technical bottleneck" texts return many academic papers (287
+    of 1,225 statements). Each paper counts as its own source, so check whether papers
+    inflate the source count of the top cards.
+  - Ground truth on the build stage 13 run, by keyword hits of the `leak_terms` in the
+    statements (a rough signal, not recall): all 11 items have hits. Item 10
+    (changeovers) has 19 statements and none from the `{stage}` texts, and item 11
+    (technicians) has 7 of 61, so both depend on the problem-kind texts (D52). Items 4
+    (odor) and 5 (PVC in PET) are spread over one-member clusters (6 statements in 6
+    clusters, 7 in 7), so they pass the source gate only if pass 2 corroborates them.
+    Check the threshold and the top-K selection against these two.
+  - On-topic rate: in a sample of 2 statements per query text, about 38 of 40 were
+    real sector problems. Repeat on a larger sample.
   - Try query templates that name the document type ("report PDF"), and check whether
     PDF reports then appear in the results.
   - Review the demoted pages of the run by hand: was each one really vendor content?

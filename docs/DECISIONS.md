@@ -713,3 +713,66 @@ Date: 2026-11-19. Details: CONTEXT.md 3.18.
   after a stopped run the file covers the stages that finished.
 - If the project grew: I would move the diagnostics to a database table with the stage
   and the kind as columns.
+
+## D49. Discovery queries name kinds of problems, not known pain points
+
+Date: 2026-11-20. Details: CONTEXT.md 3.14, 3.17.
+
+- Chose: I chose 20 query texts that name a value-chain stage or a kind of problem
+  (workforce, downtime, regulation, quality), over texts that name specific problems
+  such as black plastic sorting, because a query that names a ground-truth item finds
+  it by construction, and then recall measures my query and not the pipeline. Each
+  ground-truth item lists the words that name its mechanism, and a test fails when a
+  query text contains one.
+- Downside: generic queries return more off-topic pages, and the word list catches only
+  the wording I thought of. Three texts still share a topic with a ground-truth item
+  (see D52).
+- Accepted because: Flex wants an engine that finds needs nobody pointed it at, and a
+  generic text moves to another sector by changing the sector name.
+- If the project grew: I would let a second person write the ground truth, so that the
+  queries and the known items come from different heads.
+
+## D50. plasticsnews.com is not a seed domain
+
+Date: 2026-11-20. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to remove plasticsnews.com from the seed domains and to keep its
+  source type, over keeping all 14 seeds, because the site is paywalled: its pages come
+  back with 250 to 640 characters and no article body, so each one is dropped and still
+  takes one of the 10 result places of a seed query.
+- Downside: the largest trade paper of the sector is missing from the trusted search.
+  Its stories reach the run only when another site reports them.
+- Accepted because: a page without a body cannot give a verbatim quote, and a page from
+  this site found on the open web with full text is still typed as industry press.
+- If the project grew: I would add a paid subscription or a licensed feed as another
+  search provider.
+
+## D51. The taxonomy stays a value chain, with no workforce stage
+
+Date: 2026-11-20. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to keep the six value-chain stages, over adding a stage for workforce
+  problems, because a stage says where in the chain a problem sits and workforce says
+  what kind of problem it is. A technician shortage at a molder belongs to conversion.
+- Downside: the synthesis prompt still gave the workforce cluster the stage `other` on
+  the dev run, so the fix moves to the prompt (build stage 15).
+- Accepted because: a mixed list would give one problem two fitting labels, and the
+  stage also fills the `{stage}` query templates, where "workforce" is not a place.
+- If the project grew: I would add a second card field for the kind of problem.
+
+## D52. A blind recall next to the full recall
+
+Date: 2026-11-20. Details: CONTEXT.md 3.17.
+
+- Chose: I chose to keep the query texts that share a topic with a ground-truth item
+  (workforce, downtime and scrap, traceability) and to report a second, blind recall
+  that counts only statements from pages returned by the 12 `{stage}` texts, over
+  removing these texts, because labor, downtime and traceability are problem kinds any
+  analyst would search, and removing them would harm discovery to protect a metric.
+- Downside: two recall numbers to explain, and the blind one rests on 24 of the 40
+  queries, so it is lower for reasons other than the leak too.
+- Accepted because: the gap between the two numbers shows how much the topic queries
+  help, instead of hiding it, and it is free: each page record lists the query texts
+  that returned it.
+- If the project grew: I would measure recall on a sector where someone else wrote the
+  known pain points after the queries were fixed.
