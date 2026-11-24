@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-20
+Last updated: 2026-11-24
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what I decided, section 5 holds what is still open.
@@ -75,9 +75,9 @@ Section 3 holds what I decided, section 5 holds what is still open.
   candidate, stays a phase 2 option (see 5.4).
 - The design must make phase 2 an extension, not a rewrite (see 3.8).
 - The project is standalone. I do not coordinate interfaces with other teams.
-- The deadline was 2026-11-19. A new date is not confirmed yet, and the working
-  assumption is 2026-11-22. I prefer the simplest option that meets 3.3 and
-  mark the rest as phase 2. I give time estimates when relevant.
+- The deadline is 2026-11-29, confirmed by the lecturer (it was 2026-11-19). I prefer
+  the simplest option that meets 3.3 and mark the rest as phase 2. I give time
+  estimates when relevant.
 - Phase 1 runs locally (laptop, WSL). Cloud deployment (for example AWS) is phase 2.
 
 ### 3.2 Materials I create myself
@@ -487,20 +487,41 @@ models through config. This also covers the API-or-local requirement from Flex.
   2026-11-20, after dev outputs existed. The 11 items did not change.
 - Recall: ground-truth items found among all clusters, and among the top 15 cards. A match
   is proposed by embedding similarity and confirmed by hand.
+- Matching (build stage 14, see D54): the unit is the statement. An item gets as
+  proposals its 10 nearest statements, its 5 nearest statements from blind pages, its
+  10 nearest statements that contain one of its `leak_terms`, its 3 nearest cards and
+  the cards of its proposed statements. The proposals are in `eval/matches.yaml` in the
+  run folder, where I set `confirmed` on each. Only confirmed matches count, and a
+  report with unreviewed proposals is marked provisional. A label is keyed by a hash of
+  the page URL and the statement text, so it can be carried to a later run. Claude
+  fills `suggested` as a first label, true only when the statement names the specific
+  difficulty of the item and not its wider topic, and I decide `confirmed`.
+- A page is blind when at least one `{stage}` text returned it.
 - Blind recall (D52): the same count on statements from pages that the 12 `{stage}`
   texts returned. Three problem-kind texts share a topic with an item (workforce,
   downtime and scrap, traceability), so the full recall is optimistic.
 - Precision: the author reviews the top 10 cards on four yes/no questions (the problem is
   real, the granularity is right, the evidence supports it, it is not already solved). A
-  card passes with four yes.
-- Consistency: 3 runs of the LLM stages on the same cached search results, measured as the
-  overlap of the top 10. It does not measure search variance.
+  card passes with four yes. A fifth question, "worth an industry interview", measures
+  usefulness (3.3) and is reported apart. The answers are in `eval/review.yaml`.
+- Quote check: the evaluation tests again that every quote of every card is a
+  substring of its page text in the search cache (A5).
+- Consistency (changed in build stage 14, see D55): 3 runs with fresh LLM calls,
+  measured as the average overlap of the top 10 of every two runs. The final run is run
+  1, and 2 more runs use `--no-llm-cache`. Pass 1 comes from the search cache. Pass 2
+  is searched live, because the rewritten queries are not in the cache, so `--replay`
+  cannot be used. A consistency run costs about $3.5. The metric does not include the
+  variance of the pass-1 search.
 - Cost and time are logged per stage in the run folder.
 - Ablations, all free: re-rank without the existing-solutions check, count sources
   without near-duplicate grouping, and count sources without the demotions of the
   extraction stage (the domain type is in `02_pages.jsonl`, the final type on each
   statement). The third shows how much evidence the demotion rule removes and which
-  candidates change gate or rank.
+  candidates change gate or rank. It adds the demoted pages back by site, without the
+  near-duplicate test, so it is an upper bound.
+- Cards of different runs are paired by embedding distance and confirmed by hand
+  (`eval/consistency.yaml`), because cluster ids differ between runs.
+- The commands are `opportunity-engine evaluate propose` and `evaluate report`.
 - Stretch goal: an LLM judge compared against the author's labels.
 - Evaluation budget: about $10 to $15.
 - Targets (proposals with no data behind them yet): at least 70% of the ground truth in
@@ -747,14 +768,23 @@ Update the status column at the end of every build stage.
 | 11 | Ranking and summary renderer | 2 | done |
 | 12 | Pipeline, CLI, progress | 1 | done |
 | 13 | Sector config and ground-truth content | 2 | done |
-| 14 | Evaluation code | 3 | next |
-| 15 | Prompt tuning on real data | 4 | |
+| 14 | Evaluation code | 3 | done |
+| 15 | Prompt tuning on real data | 4 | next |
 | 16 | Notebook | 2 | |
 | 17 | README and ARCHITECTURE.md update | 2 | |
 | 18 | Report | 5 | |
 
 - Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
   checks, memory review, commit draft.
+- At the end of stage 15, decide whether to build the LLM judge, so that the notebook
+  of stage 16 is written once.
+- Found in build stage 14 on the build stage 13 run (copied to `runs/dev-stage14/`,
+  with match labels suggested by Claude, not confirmed): 10 of 11 items have a suggested
+  statement and 9 of 11 a blind one. gt05 (PVC in PET) has none, and gt10
+  (changeovers) has no blind one. The demotion ablation changes the source count of 73
+  candidates and the gates of 15. Check all three on the first real run.
+- Run folders made before the seed groups (D53) cannot be read by `evaluate`, because
+  their config snapshot has the old sector fields.
 - To do in stage 15, on the first real run (raise both at the start of the stage):
   - Tune `min_page_chars`. The default of 700 is an untuned placeholder: the shortest
     real page in the smoke test had 716 characters and the longest teaser 637.

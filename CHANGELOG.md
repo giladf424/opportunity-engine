@@ -71,3 +71,8 @@ All notable changes to this project are documented in this file. The format foll
   query templates (80 discovery queries) and 13 seed domains in three groups.
 - Ground-truth set in `configs/ground_truth/polymers.yaml` with 11 known pain points,
   its loader, and a check that no discovery query names one of them.
+- Evaluation of a run from its run folder: recall and blind recall on hand-confirmed
+  ground-truth matches, the path of each known item through clusters, gates and cards,
+  three ablations, consistency across runs, the review of the top 10 cards and a quote
+  check. CLI commands `opportunity-engine evaluate propose` and `evaluate report`,
+  which write their files to `eval/` in the run folder.

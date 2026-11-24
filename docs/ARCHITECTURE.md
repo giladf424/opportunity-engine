@@ -6,10 +6,9 @@ interfaces, the data models and the run folder. What the system must do is in
 [DECISIONS.md](DECISIONS.md).
 
 Status: this is the approved design. The code holds the nine pipeline stages,
-`run_discovery`, the CLI `run` command and the polymers sector config. Not built yet:
-the evaluation code (except the labeled pairs and the ground-truth set) and the
-notebook. This document is
-updated in the same change as the code it describes.
+`run_discovery`, the CLI `run` and `evaluate` commands, the polymers sector config and
+the evaluation code. Not built yet: the notebook. This document is updated in the same
+change as the code it describes.
 
 ## Overview
 
@@ -214,8 +213,8 @@ opportunity-engine/
 | `costs.py` | Usage tracking per stage and the spend estimate. |
 | `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
 | `sources.py` | `group_sources`: groups evidence pages into independent sources by site and by near-duplicate text (word 5-grams). |
-| `evaluation/` | Recall, consistency and ablations, computed from run folders. `pairs` holds the labeled statement pairs and measures how well a distance separates them (AUC and the best threshold). `ground_truth` holds the known pain points of a sector and finds discovery queries that name one of them (`leaking_queries`). |
-| `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` and `--no-llm-cache`, calls `run_discovery` and prints the progress. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
+| `evaluation/` | The evaluation of a run, computed from its run folder with no paid call. `report` has the two entry functions: `propose` writes the files to fill in by hand, and `evaluate` returns an `EvaluationReport`. `matching` proposes ground-truth matches per statement and card, `recall` counts the confirmed ones (all, blind, cards) and follows each item through clusters, gates and cards, `ablations` ranks the candidates again without the solutions check, the near-duplicate grouping or the demotions, `consistency` pairs the top cards of several runs and measures their overlap, `review` holds the review of the top cards, and `quotes` tests every card quote against the cached page text. `pairs` holds the labeled statement pairs and measures how well a distance separates them. `ground_truth` holds the known pain points of a sector and finds discovery queries that name one of them. The rules are in the docstrings. |
+| `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` and `--no-llm-cache`, calls `run_discovery` and prints the progress. `evaluate propose` and `evaluate report` wrap the two functions of `evaluation/report.py` for one run folder, with `--compare` for the other runs of the consistency metric and `--labels-from` to carry match labels from another run. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls
 `stages`, and `stages` call `providers` through the interfaces. `models` and `config` are
@@ -311,6 +310,12 @@ runs/<run_id>/
   summary.md
   usage.json             calls, tokens, cost and wall time per stage
   diagnostics.json       one RunDiagnostics model
+  eval/                  written by the evaluate commands
+    matches.yaml         proposed ground-truth matches, confirmed by hand
+    review.yaml          the review of the top 10 cards, answered by hand
+    consistency.yaml     proposed card pairs with other runs, confirmed by hand
+    evaluation.json      one EvaluationReport model
+    evaluation.md        the same report in readable form
 ```
 
 Each JSONL line is one Pydantic model. A stage file is written when its stage ends.

@@ -307,6 +307,8 @@ Date: 2026-11-15. Details: CONTEXT.md 3.16.
 
 ## D23. Evaluation by ground truth, my own review, and repeated runs
 
+The consistency part is superseded by D55.
+
 Date: 2026-11-15. Details: CONTEXT.md 3.17.
 
 - Chose: I chose recall on 11 known pain points, precision from my own review of
@@ -796,3 +798,42 @@ Date: 2026-11-20. Details: CONTEXT.md 3.14. Replaces D32.
   by source type, because the one NGO seed would get a filter of its own.
 - If the project grew: I would cap the results per domain instead of grouping, if the
   search provider offered it.
+
+## D54. Ground-truth matches are proposed per statement and confirmed by hand
+
+Date: 2026-11-24. Details: CONTEXT.md 3.17.
+
+- Chose: I chose to propose matches between a ground-truth item and single statements
+  (nearest by embedding, plus statements that contain a leak term of the item), and to
+  confirm each one by hand in a file inside the run folder, over an automatic match by
+  a distance threshold or a match against cluster statements, because the threshold of
+  0.17 already splits 5 of my 12 labeled same pairs, and a mixed cluster can hold the
+  item without being about it.
+- Downside: about 160 yes/no labels per run, and the recall depends on my judgment. A
+  statement that is neither near the item nor contains a leak term is never proposed.
+- Accepted because: on the build stage 13 run the 10 nearest statements missed every
+  statement about odor, and the leak terms brought them in. Labels are keyed by page
+  and text, so they carry over to a rerun, and the statement level gives the blind
+  recall and shows in how many clusters an item is spread.
+- If the project grew: I would let a second reviewer label the same proposals and
+  measure the agreement.
+
+## D55. Consistency runs repeat every LLM stage, with pass 2 searched live
+
+Date: 2026-11-24. Details: CONTEXT.md 3.17. Replaces the consistency part of D23.
+
+- Chose: I chose 3 runs with fresh LLM calls in every stage, where pass 1 comes from the
+  search cache and pass 2 is searched again, over runs that keep the cached extraction,
+  clusters and queries and repeat only the page read, the verdict and the synthesis,
+  because the differences between runs start in extraction and clustering. Frozen
+  clusters give the same 25 checked clusters in every run, so the top 10 would overlap
+  almost by construction.
+- Downside: about $3.5 per run instead of about $1.85, the runs need the API and cannot
+  use replay, and the overlap includes pass-2 search differences, so it is not pure
+  LLM variance. The plan of D23, the same cached search results for all runs, was not
+  possible: new statements give new clusters and new pass-2 queries, which are not in
+  the cache.
+- Accepted because: the number answers the question a user has, whether a rerun gives
+  the same cards. The final run counts as run 1, so only 2 more runs are paid, about $7.
+- If the project grew: I would also report the overlap with frozen clusters, to show
+  how much of the difference comes from the late stages.

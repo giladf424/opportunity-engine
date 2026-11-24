@@ -25,7 +25,7 @@ are backed by evidence.
 | F8 | Cards are ranked by the evidence formula, show their score breakdown, and are cut at `max_cards`. The list is never padded. |
 | F9 | Every run writes a run folder with a config snapshot, one JSONL file per stage, `cards.json`, a readable summary and a usage file. |
 | F10 | The LLM cache can be turned off for a run while the search cache stays on. |
-| F11 | Evaluation functions compute recall, consistency and the three ablations from run folders. |
+| F11 | Evaluation functions compute recall, blind recall, consistency, the three ablations and a quote check from run folders, and write the files for the hand-confirmed matches and the review of the top 10 cards. |
 | F12 | A run stops when its estimated spend passes `max_cost_usd` from the config. |
 
 ### Card gates
@@ -76,7 +76,8 @@ Outputs, all inside the run folder:
 | A7 | The test suite passes offline. |
 
 The four review questions for A3 are: the problem is real, the granularity is right, the
-evidence supports it, and it is not already solved.
+evidence supports it, and it is not already solved. A fifth question, whether the card is
+worth an industry interview, measures usefulness and does not count for A3.
 
 A2, A3 and A4 are targets, not conditions for release. Their thresholds were set before
 any measurement. When a target is missed, the report states the measured value and the
