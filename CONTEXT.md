@@ -785,6 +785,30 @@ Update the status column at the end of every build stage.
   candidates and the gates of 15. Check all three on the first real run.
 - Run folders made before the seed groups (D53) cannot be read by `evaluate`, because
   their config snapshot has the old sector fields.
+- Weaknesses seen in the trial review of the one card of `runs/dev-stage14/` (`cl001`,
+  European recyclers losing plants to imports and costs, score 1.0). One card of an old
+  config shows that they exist, not how common they are. Measure each on the first real
+  run, after the baseline:
+  - W1, same origin counted as separate sources: three of its 7 sources quote one
+    figure of Plastics Recyclers Europe and two report one BIR report (the known
+    weakness of 3.12). An LLM "same origin" check on the top cards is the option of D06.
+  - W2, a problem no venture can solve gets the maximum score: the cause is trade and
+    energy prices, and gap `open` with an empty solutions list gives the full gap
+    component. This needs a design decision (card schema and ranking), not only a
+    prompt. Discuss it at the start of stage 15. It extends the policy item below.
+  - W3, the granularity gate tests only that the fields are filled: the card joins four
+    causes (the atomicity item below).
+  - W4, evidence outside the scope of the card: a page about recycled PE in the US
+    supports a card about Europe. Check whether it came from clustering or from pass 2.
+  - W5, one cost figure when sources disagree: the card shows 1 million tonnes, and
+    Argus counts about 250,000 t/yr.
+  - W6, a specific need buried in a broad cluster: checking that imported recyclate is
+    really recycled (the specific or broad item below).
+  - Free check still to do: count how many of the top 25 clusters by preliminary score
+    are sector economics or policy, like `cl001`.
+- Card review in stage 15: Claude suggests the answers in chat, with the note, 2 links
+  to open and a prompt for Claude in Chrome per card, and I decide. Evidence pages are
+  read from the search cache. New searches may use Exa, up to 40 queries (about $0.28).
 - To do in stage 15, on the first real run (raise both at the start of the stage):
   - Tune `min_page_chars`. The default of 700 is an untuned placeholder: the shortest
     real page in the smoke test had 716 characters and the longest teaser 637.
