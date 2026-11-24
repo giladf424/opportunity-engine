@@ -122,3 +122,14 @@ def test_json_round_trip(store: RunStore) -> None:
 
     assert store.read_json(DIAGNOSTICS_FILE, RunUsage) == usage
     assert (store.path / DIAGNOSTICS_FILE).read_text(encoding="utf-8").endswith("}\n")
+
+
+def test_yaml_round_trip_in_a_subfolder(tmp_path: Path) -> None:
+    store = RunStore.create(tmp_path, "run-a")
+    usage = RunUsage(stages={}, total=StageUsage())
+
+    assert store.has("eval/usage.yaml") is False
+    store.write_yaml("eval/usage.yaml", usage)
+
+    assert store.has("eval/usage.yaml") is True
+    assert store.read_yaml("eval/usage.yaml", RunUsage) == usage

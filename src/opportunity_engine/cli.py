@@ -11,14 +11,31 @@ from pydantic import ValidationError
 from opportunity_engine import __version__
 from opportunity_engine.config import load_run_config
 from opportunity_engine.costs import BudgetExceededError
+from opportunity_engine.evaluation import report as evaluation
+from opportunity_engine.evaluation.ground_truth import load_ground_truth
 from opportunity_engine.models import ProgressEvent, ProgressStatus
 from opportunity_engine.pipeline import run_discovery
 from opportunity_engine.providers.base import CacheMissError, MissingKeyError, SearchError
-from opportunity_engine.runstore import CARDS_FILE, SUMMARY_FILE, RunStore, new_run_id
+from opportunity_engine.providers.registry import build_embedding_provider
+from opportunity_engine.runstore import (
+    CARDS_FILE,
+    CONSISTENCY_FILE,
+    EVALUATION_FILE,
+    EVALUATION_SUMMARY_FILE,
+    MATCHES_FILE,
+    REVIEW_FILE,
+    SUMMARY_FILE,
+    RunStore,
+    new_run_id,
+)
 
 app = typer.Typer(add_completion=False, help="Discover industrial pain points in a sector.")
 
+evaluate_app = typer.Typer(help="Evaluate a finished run from its run folder.")
+app.add_typer(evaluate_app, name="evaluate")
+
 DEFAULT_CONFIG = Path("configs/run.default.yaml")
+DEFAULT_RUNS_DIR = Path("runs")
 
 
 def _print_version(value: bool) -> None:
@@ -120,3 +137,74 @@ def run(
     typer.echo(f"{len(cards)} cards, ${usage.total.usage.cost_usd:.2f}, {seconds:.0f} s")
     typer.echo(f"cards: {folder / CARDS_FILE}")
     typer.echo(f"summary: {folder / SUMMARY_FILE}")
+
+
+RunsDir = Annotated[Path, typer.Option("--runs-dir", help="The folder that holds the runs.")]
+RunId = Annotated[str, typer.Option("--run-id", help="The run to evaluate.")]
+Compare = Annotated[
+    list[str] | None,
+    typer.Option("--compare", help="Another run of the same config, for the consistency."),
+]
+
+
+def _open(runs_dir: Path, run_id: str) -> RunStore:
+    """Open a run folder, or exit with an error line."""
+    try:
+        return RunStore.open(runs_dir, run_id)
+    except FileNotFoundError as error:
+        raise _fail(str(error)) from error
+
+
+@evaluate_app.command()
+def propose(
+    run_id: RunId,
+    runs_dir: RunsDir = DEFAULT_RUNS_DIR,
+    ground_truth: Annotated[
+        Path | None,
+        typer.Option(
+            "--ground-truth",
+            help="The ground-truth file. Default: the file in configs/ground_truth/ "
+            "with the name of the sector file of the run.",
+        ),
+    ] = None,
+    labels_from: Annotated[
+        str | None,
+        typer.Option("--labels-from", help="A run whose match labels are carried over."),
+    ] = None,
+    compare: Compare = None,
+) -> None:
+    """Write the files to fill in by hand: matches, review and card pairs."""
+    store = _open(runs_dir, run_id)
+    try:
+        config, _ = store.read_config()
+        truth_file = ground_truth or (
+            config.sector_file.parent.parent / "ground_truth" / config.sector_file.name
+        )
+        evaluation.propose(
+            store,
+            load_ground_truth(truth_file),
+            build_embedding_provider(config),
+            labels_from=_open(runs_dir, labels_from) if labels_from else None,
+            compare=[_open(runs_dir, other) for other in compare or []],
+        )
+    except (OSError, ValueError) as error:
+        raise _fail(str(error)) from error
+    typer.echo(f"matches: {store.path / MATCHES_FILE}")
+    typer.echo(f"review: {store.path / REVIEW_FILE}")
+    if compare:
+        typer.echo(f"card pairs: {store.path / CONSISTENCY_FILE}")
+
+
+@evaluate_app.command()
+def report(run_id: RunId, runs_dir: RunsDir = DEFAULT_RUNS_DIR, compare: Compare = None) -> None:
+    """Compute the evaluation of a run and write it to its run folder."""
+    store = _open(runs_dir, run_id)
+    try:
+        result = evaluation.evaluate(store, [_open(runs_dir, other) for other in compare or []])
+    except (OSError, ValueError) as error:
+        raise _fail(str(error)) from error
+    store.write_json(EVALUATION_FILE, result)
+    text = evaluation.render_evaluation(result)
+    store.write_text(EVALUATION_SUMMARY_FILE, text)
+    typer.echo(text)
+    typer.echo(f"report: {store.path / EVALUATION_SUMMARY_FILE}")

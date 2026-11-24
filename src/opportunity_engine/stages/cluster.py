@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
+from typing import Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -60,13 +61,25 @@ def cosine_distances(vectors: Sequence[Sequence[float]]) -> NDArray[np.float64]:
     return np.clip(distances, 0.0, 2.0)
 
 
-def embedding_text(statement: PainStatement) -> str:
-    """Return the text that is embedded for a statement: the statement, actor and process."""
-    parts = [statement.statement]
-    if statement.actor:
-        parts.append(f"Actor: {statement.actor}.")
-    if statement.process:
-        parts.append(f"Process: {statement.process}.")
+class Described(Protocol):
+    """Anything that states a pain point with an actor and a process: a statement, a
+    cluster, a card or a ground-truth item."""
+
+    @property
+    def statement(self) -> str: ...
+    @property
+    def actor(self) -> str | None: ...
+    @property
+    def process(self) -> str | None: ...
+
+
+def embedding_text(described: Described) -> str:
+    """Return the text that is embedded for a pain point: the statement, actor and process."""
+    parts = [described.statement]
+    if described.actor:
+        parts.append(f"Actor: {described.actor}.")
+    if described.process:
+        parts.append(f"Process: {described.process}.")
     return " ".join(parts)
 
 

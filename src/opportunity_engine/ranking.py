@@ -49,6 +49,12 @@ def score(candidate: Candidate, weights: ScoreWeights) -> ScoreBreakdown:
     )
 
 
+def order_key(total: float, sources: int, cluster_id: str) -> tuple[float, int, str]:
+    """Return the sort key of the ranking: the score total (rounded to 9 decimals)
+    descending, then the number of independent sources descending, then the cluster id."""
+    return (-round(total, _TOTAL_DECIMALS), -sources, cluster_id)
+
+
 class Ranker(Protocol):
     """Turns the passed candidates into ranked cards."""
 
@@ -83,10 +89,8 @@ class EvidenceRanker:
             raise ValueError("two passed candidates share a cluster id")
         scored = [(score(candidate, self._weights), candidate) for candidate in passed]
         scored.sort(
-            key=lambda pair: (
-                -round(pair[0].total, _TOTAL_DECIMALS),
-                -pair[1].independent_sources,
-                pair[1].cluster_id,
+            key=lambda pair: order_key(
+                pair[0].total, pair[1].independent_sources, pair[1].cluster_id
             )
         )
         return [self._card(candidate, breakdown) for breakdown, candidate in scored][

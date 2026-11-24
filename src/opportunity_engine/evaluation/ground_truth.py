@@ -61,16 +61,20 @@ def load_ground_truth(path: Path) -> GroundTruth:
     return GroundTruth.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
-def leaking_queries(texts: Iterable[str], ground_truth: GroundTruth) -> list[Leak]:
-    """Return every query text that contains a leak term.
+def contains_term(text: str, term: str) -> bool:
+    """Return True when the text contains the term at the start of a word, in any case.
 
-    Case is ignored. A term matches at the start of a word, so "pellet" matches
-    "pellets" and "NIR" does not match "monitoring".
+    So "pellet" matches "pellets", and "NIR" does not match "monitoring".
     """
+    return re.search(rf"\b{re.escape(term)}", text, flags=re.IGNORECASE) is not None
+
+
+def leaking_queries(texts: Iterable[str], ground_truth: GroundTruth) -> list[Leak]:
+    """Return every query text that contains a leak term, by `contains_term`."""
     leaks: list[Leak] = []
     for text in texts:
         for item in ground_truth.items:
             for term in item.leak_terms:
-                if re.search(rf"\b{re.escape(term)}", text, flags=re.IGNORECASE):
+                if contains_term(text, term):
                     leaks.append(Leak(text=text, item_id=item.id, term=term))
     return leaks

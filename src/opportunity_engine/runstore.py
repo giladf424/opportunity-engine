@@ -24,6 +24,11 @@ CARDS_FILE = "cards.json"
 SUMMARY_FILE = "summary.md"
 USAGE_FILE = "usage.json"
 DIAGNOSTICS_FILE = "diagnostics.json"
+MATCHES_FILE = "eval/matches.yaml"
+REVIEW_FILE = "eval/review.yaml"
+CONSISTENCY_FILE = "eval/consistency.yaml"
+EVALUATION_FILE = "eval/evaluation.json"
+EVALUATION_SUMMARY_FILE = "eval/evaluation.md"
 
 _CARDS = TypeAdapter(list[OpportunityCard])
 
@@ -57,7 +62,13 @@ class RunStore:
         return store
 
     def _write(self, name: str, text: str) -> None:
-        (self.path / name).write_text(text, encoding="utf-8")
+        target = self.path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+    def has(self, name: str) -> bool:
+        """Return True when the run folder holds the file."""
+        return (self.path / name).is_file()
 
     def _read(self, name: str) -> str:
         return (self.path / name).read_text(encoding="utf-8")
@@ -94,6 +105,21 @@ class RunStore:
     def read_json[T: BaseModel](self, name: str, model_type: type[T]) -> T:
         """Read a file written by `write_json` back into a model."""
         return model_type.model_validate_json(self._read(name))
+
+    def write_yaml(self, name: str, model: BaseModel) -> None:
+        """Write one model as a YAML file that a person can edit."""
+        text = yaml.safe_dump(
+            model.model_dump(mode="json"), sort_keys=False, allow_unicode=True, width=100
+        )
+        self._write(name, text)
+
+    def read_yaml[T: BaseModel](self, name: str, model_type: type[T]) -> T:
+        """Read a file written by `write_yaml` back into a model."""
+        return model_type.model_validate(yaml.safe_load(self._read(name)))
+
+    def write_text(self, name: str, text: str) -> None:
+        """Write a text file."""
+        self._write(name, text)
 
     def write_cards(self, cards: list[OpportunityCard]) -> None:
         """Write the ranked cards as one JSON array."""
