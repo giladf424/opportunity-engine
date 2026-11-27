@@ -164,8 +164,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The submitted dataset is the final run, which should give 10-15 cards.
 - `summary.md` also lists "single-source leads", apart from the cards and not ranked.
   A lead is a candidate with exactly 1 independent source, a quantified or qualitative
-  cost, all three granularity fields, a gap that is not solved, and no label as not
-  addressable (3.21). Quantified leads come first, and the list is cut at `max_leads`
+  cost, all three granularity fields, a gap that is not solved, and no "no" on a
+  venture-fit label (3.21). Quantified leads come first, and the list is cut at `max_leads`
   (default 20), with the total stated: the first rule (every one-member cluster with a
   cost) gave 128 leads on the dev run. They are not cards and do not pad the list. They
   show specific signals that the 2-source gate holds back.
@@ -385,12 +385,12 @@ models through config. This also covers the API-or-local requirement from Flex.
 | --- | --- | --- |
 | Pain point extraction, about 600 to 700 pages (see 3.14) | Claude Haiku 5.5, low effort | about $0.85 |
 | Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | under $0.05 |
-| Venture-fit label, 70 clusters (see 3.21) | Claude Sonnet 5.5, low effort | about $0.27 |
+| Venture-fit labels, 300 clusters (see 3.21) | Claude Sonnet 5.5, low effort | about $1.8 |
 | Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
-| Pass-2 page read, about 750 to 900 pages (see 3.20) | Claude Haiku 5.5, low effort | $0.65 to $0.80 |
-| Existing-solutions and cost check, 25 clusters | Claude Sonnet 5.5 | about $0.85 |
+| Pass-2 page read, about 900 pages in about 1,300 calls (see 3.20) | Claude Haiku 5.5, low effort | about $1.4 |
+| Existing-solutions and cost check, 35 clusters | Claude Opus 5.5 | about $2.2 |
 | Card grouping, one call (see 3.21) | Claude Sonnet 5.5 | about $0.03 |
-| Card synthesis, up to 35 candidates (see 3.12) | Claude Sonnet 5.5 | about $0.25 |
+| Card synthesis, up to 35 candidates (see 3.12) | Claude Opus 5.5 | about $0.7 |
 | Embeddings | local `bge-base-en-v1.5` through `fastembed` on CPU (see 3.16) | free |
 
 - Measured on the first full run (`runs/dev-stage15/`, 2026-11-26, 25 checked clusters,
@@ -413,8 +413,10 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The server-side refusal fallback is not used. A refused or cut-off call raises an error
   that carries its usage, and the stage that called decides what to do (for extraction:
   skip the page). API errors such as a wrong key stop the run.
-- Claude Opus 5.5 is used for the final run only if a comparison on 5 cards (about $1)
-  shows visibly better cards.
+- Claude Opus 5.5 writes the verdict and the card header since build stage 15 (D62).
+  On the same 35 clusters and pages it chose a better-fitting cost figure for 4
+  clusters and a worse one for none, and 1 of 15 titles passed the 12-word limit
+  against 11 on Sonnet. The gap differed on 3 clusters. The grouping stays on Sonnet.
 - No Batch API in phase 1, because results can take up to an hour.
 - Every LLM call returns a Pydantic model through structured outputs, and is cached on
   disk. The cache key holds the model, the effort, the system prompt, the user message
@@ -522,7 +524,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   measured as the average overlap of the top 10 of every two runs. The final run is run
   1, and 2 more runs use `--no-llm-cache`. Pass 1 comes from the search cache. Pass 2
   is searched live, because the rewritten queries are not in the cache, so `--replay`
-  cannot be used. A consistency run costs about $3.5. The metric does not include the
+  cannot be used. A consistency run costs about $7.7. The metric does not include the
   variance of the pass-1 search.
 - Cost and time are logged per stage in the run folder.
 - Ablations, all free: re-rank without the existing-solutions check, count sources
@@ -547,10 +549,11 @@ models through config. This also covers the API-or-local requirement from Flex.
 - A cluster becomes a card only if it has at least 2 counted sources (3.12), a cost
   signal that is quantified or qualitative, all three granularity fields filled, and a
   solution gap that is open or partial. The thresholds live in config. Since build
-  stage 15 it must also not be labeled not addressable, and not repeat a better-ranked
-  card (3.21).
-- A fresh run costs at most $7 (target $3.5, see D58) and takes at most 30 minutes. A run stops
-  when its estimated spend passes `max_cost_usd` from config.
+  stage 15 it must also not be labeled not addressable or not specific, and not repeat
+  a better-ranked card (3.21).
+- A fresh run costs at most $9 (D63) and takes at most 30 minutes. The first target of
+  $3.5 is not met: a fresh run is about $8.1 (4.3). A run stops when its estimated
+  spend passes `max_cost_usd` from config.
 - The budget is checked before every search and LLM call, not between stages (D47). A
   stopped run keeps its finished stage files, `usage.json` and `diagnostics.json`, and
   has no `cards.json`.
@@ -647,11 +650,20 @@ docs/PROMPT_HISTORY.md.
 
 - Atomic statements (D57): extraction returns one entry per problem and cause, and the
   statement starts with the actor.
-- Venture fit (D56): the first `fit_candidates` clusters (70) get one Sonnet label
-  each: can a company sell something that removes the named cause, and is it a problem
-  of this sector. A cluster labeled "no" gets no pass 2, fails the gate
-  `not_addressable`, and is listed with its reason in `summary.md`. A cluster without a
-  label can still be selected. `fit_candidates: 0` turns the label off.
+- Venture fit (D56, D61): the first `fit_candidates` clusters (300) get one Sonnet
+  call with two labels. Addressable: can a company sell something that removes the
+  named cause, and is it a problem of this sector. Specific: is the statement one
+  difficulty that one offer could work on, and not a list of difficulties or a broad
+  theme. A cluster with a "no" gets no pass 2 and fails the gate `not_addressable` or
+  `not_specific`. `summary.md` lists the first 20 of each kind with the reason. A
+  cluster without a label can still be selected. `fit_candidates: 0` turns the labels
+  off.
+- Why the second label (funnel check on `runs/dev-stage15-c-opus/`, hand labels of all
+  1,472 clusters): 414 clusters are specific and addressable, and 403 of them never
+  entered the pool of 70, which was filled by number of sites and cost. The share of
+  specific clusters is 16% in the first 70 and 40% in the last 372. The fit label
+  rejected no specific cluster, no gate did, and 14 of 15 one-site clusters reached 2
+  sources in pass 2.
 - Card grouping (D60): one Sonnet call groups the candidates that passed the gates and
   describe the same problem. The best-ranked one becomes the card, and the others get
   the gate `duplicate`. `group_duplicate_cards: false` turns it off.
@@ -700,9 +712,12 @@ docs/PROMPT_HISTORY.md.
 | Perplexity Search API | $5 per 1,000 (a $1 fast tier is reported by one source) |
 | Jev (TypeSafe AI) | $0.042 per 1M input tokens, output free (third-party figure, no pricing page, waitlist) |
 
-- Measured: the first full run cost $3.13 with 25 checked clusters (3.15). With 35
-  checked clusters the estimate is about $3.8, above the $3.5 target of 3.19 and under
-  its $7 limit.
+- Measured: the first full run cost $3.13 with 25 checked clusters (3.15). With the
+  final config (300 labels, 35 checked clusters, Opus for the check and the synthesis)
+  a run with fresh LLM calls and pass 1 from the search cache cost $7.69 and took
+  1,227 s (`runs/dev-stage15-d-r2/`): labels $1.79, pass-2 search $0.68, page read
+  $1.43 (1,284 calls), check $2.18, synthesis $0.71, extraction $0.83. With the $0.42
+  of pass 1, a fully fresh run is about $8.1.
 
 ## 5. Open decisions for the design phase
 
@@ -802,15 +817,18 @@ Update the status column at the end of every build stage.
 | 12 | Pipeline, CLI, progress | 1 | done |
 | 13 | Sector config and ground-truth content | 2 | done |
 | 14 | Evaluation code | 3 | done |
-| 15 | Prompt tuning on real data | 4 | in progress |
+| 15 | Prompt tuning on real data | 4 | done |
 | 16 | Notebook | 2 | |
 | 17 | README and ARCHITECTURE.md update | 2 | |
 | 18 | Report | 5 | |
 
 - Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
   checks, memory review, commit draft.
-- At the end of stage 15, decide whether to build the LLM judge, so that the notebook
-  of stage 16 is written once.
+- The LLM judge (stretch goal of 3.17) is cut for now. It is the optional last item
+  after stage 18. The notebook and the report are ordered by metric, so a judge section
+  can be added without a rewrite.
+- The sample dataset (3.18) is prepared in stage 17: `runs/` is git-ignored, so the
+  final run is copied without page text to a committed folder.
 - Run folders made before 2026-11-27 (`dev-stage15` and older) cannot be read by
   `evaluate`, because their config snapshot and candidates lack newer fields. Their
   match labels still carry over with `--labels-from`.
@@ -831,21 +849,39 @@ Update the status column at the end of every build stage.
     blind, 2 of 11 in the cards (gt02, gt03). gt05 has no statement.
   - Fix round (D56 to D60): stricter fit prompt, paper limit, card grouping, 35
     checked clusters, title and cost sentences in two prompts.
-  - Bug fixed and not measured yet: the query-writing call gave no solutions queries
-    when only the corroboration query was wanted, so a one-site cluster with a
-    quantified cost never got a check.
-  - Still to do: the rerun `dev-stage15-c`, the Opus comparison on it, the final run,
-    the card review, 2 consistency runs, and the LLM judge decision.
+  - Bug fixed: the query-writing call gave no solutions queries when only the
+    corroboration query was wanted, so a one-site cluster with a quantified cost never
+    got a check. On `runs/dev-stage15-c/` all 35 selected clusters got their queries.
+  - Opus comparison (`runs/dev-stage15-c/` against `runs/dev-stage15-c-opus/`): D62.
+  - Funnel check and second label (D61, 3.21), then the limit of $9 (D63).
+  - Final run: `runs/dev-stage15-d/`, with 2 consistency runs (`-r2`, `-r3`). 300
+    labels (195 not addressable, 172 not specific), 35 checks, 30 candidates passed,
+    15 cards. Of the 20 checked clusters with one site, 17 reached 2 counted sources.
+  - Evaluation of the final run (all labels confirmed by the author):
+    - Ground truth: 10 of 11 items in the clusters, 10 of 11 blind, 3 of 11 in the
+      cards (gt01, gt02, gt09). gt07 and gt10 passed the gates below rank 15. gt05 has
+      no statement.
+    - Review of the top 10: 5 pass the four questions (real 10, granularity 6,
+      evidence 10, not solved 9), and 4 are worth an interview. On 6 of the 10 cards
+      the cost figure is not a cost of the card's problem.
+    - Consistency: average top-10 overlap of 23% (4, 2 and 1 shared cards). Fresh
+      extraction changes the clusters, about 240 clusters tie at one preliminary
+      score, and most cards tie on the final score.
+    - Quote check: 267 of 267. Without the solutions check, 9 of the top 10 stay.
+  - Main findings for the limitations: the score does not separate the candidates (13
+    of 15 cards tie at 0.85, so the order is the source count, and broad clusters have
+    more sources), 12 specific candidates passed the gates below rank 15, and the list
+    changes between runs.
 - Results for the items that were listed for build stage 15:
 
 | Item | Result |
 | --- | --- |
 | W1, same origin counted twice | Not measured. Goes to the limitations. |
-| W2, unsolvable problem at the top | Venture-fit gate (D56). Two such cards still pass on `dev-stage15-b`. |
-| W3, several causes in one card | Atomic statements (D57). The split is partial. |
-| W4, evidence outside the card's scope | Seen: a card on food-contact plastic cites an rPET figure from India. A prompt sentence did not fix it. |
+| W2, unsolvable problem at the top | Venture-fit gate (D56). On the final run no card in the top 15 is economics or policy by my labels. |
+| W3, several causes in one card | Atomic statements (D57) and the second label (D61). 4 of the top 10 cards still fail the granularity question. |
+| W4, evidence outside the card's scope | Still there: on 6 of the top 10 cards of the final run the cost figure is not a cost of the card's problem. Opus improved it on 4 of 35 clusters. |
 | W5, one cost figure when sources disagree | Not measured. Goes to the limitations. |
-| W6, specific need inside a broad cluster | Seen again (unverifiable import claims inside an imports card). Not fixed. |
+| W6, specific need inside a broad cluster | 6 of 22 broad checked clusters hold about 15 specific member statements (funnel check). Not fixed: the second label drops the broad cluster, it does not split it. |
 | Top 25 clusters that are economics or policy | 6 of 25 on `dev-stage14`. |
 | `min_page_chars` | Not tuned. 5 pass-1 and 2 pass-2 pages were dropped. |
 | Seed group spread | Open web 162 pages, press 152, associations 112, institutions 77 (69 with statements). Thin seeds: recyclingtoday.com 5, JRC 5, sustainableplastics.com 0. No regrouping. |
@@ -858,23 +894,24 @@ Update the status column at the end of every build stage.
 | Demoted pages | 79. About 8 are wrong by the rule (38 page heads read, 34 bpf.co.uk pages judged by URL). No change: without demotions one card enters the top 10. |
 | `max_chunk_chars` and quote limits | Not tuned. 29 statements lost (1.4%), 24 excerpts cut. |
 | Split pairs of items 2 and 11 | gt02 is in one cluster (8 of 8 members). gt11 is spread over 5 clusters. |
-| Mixed clusters | 100 of 311. 7 of the 15 cards of `dev-stage15` are mixed. |
+| Mixed clusters | 100 of 311. 6 of the 15 cards of the final run are mixed. |
 | Larger clusters are broader | Yes: 5 of 20 clusters with three or more members are specific, against 9 of 20 one-member clusters (my labels). |
-| Source weight and the 2-source gate | Not changed. No one-member cluster reached pass 2 on `dev-stage15`, and 937 are leads. A selector by specificity is phase 2. |
+| Source weight and the 2-source gate | The weights and the gate did not change. The selection did (D61): 12 one-member clusters were checked on the final run, and 743 candidates are leads. |
 | Atomicity rule | Done (D57). |
 | Same-problem test of the page read | 15 of 19 sampled excerpts state the problem. Not tuned. |
-| Cost choice of the check | Still weak after a prompt sentence. The Opus comparison tests it. |
+| Cost choice of the check | Better on Opus for 4 of 35 clusters (D62), still weak (see W4). |
 | Policy items as solutions | Covered by the venture-fit gate. |
 | `company_report` in extraction | Done, with extraction version 4. |
-| `unverified_solutions` lists | Not reviewed yet. Part of the card review. |
-| Pass-2 cost | $1.45 of $3.13 on `dev-stage15`. |
+| `unverified_solutions` lists | Useful in the review: for `cl0007` the list names a commercial product (Dow INTUNE) that the searched pages missed, and it changed the answer to "not already solved". Not reviewed card by card. |
+| Pass-2 cost | $1.45 of $3.13 on `dev-stage15`. About $5 of $7.69 on a consistency run of the final config (search, page read, Opus check and synthesis). |
 | `near_duplicate_overlap` | Not tuned. |
 | Stage `other` | 0 of 15 cards. |
-| Titles over 12 words | 13 of 15 before the prompt sentence, 9 of 15 after. |
-| Source cap of 5 | 11 of 15 cards tied at 0.85. The cap stays, and the paper limit breaks most ties. |
-| Duplicate cards | Card grouping (D60): film and flexibles cards went from 5 to 3. |
-- If time runs short, cut in this order: the OpenAI-compatible provider, the LLM judge,
-  the Opus comparison, CI, and the notebook beyond a minimal demo.
+| Titles over 12 words | 13 of 15 before the prompt sentence, 9 to 11 of 15 after it on Sonnet, 1 of 15 on Opus. |
+| Source cap of 5 | 13 of 15 cards of the final run tie at 0.85, and the tie-break is the source count. The cap stays. A score that separates the candidates is phase 2. |
+| Duplicate cards | Card grouping (D60): film and flexibles cards went from 5 to 3. On the final run it made 2 merges, and cards 3 and 4 (film economics, film jamming) stay apart. |
+- If time runs short, cut in this order: the OpenAI-compatible provider, CI, and the
+  notebook beyond a minimal demo. The LLM judge is already cut, and the Opus comparison
+  is done (D62).
 
 ## Appendix A: Project brief (full text)
 

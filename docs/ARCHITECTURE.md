@@ -97,10 +97,11 @@ Notes:
   and up in the order of preliminary score, size and first member, and the failed
   calls. A failed call leaves the cluster with its top member's fields.
 - Stage 5 (`stages/fit.py`) makes one LLM call (`prompts/venture_fit.md`) for each of
-  the first `fit_candidates` clusters. The answer is a reason and a label: whether a
-  company could solve the problem, and whether it belongs to the sector.
-  `select_for_pass2` then takes the first `top_k_clusters` clusters that are not
-  labeled "no"; a cluster without a label can be selected. The stage returns a
+  the first `fit_candidates` clusters. The answer is two labels, each with a reason:
+  whether a company could solve the problem (and whether it belongs to the sector),
+  and whether the statement is one specific problem. `select_for_pass2` then takes the
+  first `top_k_clusters` clusters with no "no" on either label; a cluster without a
+  label can be selected. The stage returns a
   `FitOutcome` with the labels and the failed calls.
 - Stage 6 (`write_followup_queries` in `stages/queries.py`) makes one LLM call
   (`prompts/pass2_queries.md`) for each selected cluster. The user message holds the
@@ -290,12 +291,12 @@ imported by all of them and import none of them, except that `config` imports `m
 | `PainStatement` | statement, actor, process, cost, cost level, 1 to 3 verbatim excerpts, source URL, source type |
 | `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score, and `mixed` (None for a one-member cluster) |
 | `SolutionCheck` | existing solutions, solution gap, cost signal, the evidence items found in pass 2, and the unverified solutions (names the LLM knows that no page showed; they do not affect the gap), for one cluster |
-| `VentureFit` | cluster id, whether a company could solve the problem, and the reason |
+| `VentureFit` | cluster id, whether a company could solve the problem, whether the statement is one specific problem, and a reason for each |
 | `EvidenceItem` | id (a hash of the URL and the quote), URL, domain, quote, published date, source type, retrieved time |
 | `CostSignal` | level (quantified, qualitative, none), text, id of the evidence item |
 | `ExistingSolution` | name, URL, type, gap |
 | `ScoreBreakdown` | the three components, the weights and the total |
-| `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, the counted sources, the venture-fit label and its reason, the candidate it repeats or the clusters merged into it, and every `Gate` that rejected it |
+| `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, the counted sources, the two venture-fit labels and their reasons, the candidate it repeats or the clusters merged into it, and every `Gate` that rejected it |
 | `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups`, `counted_sources`, `related_clusters`, `unverified_solutions` and `mixed`. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
 | `Usage` | paid calls, cached calls, input tokens, output tokens, cost and call time, for one call or summed over many |

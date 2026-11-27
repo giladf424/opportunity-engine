@@ -20,7 +20,7 @@ are backed by evidence.
 | F3 | Search pass 1 runs the queries through a `SearchProvider` and caches the results on disk. |
 | F4 | Extraction returns pain statements per page. Each statement carries 1 to 3 verbatim excerpts, and the code verifies that each excerpt appears in the page text. |
 | F5 | Pain statements are clustered, and each cluster gets one canonical statement with an actor, a process, a cost and a cost level. |
-| F6 | The top clusters get a venture-fit label: whether a company could solve the problem, and whether it belongs to the sector. Search pass 2 and the existing-solutions and cost check run for the first K clusters that the label did not reject. Pass 2 can also search for corroborating sources for a cluster below the source gate. |
+| F6 | The top clusters get a venture-fit label: whether a company could solve the problem, whether it belongs to the sector, and whether it is one specific problem. Search pass 2 and the existing-solutions and cost check run for the first K clusters that the label did not reject. Pass 2 can also search for corroborating sources for a cluster below the source gate. |
 | F7 | A cluster becomes a card only if it passes the card gates below. |
 | F8 | Cards are ranked by the evidence formula, show their score breakdown, and are cut at `max_cards`. The list is never padded. Candidates that pass the gates with the same problem are merged into one card. |
 | F9 | Every run writes a run folder with a config snapshot, one JSONL file per stage, `cards.json`, a readable summary and a usage file. |
@@ -30,9 +30,10 @@ are backed by evidence.
 
 ### Card gates
 
-A cluster becomes a card only if all six hold. The thresholds are set in the config.
+A cluster becomes a card only if all seven hold. The thresholds are set in the config.
 
 - It is not labeled as a problem that no company can solve.
+- It is not labeled as a list of difficulties or a broad theme.
 - It has at least 2 independent sources. At most 2 academic papers count.
 - Its cost signal is quantified or qualitative.
 - Its actor, process and cost fields are all filled.
@@ -43,7 +44,7 @@ A cluster becomes a card only if all six hold. The thresholds are set in the con
 
 | Area | Requirement |
 | --- | --- |
-| Cost | A fresh run costs at most $7. The target is $3.5. |
+| Cost | A fresh run costs at most $9. The first target of $3.5 was not met; the measured cost is in CONTEXT.md 4.3. |
 | Run time | A fresh run takes at most 30 minutes. A fully cached rerun takes under 2 minutes and makes no API call. |
 | Reproducibility | A fully cached rerun gives an identical `cards.json`, apart from the run id and the timestamp on each card. |
 | Configurability | Providers, models, thresholds, score weights, K, `max_cards` and the date range are set in the config, not in code. |

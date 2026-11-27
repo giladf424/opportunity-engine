@@ -880,7 +880,7 @@ Date: 2026-11-26. Details: CONTEXT.md 3.21.
 
 ## D58. The cost limit of a run is $7
 
-Date: 2026-11-26. Details: CONTEXT.md 3.19.
+Date: 2026-11-26. Details: CONTEXT.md 3.19. Superseded by D63.
 
 - Chose: I chose to raise the limit of a fresh run from $5 to $7, over keeping $5,
   because the seed groups doubled the discovery queries and I wanted the first full run
@@ -922,3 +922,57 @@ Date: 2026-11-27. Details: CONTEXT.md 3.21.
   are named on the card and stay in the run folder, and a config switch turns it off.
 - If the project grew: I would merge repeated clusters before pass 2, so that their
   evidence is joined and no check is spent twice.
+
+## D61. A second label, "one specific problem", decides which clusters are checked
+
+Date: 2026-11-27. Details: CONTEXT.md 3.21, 3.13, 3.19. Extends D56.
+
+- Chose: I chose to add a second answer to the venture-fit call (is the statement one
+  difficulty that one offer could work on), to label the first 300 clusters, and to
+  check the first 35 that get both labels, over a wider pool with the old selection or
+  a specificity term in the ranking, because I labeled all 1,472 clusters of a run by
+  hand and 403 of the 414 specific ones never entered the pool of 70. The pool was the
+  first clusters by number of sites and cost, and broad clusters have more sites.
+- Downside: 300 label calls cost about $1.8 per run, more than the search of pass 2.
+  The label agrees with my hand labels on 268 of 300 clusters, so about one checked
+  cluster in three is still broad, and a different prompt version flipped the label of
+  one ground-truth cluster.
+- Accepted because: the checked clusters that I labeled specific went from 11 to 21 of
+  35, and in the top 10 cards from 2 to 6. The gates and the 2-source rule were not
+  the obstacle: 17 of 20 one-site clusters reached two sources in pass 2.
+- If the project grew: I would rank by more than the source count, because 13 of the
+  15 cards tie on the score and the broad ones still come first, and I would split a
+  broad cluster into its specific members instead of dropping it.
+
+## D62. Claude Opus writes the verdict and the card header
+
+Date: 2026-11-27. Details: CONTEXT.md 3.15.
+
+- Chose: I chose Opus 5.5 for the solutions and cost check and for the card synthesis,
+  and kept Sonnet 5.5 for the card grouping, over Sonnet for all three, because on the
+  same 35 clusters and pages Opus chose a better-fitting cost figure for 4 clusters
+  and a worse one for none, and 1 of 15 titles passed the 12-word limit against 11.
+- Downside: about $1.5 more per run. A better-fitting cost figure can be qualitative,
+  which lowers the score of its card. The gap verdicts differ on only 3 of 35
+  clusters, so the gain is in two fields, not in the judgment.
+- Accepted because: the cost signal was the weakest card field in my trial review, and
+  the grouping was not better on Opus, so it stays on the cheaper model.
+- If the project grew: I would test the comparison on more clusters and on a second
+  sector before fixing the model.
+
+## D63. The cost limit of a run is $9
+
+Date: 2026-11-27. Details: CONTEXT.md 3.19, 4.3. Supersedes D58.
+
+- Chose: I chose to raise the limit of a fresh run from $7 to $9, over a label pool of
+  200 clusters or Sonnet for the check, because a run with the final config measured
+  $7.69 with pass 1 from the cache, so a fully fresh run is about $8.1 and would stop
+  just before the cards are written.
+- Downside: the run costs more than twice the first target of $3.5, and the limit
+  followed the measured cost twice instead of holding it down.
+- Accepted because: the two cheaper options give up what the measurements favored (the
+  300 labels that find the specific clusters, and the better cost figures of Opus),
+  and the development budget is $100 a month.
+- If the project grew: I would cut the cost where it is, in the 300 label calls (a
+  cached system prompt or a cheaper model after tuning) and in the page read of long
+  pages.

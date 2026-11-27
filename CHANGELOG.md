@@ -77,9 +77,10 @@ All notable changes to this project are documented in this file. The format foll
   check. CLI commands `opportunity-engine evaluate propose` and `evaluate report`,
   which write their files to `eval/` in the run folder.
 - Venture-fit label: Claude labels the top clusters as addressable by a company or not,
-  before the clusters of search pass 2 are selected. A cluster labeled not addressable
-  gets no check, fails the new gate `not_addressable` and is listed in `summary.md`.
-  New run file `05_fit.jsonl`, and new config keys `llm.venture_fit` and
+  and as one specific problem or not, before the clusters of search pass 2 are
+  selected. A cluster with a "no" gets no check, fails the new gate `not_addressable`
+  or `not_specific`, and is listed in `summary.md` (the first 20 of each kind). New run
+  file `05_fit.jsonl`, and new config keys `llm.venture_fit` and
   `limits.fit_candidates`.
 - Card grouping: one Claude call groups the passed candidates that describe the same
   problem. The best-ranked one becomes the card and holds the others in
@@ -97,7 +98,8 @@ All notable changes to this project are documented in this file. The format foll
   `06_pass2_pages.jsonl`, `07_notes.jsonl`, `07_checks.jsonl` and
   `08_candidates.jsonl`.
 - The card schema version is 1.1.
-- Default run config: `max_cost_usd` 7, `workers` 8, `top_k_clusters` 35.
+- Default run config: `max_cost_usd` 9, `workers` 8, `top_k_clusters` 35,
+  `fit_candidates` 300, and Claude Opus for the solutions check and the synthesis.
 - The progress callback reports nine stages.
 
 ### Fixed

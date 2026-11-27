@@ -514,7 +514,9 @@ cost query or the corroboration query is not.
 The `<wanted>` block of the user message also got a first line,
 `solutions_queries: yes, 2`.
 
-Measured: not yet. The next full run measures it.
+Measured on `runs/dev-stage15-c/`: all 35 selected clusters got their queries, with no
+failed call (70 solutions queries, 15 corroboration, 9 cost). The six clusters that had
+no check before got one.
 
 ## Pass-2 page read (`prompts/pass2_page.md`)
 
@@ -1116,6 +1118,93 @@ Measured on the same 50 clusters ($0.19): 24 labeled not addressable, and agreem
 `runs/dev-stage15-b/`, 35 of 70 labeled clusters are not addressable. Still let
 through: a card about imports (it names unverifiable recycled-content claims) and a
 card about missing national quality rules for collection (it names contamination).
+
+### Version 3 (2026-11-27): a second question, is it one specific problem
+
+Reason: nothing in the pipeline tested whether a statement is specific. A hand label of
+all 1,472 clusters of `runs/dev-stage15-c-opus/` gave 414 that are specific and
+addressable, and 403 of them never got a label or a check, because the clusters of
+search pass 2 were the first by number of sites and cost, and broad clusters have more
+sites.
+
+Changes:
+
+- The call answers two questions. The first is the old one. The second asks whether the
+  pain point is one difficulty that one offer could work on.
+- False for the second question has two grounds: a list of several different
+  difficulties or causes, and a broad theme, outcome or statistic that does not name
+  the difficulty behind it.
+- A test (name the one difficulty in a few words) and six examples from the dairy
+  sector.
+- Two new fields, `scope` (one sentence) and `specific`. The first question and its
+  examples did not change.
+
+The added part:
+
+```
+## Second question: is it one specific problem
+
+Does the pain point describe one difficulty that one company with one offer could work
+on as a whole?
+
+- specific true: the pain point names one difficulty in one step of the work, with its
+  cause when the cause is known. Several kinds of actors that share the same difficulty
+  are fine. Several symptoms of one cause are one difficulty.
+- specific false, first ground: the pain point lists several different difficulties or
+  several unrelated causes, so that each would need its own solution.
+- specific false, second ground: the pain point is a broad theme, an outcome or a
+  statistic of the sector, and it does not name the difficulty behind it. "Hard to
+  recycle", "low rates", "poor quality" or "high costs" with no named step or cause are
+  such statements.
+
+The test: say in a few words the one difficulty a company would work on. When you need
+"and" to join different difficulties, or when you cannot say which step of the work is
+meant, answer false. The two questions are separate: a pain point can be specific and
+not addressable, or addressable and broad.
+
+Examples from another sector:
+
+- "Cheese makers lose yield because the curd is cut by eye and the cutting time varies
+  between operators." true: one difficulty in one step, with its cause.
+- "Dairy plants and ice cream makers lose product in the cleaning flushes between
+  product runs." true: two kinds of actors share one difficulty.
+- "Cheese makers get bitter batches, cracked rinds and uneven texture because the
+  humidity of the ripening room drifts." true: several symptoms of one cause.
+- "Dairy plants face contamination, equipment wear and inconsistent milk quality, which
+  lower the quality of their products." false: three different difficulties.
+- "Most whey in the region is discarded instead of being processed, so its value is
+  lost." false: a statistic that does not name the difficulty behind it.
+- "Small dairies struggle to process milk efficiently and at a competitive cost."
+  false: no step of the work and no difficulty is named.
+
+## Fields
+
+- reason: one sentence for the first question. For true, say what a company would sell
+  and which named cause it acts on. For false, name the ground. Write it before you
+  decide.
+- addressable: true or false, as defined in the first question.
+- scope: one sentence for the second question. For true, name the one difficulty. For
+  false, name the ground. Write it before you decide.
+- specific: true or false, as defined in the second question.
+
+Use only what the pain point says. Do not add facts from outside it.
+```
+
+Measured on the first 300 clusters by preliminary score ($1.79 on Sonnet 5.5, $0.09 on
+Haiku 5.5), against the hand labels:
+
+- Sonnet: 75 clusters get both labels. It agrees with the hand label on 268 of 300,
+  keeps 46 of the 49 hand-labeled clusters, and 46 of its 75 are hand-labeled.
+- Haiku: agreement on 252 of 300, and it keeps 37 of the 49. Sonnet stays the model.
+- Sonnet is more lenient than the hand labels on a difficulty with a list of kinds
+  (four kinds of plastic that optical sorters miss) and on single-company enforcement
+  cases.
+- Side effect: the cluster of ground-truth item 11 (`cl0014`) is now labeled not
+  addressable ("weak labour supply"), while version 2 let it through. The first
+  question did not change, so this is the variance of the call.
+
+On `runs/dev-stage15-d/` the 35 checked clusters hold 21 hand-labeled ones, against 11
+before, and the top 10 cards hold 6, against 2.
 
 ## Card grouping (`prompts/card_grouping.md`)
 
