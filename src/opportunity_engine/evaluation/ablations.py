@@ -14,11 +14,12 @@ from opportunity_engine.models import (
     EvidenceItem,
     Gate,
     PageRecord,
+    SourceType,
     StrictModel,
     counts_as_evidence,
 )
 from opportunity_engine.ranking import COST_VALUE, GAP_VALUE, order_key, sources_value
-from opportunity_engine.sources import group_sources
+from opportunity_engine.sources import counted_sources, group_sources
 from opportunity_engine.stages.solutions import PageNote
 
 NO_SOLUTIONS_CHECK = "no_solutions_check"
@@ -112,7 +113,7 @@ def _ablation(
     thresholds: Thresholds,
     max_cards: int,
     top_n: int,
-    sources_of: Callable[[Candidate], int] = lambda candidate: candidate.independent_sources,
+    sources_of: Callable[[Candidate], int] = lambda candidate: candidate.counted_sources,
     use_gap: bool = True,
 ) -> Ablation:
     """Rank the candidates with and without the change, and compare the two."""
@@ -121,7 +122,7 @@ def _ablation(
         weights,
         thresholds,
         max_cards,
-        lambda candidate: candidate.independent_sources,
+        lambda candidate: candidate.counted_sources,
         True,
     )
     ranking, gates_after = _rank(candidates, weights, thresholds, max_cards, sources_of, use_gap)
@@ -145,7 +146,7 @@ def _ablation(
             if gates_before[candidate.cluster_id] != gates_after[candidate.cluster_id]
         ],
         sources_changed=sum(
-            sources_of(candidate) != candidate.independent_sources for candidate in candidates
+            sources_of(candidate) != candidate.counted_sources for candidate in candidates
         ),
     )
 
@@ -174,15 +175,26 @@ def without_near_duplicates(
     max_cards: int,
     top_n: int = 10,
 ) -> Ablation:
-    """Rank with the source count before near-duplicate pages are merged."""
+    """Rank with the source count before near-duplicate pages are merged.
+
+    Without merging, every academic paper page is a source of its own, and the limit on
+    counted papers still applies.
+    """
+
+    def sources_of(candidate: Candidate) -> int:
+        papers = len(
+            {
+                item.url
+                for item in candidate.evidence
+                if item.source_type is SourceType.ACADEMIC_PAPER
+            }
+        )
+        return counted_sources(
+            candidate.sources_without_near_duplicates, papers, thresholds.max_paper_sources
+        )
+
     return _ablation(
-        NO_NEAR_DUPLICATES,
-        candidates,
-        weights,
-        thresholds,
-        max_cards,
-        top_n,
-        sources_of=lambda candidate: candidate.sources_without_near_duplicates,
+        NO_NEAR_DUPLICATES, candidates, weights, thresholds, max_cards, top_n, sources_of=sources_of
     )
 
 
@@ -242,17 +254,18 @@ def without_demotions(
     `removed` comes from `demoted_evidence`. The source count of a candidate grows by
     the number of site groups that its removed pages add to its evidence pages. The
     added pages are not compared for near-duplicate text, because the run folder holds
-    no page text, so the count is an upper bound. The cost level of a candidate stays
-    as the run set it.
+    no page text, so the count is an upper bound. Every added group counts in
+    full. The cost level of a candidate stays as the run
+    set it.
     """
 
     def sources_of(candidate: Candidate) -> int:
         extra = removed.get(candidate.cluster_id, [])
         if not extra:
-            return candidate.independent_sources
+            return candidate.counted_sources
         with_extra = group_sources([*candidate.evidence, *extra], {}, 1.0)
         added = with_extra.without_near_duplicates - candidate.sources_without_near_duplicates
-        return candidate.independent_sources + max(added, 0)
+        return candidate.counted_sources + max(added, 0)
 
     return _ablation(
         NO_DEMOTIONS, candidates, weights, thresholds, max_cards, top_n, sources_of=sources_of

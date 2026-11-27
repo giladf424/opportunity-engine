@@ -30,12 +30,12 @@ def score(candidate: Candidate, weights: ScoreWeights) -> ScoreBreakdown:
     """Return the evidence score of a candidate with its components and weights.
 
     The total is `w_sources * sources + w_cost * cost + w_gap * gap`. `sources` comes
-    from the independent sources, `cost` from the candidate's cost level, and `gap` from
+    from the counted sources, `cost` from the candidate's cost level, and `gap` from
     its solution gap. Raises ValueError when the candidate has no solution gap.
     """
     if candidate.solution_gap is None:
         raise ValueError(f"candidate {candidate.cluster_id} has no solution gap")
-    sources = sources_value(candidate.independent_sources)
+    sources = sources_value(candidate.counted_sources)
     cost = COST_VALUE[candidate.cost_level]
     gap = GAP_VALUE[candidate.solution_gap]
     return ScoreBreakdown(
@@ -51,7 +51,7 @@ def score(candidate: Candidate, weights: ScoreWeights) -> ScoreBreakdown:
 
 def order_key(total: float, sources: int, cluster_id: str) -> tuple[float, int, str]:
     """Return the sort key of the ranking: the score total (rounded to 9 decimals)
-    descending, then the number of independent sources descending, then the cluster id."""
+    descending, then the number of counted sources descending, then the cluster id."""
     return (-round(total, _TOTAL_DECIMALS), -sources, cluster_id)
 
 
@@ -78,7 +78,7 @@ class EvidenceRanker:
         """Return the cards of the passed candidates, best first, at most `max_cards`.
 
         Candidates that did not pass are skipped. The order is: the score total
-        (rounded to 9 decimals) descending, then the number of independent sources
+        (rounded to 9 decimals) descending, then the number of counted sources
         descending, then the cluster id ascending. The id of a card is its cluster id.
         Raises ValueError when two passed candidates share a cluster id, or when a
         passed candidate has no title, value-chain stage, cost signal or solution gap.
@@ -89,9 +89,7 @@ class EvidenceRanker:
             raise ValueError("two passed candidates share a cluster id")
         scored = [(score(candidate, self._weights), candidate) for candidate in passed]
         scored.sort(
-            key=lambda pair: order_key(
-                pair[0].total, pair[1].independent_sources, pair[1].cluster_id
-            )
+            key=lambda pair: order_key(pair[0].total, pair[1].counted_sources, pair[1].cluster_id)
         )
         return [self._card(candidate, breakdown) for breakdown, candidate in scored][
             : self._max_cards
@@ -119,6 +117,8 @@ class EvidenceRanker:
             evidence=list(candidate.evidence),
             source_groups=[list(group) for group in candidate.source_groups],
             independent_sources=candidate.independent_sources,
+            counted_sources=candidate.counted_sources,
+            related_clusters=list(candidate.related_clusters),
             cost_signal=candidate.cost_signal,
             existing_solutions=list(candidate.existing_solutions),
             solution_gap=candidate.solution_gap,

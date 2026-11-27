@@ -57,7 +57,8 @@ def _header(
 
 
 def _ranking_table(cards: Sequence[OpportunityCard]) -> list[str]:
-    """Return the ranking table, one row per card."""
+    """Return the ranking table, one row per card. The sources column holds the counted
+    sources."""
     lines = [
         "## Ranking",
         "",
@@ -67,7 +68,7 @@ def _ranking_table(cards: Sequence[OpportunityCard]) -> list[str]:
     for rank, card in enumerate(cards, start=1):
         lines.append(
             f"| {rank} | `{card.id}` | {_inline(card.title)} | {card.score.total:.2f} | "
-            f"{card.independent_sources} | {card.cost_signal.level.value} | "
+            f"{card.counted_sources} | {card.cost_signal.level.value} | "
             f"{card.solution_gap.value} |"
         )
     return lines
@@ -135,7 +136,19 @@ def _card_section(rank: int, card: OpportunityCard) -> list[str]:
         names = ", ".join(_inline(name) for name in card.unverified_solutions)
         lines += ["", f"To verify (named by the model, not found on a page): {names}"]
 
-    lines += ["", f"Independent sources ({card.independent_sources}), one excerpt each:", ""]
+    if card.related_clusters:
+        merged = ", ".join(f"`{cluster_id}`" for cluster_id in card.related_clusters)
+        lines += ["", f"Clusters with the same problem, merged into this card: {merged}"]
+
+    if card.counted_sources < card.independent_sources:
+        counted = f", {card.counted_sources} counted (the limit on academic papers applies)"
+    else:
+        counted = ""
+    lines += [
+        "",
+        f"Independent sources ({card.independent_sources}{counted}), one excerpt each:",
+        "",
+    ]
     for group in card.source_groups:
         urls = set(group)
         first = next((item for item in card.evidence if item.url in urls), None)
@@ -161,6 +174,25 @@ def _leads_section(leads: Sequence[Candidate], total_leads: int) -> list[str]:
     return lines
 
 
+def _not_addressable_section(candidates: Sequence[Candidate]) -> list[str]:
+    """Return the section of the clusters labeled as not addressable, or no line when
+    there is none."""
+    rejected = [c for c in candidates if Gate.NOT_ADDRESSABLE in c.rejected_by]
+    if not rejected:
+        return []
+    lines = [
+        f"## Not addressable by a venture ({len(rejected)})",
+        "",
+        "These clusters were labeled as problems that no product, service or technology "
+        "of a company can solve, so they got no solutions check and are not cards.",
+        "",
+    ]
+    for candidate in rejected:
+        reason = _inline(candidate.addressable_reason or "no reason given")
+        lines.append(f"- `{candidate.cluster_id}`: {_inline(candidate.statement)} Reason: {reason}")
+    return lines
+
+
 def render_summary(
     cards: Sequence[OpportunityCard],
     candidates: Sequence[Candidate],
@@ -175,9 +207,11 @@ def render_summary(
     single-source leads to list and `total_leads` how many qualified. The summary holds
     the counts with the rejections per gate, the ranking table, one section per card
     (problem, score breakdown, cost signal with its excerpt, existing solutions, the
-    solutions to verify, and the first excerpt of each independent source), and the
-    leads. The sections without content (ranking and cards with no card, leads with no
-    lead) are left out. The full evidence of a card is in `cards.json`.
+    solutions to verify, the clusters merged into the card, and the first excerpt of
+    each independent source), the
+    clusters labeled as not addressable with the reason, and the leads. The sections
+    without content (ranking and cards with no card, not addressable with no such
+    cluster, leads with no lead) are left out. The full evidence of a card is in `cards.json`.
     """
     lines = _header(cards, candidates, total_leads, run, sector_name)
     if cards:
@@ -186,6 +220,9 @@ def render_summary(
             lines += ["", *_card_section(rank, card)]
     else:
         lines += ["", "No cluster passed the card gates."]
+    rejected = _not_addressable_section(candidates)
+    if rejected:
+        lines += ["", *rejected]
     if leads:
         lines += ["", *_leads_section(leads, total_leads)]
     return "\n".join(lines) + "\n"

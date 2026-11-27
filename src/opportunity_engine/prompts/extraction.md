@@ -35,12 +35,20 @@ is a problem."
 - Skip general market figures, trends and policy summaries that do not name an actor who
   has a problem.
 - Return one entry per distinct problem. Do not list the same problem twice.
+- One entry holds one problem with one cause. When the page gives several separate
+  causes or difficulties for the same actor, and each could be solved on its own, return
+  one entry for each, with the excerpts that show it. Do not join them into one entry
+  that lists them all. Example from another sector: "Dairy plants lose margin because of
+  high energy prices, a shortage of truck drivers and frequent filler breakdowns" is
+  three entries, one per cause. The same sentence of the page may then be an excerpt of
+  more than one entry.
 - Many pages contain no pain point. Then return an empty list.
 
 ## Fields of each pain point
 
 - statement: one sentence in your own words that names the actor, the process and the
-  problem.
+  one problem of this entry, with its cause when the page gives it. Start the sentence
+  with the actor, for example "Dairy plants lose ...", not with the cause.
 - actor, process, cost: short phrases. Use null when the page does not state the value.
   Do not guess a value to fill the field.
 - cost_level:
@@ -69,10 +77,13 @@ wrote the page and why, not by its topic.
   body.
 - academic_paper: a research paper or a university publication.
 - ngo_report: a page or report by a non-profit organization.
-- company_report: an annual, sustainability or technical report of a company.
+- company_report: a published annual, sustainability or technical report of a company.
+  A web page on a company's own site about its products, projects or research is not a
+  report; it is vendor_marketing.
 - forum: a discussion forum, Q&A site or comment thread.
 - vendor_marketing: a page written or paid for by a company that sells the product,
-  service or technology it presents. This includes product pages, supplier listings,
-  sponsored or contributed articles, company case studies, and company press releases
-  published without changes, also when they appear on a news or association site.
+  service or technology it presents. This includes product pages, pages about the
+  company's own projects or research, supplier listings, sponsored or contributed
+  articles, company case studies, and company press releases published without changes,
+  also when they appear on a news or association site.
 - other: a page that fits none of these types.

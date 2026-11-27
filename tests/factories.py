@@ -65,6 +65,7 @@ def make_card() -> OpportunityCard:
         evidence=[evidence, other],
         source_groups=[[evidence.url], [other.url]],
         independent_sources=2,
+        counted_sources=2,
         cost_signal=CostSignal(
             level=CostLevel.QUANTIFIED, text="120 EUR per tonne", evidence_id=evidence.id
         ),
@@ -114,6 +115,7 @@ def make_candidate(
         evidence=evidence,
         source_groups=[[item.url] for item in evidence],
         independent_sources=sources,
+        counted_sources=sources,
         sources_without_near_duplicates=sources,
         cost_signal=CostSignal(level=level, text="120 EUR per tonne", evidence_id=evidence[0].id),
         existing_solutions=[

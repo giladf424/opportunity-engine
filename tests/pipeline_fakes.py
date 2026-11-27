@@ -28,9 +28,10 @@ from opportunity_engine.models import (
 )
 from opportunity_engine.providers.base import LLMProvider, SearchProvider
 from opportunity_engine.providers.registry import ProviderSet
-from opportunity_engine.stages.cards import CardAnswer
+from opportunity_engine.stages.cards import CardAnswer, GroupingAnswer
 from opportunity_engine.stages.cluster import ClusterAnswer
 from opportunity_engine.stages.extract import ExtractedPain, ExtractionAnswer
+from opportunity_engine.stages.fit import FitAnswer
 from opportunity_engine.stages.queries import FollowupAnswer
 from opportunity_engine.stages.solutions import (
     CheckAnswer,
@@ -47,7 +48,7 @@ SEARCH_PAID = Usage(calls=1, cost_usd=0.01)
 
 PASS1_QUERIES = 10
 PASS2_QUERIES = 7
-LLM_CALLS = 10
+LLM_CALLS = 12
 
 PRESS = "https://widgetnews.example/sorting"
 ASSOC = "https://www.widgets.example.org/report"
@@ -149,6 +150,8 @@ class FakeLLM:
             return ClusterAnswer(
                 statement=BLACK, actor="recyclers", process="sorting", cost="landfill", mixed=False
             )
+        if schema is FitAnswer:
+            return FitAnswer(reason="A sorter or a training tool can reduce it.", addressable=True)
         if schema is FollowupAnswer:
             topic = "black widget sorting" if black else "widget technician training"
             return FollowupAnswer(
@@ -160,6 +163,8 @@ class FakeLLM:
             return self._page(black)
         if schema is CheckAnswer:
             return self._check(black)
+        if schema is GroupingAnswer:
+            return GroupingAnswer(groups=[])
         if schema is CardAnswer:
             return CardAnswer(
                 title=TITLE,

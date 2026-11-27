@@ -70,6 +70,7 @@ def test_summary_marks_several_pages_of_one_source_and_no_solutions() -> None:
         update={
             "source_groups": [[item.url for item in candidate.evidence]],
             "independent_sources": 1,
+            "counted_sources": 1,
             "existing_solutions": [],
             "unverified_solutions": [],
         }
@@ -80,6 +81,32 @@ def test_summary_marks_several_pages_of_one_source_and_no_solutions() -> None:
     assert "- None found in the searched pages." in text
     assert "To verify" not in text
     assert "Single-source leads (" not in text
+    assert "Not addressable" not in text
+
+
+def test_summary_lists_the_clusters_that_are_not_addressable() -> None:
+    card = make_candidate("cl001")
+    rejected = make_candidate("cl002").model_copy(
+        update={
+            "statement": "Makers lose margin | to cheap imports.",
+            "addressable": False,
+            "addressable_reason": "The cause is a\nmarket price.",
+            "rejected_by": [Gate.NOT_ADDRESSABLE, Gate.NOT_CHECKED],
+        }
+    )
+    unexplained = rejected.model_copy(update={"cluster_id": "cl003", "addressable_reason": None})
+    candidates = [card, rejected, unexplained]
+
+    text = render_summary(RANKER.rank(candidates), candidates, [], 0, RUN, "Widgets")
+
+    assert "| not_addressable | 2 |" in text
+    assert "## Not addressable by a venture (2)" in text
+    assert (
+        "- `cl002`: Makers lose margin \\| to cheap imports. Reason: The cause is a market price."
+        in text
+    )
+    assert "- `cl003`: Makers lose margin \\| to cheap imports. Reason: no reason given" in text
+    assert text.index("## Cards") < text.index("## Not addressable by a venture")
 
 
 def test_summary_without_cards() -> None:
@@ -89,3 +116,27 @@ def test_summary_without_cards() -> None:
     assert "## Ranking" not in text
     assert "## Cards" not in text
     assert "## Single-source leads (1 of 1)" in text
+
+
+def test_summary_shows_counted_sources_and_merged_clusters() -> None:
+    candidate = make_candidate("cl001", sources=6).model_copy(
+        update={"counted_sources": 3, "related_clusters": ["cl004", "cl009"]}
+    )
+    (card,) = RANKER.rank([candidate])
+
+    text = render_summary([card], [candidate], [], 0, RUN, "Widgets")
+
+    assert "| 3 | quantified | partial |" in text
+    assert (
+        "Independent sources (6, 3 counted (the limit on academic papers applies)), "
+        "one excerpt each:" in text
+    )
+    assert "Clusters with the same problem, merged into this card: `cl004`, `cl009`" in text
+
+
+def test_summary_without_merged_clusters_has_no_such_line() -> None:
+    candidate = make_candidate("cl001")
+    (card,) = RANKER.rank([candidate])
+    text = render_summary([card], [candidate], [], 0, RUN, "Widgets")
+    assert "merged into this card" not in text
+    assert "Independent sources (2), one excerpt each:" in text

@@ -8,7 +8,13 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from opportunity_engine.config import RunConfig, SectorConfig, load_run_config, load_sector_config
+from opportunity_engine.config import (
+    RunConfig,
+    ScoreWeights,
+    SectorConfig,
+    load_run_config,
+    load_sector_config,
+)
 from opportunity_engine.costs import UsageTracker
 from opportunity_engine.models import (
     OTHER_STAGE,
@@ -26,16 +32,24 @@ from opportunity_engine.models import (
     SolutionType,
     SourceType,
     Usage,
+    VentureFit,
     evidence_id,
 )
 from opportunity_engine.providers.base import LLMError
 from opportunity_engine.stages.cards import (
     STAGE_SYNTHESIS,
     CardAnswer,
+    DuplicateGroup,
+    GroupAnswer,
+    GroupingAnswer,
+    GroupingOutcome,
     SynthesisOutcome,
     build_candidates,
     card_system_prompt,
     card_user_message,
+    group_duplicates,
+    grouping_system_prompt,
+    grouping_user_message,
     member_evidence,
     single_source_leads,
     synthesize,
@@ -175,6 +189,7 @@ def candidate(**changes: object) -> Candidate:
         "cost_level": CostLevel.QUANTIFIED,
         "source_groups": [[PRESS], [ASSOC]],
         "independent_sources": 2,
+        "counted_sources": 2,
         "sources_without_near_duplicates": 2,
         "solution_gap": SolutionGap.PARTIAL,
     }
@@ -564,6 +579,7 @@ def lead(cluster_id: str, **changes: object) -> Candidate:
         "cluster_id": cluster_id,
         "source_groups": [[PRESS]],
         "independent_sources": 1,
+        "counted_sources": 1,
         "sources_without_near_duplicates": 1,
         "cost_level": CostLevel.QUALITATIVE,
         "solution_gap": None,
@@ -584,6 +600,7 @@ def test_leads_selection_order_cut_and_total() -> None:
         candidate(cluster_id="cl007"),
         lead("cl008", cost_level=CostLevel.QUANTIFIED),
         lead("cl009", cost=None),
+        lead("cl010", addressable=False),
     ]
     leads, total = single_source_leads(candidates, 10)
     assert [c.cluster_id for c in leads] == ["cl002", "cl008", "cl001", "cl006"]
@@ -594,3 +611,191 @@ def test_leads_selection_order_cut_and_total() -> None:
     assert total == 4
 
     assert single_source_leads(candidates, 0) == ([], 4)
+
+
+def test_not_addressable_label_is_a_gate(run: RunConfig, sector: SectorConfig) -> None:
+    clusters = [make_cluster("cl001"), make_cluster("cl002"), make_cluster("cl003")]
+    checks = [make_check("cl001"), make_check("cl002")]
+    fits = [
+        VentureFit(cluster_id="cl001", addressable=True, reason="A sorter can detect them."),
+        VentureFit(cluster_id="cl003", addressable=False, reason="The cause is a market price."),
+    ]
+
+    labeled, unlabeled, rejected = build_candidates(
+        clusters, checks, pages_of(PRESS, ASSOC, PASS2), sector, run.thresholds, fits
+    )
+
+    assert (labeled.addressable, labeled.addressable_reason) == (True, "A sorter can detect them.")
+    assert Gate.NOT_ADDRESSABLE not in labeled.rejected_by
+    assert (unlabeled.addressable, unlabeled.addressable_reason) == (None, None)
+    assert Gate.NOT_ADDRESSABLE not in unlabeled.rejected_by
+    assert rejected.addressable is False
+    assert rejected.rejected_by[:2] == [Gate.NOT_ADDRESSABLE, Gate.NOT_CHECKED]
+
+
+# Counted sources
+
+
+def test_papers_count_up_to_the_limit_at_the_source_gate(
+    run: RunConfig, sector: SectorConfig
+) -> None:
+    urls = [f"https://doi.org/10.1/{index}" for index in range(3)]
+    paper = SourceType.ACADEMIC_PAPER
+    cluster = make_cluster(members=[member(url, source_type=paper) for url in urls])
+    signal = CostSignal(
+        level=CostLevel.QUALITATIVE, text="landfill", evidence_id=evidence_id(urls[0], QUOTE_A)
+    )
+    checks = [make_check(signal=signal, evidence=[])]
+    pages = pages_of(*urls)
+    limit_one = run.thresholds.model_copy(update={"max_paper_sources": 1})
+
+    (limited,) = build_candidates([cluster], checks, pages, sector, limit_one)
+    (default,) = build_candidates([cluster], checks, pages, sector, run.thresholds)
+
+    assert (limited.independent_sources, limited.counted_sources) == (3, 1)
+    assert limited.rejected_by == [Gate.SOURCES]
+    assert (default.independent_sources, default.counted_sources) == (3, 2)
+    assert default.passed
+
+
+# Grouping of passed candidates
+
+GROUP_WEIGHTS = ScoreWeights(sources=0.4, cost=0.3, gap=0.3)
+
+
+class GroupingLLM:
+    """Answers the grouping call with prepared groups, or raises a prepared LLMError."""
+
+    def __init__(self, reply: GroupingAnswer | LLMError) -> None:
+        self.reply = reply
+        self.users: list[str] = []
+        self.systems: list[str] = []
+
+    def complete[T: BaseModel](
+        self, system: str, user: str, schema: type[T], model: str, effort: str | None
+    ) -> tuple[T, Usage]:
+        assert schema is GroupingAnswer
+        self.users.append(user)
+        self.systems.append(system)
+        if isinstance(self.reply, LLMError):
+            raise self.reply
+        return schema.model_validate(self.reply.model_dump()), PAID
+
+
+def groups_of(*groups: list[str]) -> GroupingAnswer:
+    return GroupingAnswer(groups=[GroupAnswer(reason=" Same step. ", ids=ids) for ids in groups])
+
+
+def group(
+    candidates: list[Candidate],
+    reply: GroupingAnswer | LLMError,
+    run: RunConfig,
+    sector: SectorConfig,
+    tracker: UsageTracker | None = None,
+) -> tuple[GroupingOutcome, GroupingLLM]:
+    llm = GroupingLLM(reply)
+    outcome = group_duplicates(
+        candidates,
+        GROUP_WEIGHTS,
+        sector,
+        llm,
+        run.llm.card_grouping,
+        tracker or UsageTracker(),
+    )
+    return outcome, llm
+
+
+def passed_candidates() -> list[Candidate]:
+    """Three passed candidates, best first by score: cl003 (open gap), cl001, cl002."""
+    return [
+        candidate(cluster_id="cl001"),
+        candidate(cluster_id="cl002", cost_level=CostLevel.QUALITATIVE),
+        candidate(cluster_id="cl003", solution_gap=SolutionGap.OPEN),
+    ]
+
+
+def test_grouping_prompt_and_message(run: RunConfig, sector: SectorConfig) -> None:
+    rejected = candidate(cluster_id="cl004", rejected_by=[Gate.SOURCES])
+    outcome, llm = group([*passed_candidates(), rejected], groups_of(), run, sector)
+
+    assert llm.systems == [grouping_system_prompt(sector)]
+    assert sector.name in llm.systems[0] and "{" not in llm.systems[0]
+    assert llm.users == [
+        grouping_user_message([candidate(cluster_id="cl003"), *passed_candidates()[:2]])
+    ]
+    assert llm.users[0].splitlines()[:5] == [
+        "<pain_points>",
+        '<pain_point id="cl003">',
+        "statement: Statement cl001.",
+        "actor: recyclers",
+        "process: sorting",
+    ]
+    assert "cl004" not in llm.users[0]
+    assert outcome.groups == [] and outcome.error is None
+
+
+def test_grouping_keeps_the_best_ranked_and_rejects_the_others(
+    run: RunConfig, sector: SectorConfig
+) -> None:
+    candidates = passed_candidates()
+    tracker = UsageTracker()
+
+    outcome, _ = group(candidates, groups_of(["cl002", "cl003", "cl001"]), run, sector, tracker)
+
+    first, second, third = outcome.candidates
+    assert outcome.groups == [
+        DuplicateGroup(kept="cl003", merged=["cl001", "cl002"], reason="Same step.")
+    ]
+    assert third.passed and third.related_clusters == ["cl001", "cl002"]
+    assert (first.rejected_by, first.duplicate_of) == ([Gate.DUPLICATE], "cl003")
+    assert (second.rejected_by, second.duplicate_of) == ([Gate.DUPLICATE], "cl003")
+    assert all(original.passed for original in candidates)
+    assert tracker.snapshot().stages[STAGE_SYNTHESIS].usage.calls == 1
+
+
+def test_grouping_ignores_unknown_repeated_and_rejected_ids(
+    run: RunConfig, sector: SectorConfig
+) -> None:
+    rejected = candidate(cluster_id="cl004", rejected_by=[Gate.SOURCES])
+    reply = groups_of(["cl001", "cl009", "cl004"], ["cl001", " cl002 ", "cl003"])
+
+    outcome, _ = group([*passed_candidates(), rejected], reply, run, sector)
+
+    assert outcome.ignored_ids == ["cl009", "cl004"]
+    assert outcome.groups == [
+        DuplicateGroup(kept="cl003", merged=["cl001", "cl002"], reason="Same step.")
+    ]
+    assert outcome.candidates[3].rejected_by == [Gate.SOURCES]
+    assert outcome.candidates[3].duplicate_of is None
+
+
+def test_grouping_keeps_the_first_group_of_an_id(run: RunConfig, sector: SectorConfig) -> None:
+    reply = groups_of(["cl001", "cl002"], ["cl002", "cl003"])
+
+    outcome, _ = group(passed_candidates(), reply, run, sector)
+
+    assert outcome.groups == [DuplicateGroup(kept="cl001", merged=["cl002"], reason="Same step.")]
+    assert outcome.ignored_ids == ["cl002"]
+    assert outcome.candidates[2].passed and outcome.candidates[2].related_clusters == []
+
+
+def test_grouping_with_fewer_than_two_passed_makes_no_call(
+    run: RunConfig, sector: SectorConfig
+) -> None:
+    rejected = candidate(cluster_id="cl002", rejected_by=[Gate.COST])
+    outcome, llm = group([candidate(), rejected], groups_of(["cl001", "cl002"]), run, sector)
+
+    assert llm.users == []
+    assert outcome.candidates == [candidate(), rejected]
+    assert outcome.groups == []
+
+
+def test_failed_grouping_call_leaves_the_candidates(run: RunConfig, sector: SectorConfig) -> None:
+    tracker = UsageTracker()
+    failed = LLMError("cut off", Usage(calls=1, cost_usd=0.002))
+
+    outcome, _ = group(passed_candidates(), failed, run, sector, tracker)
+
+    assert outcome.error == "cut off"
+    assert outcome.candidates == passed_candidates()
+    assert tracker.snapshot().stages[STAGE_SYNTHESIS].usage.cost_usd == pytest.approx(0.002)

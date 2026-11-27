@@ -36,11 +36,23 @@ class SourceGroups(StrictModel):
     """The independent sources of a list of evidence items.
 
     `groups` holds the page URLs of each independent source. `without_near_duplicates`
-    is the number of groups before near-duplicate pages are merged.
+    is the number of groups before near-duplicate pages are merged. `paper_groups` is
+    the number of groups whose pages are all academic papers.
     """
 
     groups: list[list[str]]
     without_near_duplicates: int
+    paper_groups: int
+
+    def counted(self, max_paper_sources: int) -> int:
+        """Return the number of sources that count toward the gate and the score: the
+        groups that are not paper groups, plus at most `max_paper_sources` paper groups."""
+        return counted_sources(len(self.groups), self.paper_groups, max_paper_sources)
+
+
+def counted_sources(sources: int, papers: int, max_paper_sources: int) -> int:
+    """Return `sources` with the `papers` among them counted up to `max_paper_sources`."""
+    return sources - papers + min(papers, max_paper_sources)
 
 
 def group_sources(
@@ -54,7 +66,8 @@ def group_sources(
     these groups. Then two groups are merged, transitively, when a page of one and a
     page of the other have an `overlap` of their word n-grams of at least `threshold`.
     A page whose URL is not in `texts` is not compared. The groups are ordered by their
-    first page, and the URLs inside a group keep page order.
+    first page, and the URLs inside a group keep page order. A group counts as a paper
+    group when every page in it has an item of type `academic_paper`.
     """
     pages: list[str] = []
     key_of: dict[str, str] = {}
@@ -92,4 +105,9 @@ def group_sources(
     grouped: dict[str, list[str]] = {}
     for url in pages:
         grouped.setdefault(find(key_of[url]), []).append(url)
-    return SourceGroups(groups=list(grouped.values()), without_near_duplicates=len(keys))
+    groups = list(grouped.values())
+    return SourceGroups(
+        groups=groups,
+        without_near_duplicates=len(keys),
+        paper_groups=sum(all(url in academic for url in group) for group in groups),
+    )

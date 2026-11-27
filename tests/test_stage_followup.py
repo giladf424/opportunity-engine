@@ -164,6 +164,7 @@ def test_user_message_format() -> None:
         "cost: 120 EUR per tonne\n"
         "</pain_point>\n"
         "<wanted>\n"
+        "solutions_queries: yes, 2\n"
         "cost_query: yes\n"
         "corroboration_query: no\n"
         "</wanted>"
@@ -215,13 +216,13 @@ def test_query_fields_and_date_filters(run: RunConfig, sector: SectorConfig) -> 
         assert query.start_published_date == expected
 
 
-def test_only_top_k_clusters_get_calls(run: RunConfig, sector: SectorConfig) -> None:
+def test_every_given_cluster_gets_a_call(run: RunConfig, sector: SectorConfig) -> None:
     clusters = [make_cluster(f"cl{i:03d}") for i in range(1, 8)]
     llm = FakeLLM()
     outcome = write(clusters, run, sector, llm)
-    assert len(llm.users) == run.limits.top_k_clusters == 5
+    assert len(llm.users) == 7
     assert list(dict.fromkeys(q.cluster_id for q in outcome.queries)) == [
-        f"cl{i:03d}" for i in range(1, 6)
+        f"cl{i:03d}" for i in range(1, 8)
     ]
 
 

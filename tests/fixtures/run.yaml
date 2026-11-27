@@ -19,6 +19,9 @@ llm:
   cluster_statement:
     provider: fake
     model: fake-small
+  venture_fit:
+    provider: fake
+    model: fake-small
   pass2_queries:
     provider: fake
     model: fake-small
@@ -28,6 +31,9 @@ llm:
   solutions_check:
     provider: fake
     model: fake-large
+  card_grouping:
+    provider: fake
+    model: fake-large
   synthesis:
     provider: fake
     model: fake-large
@@ -35,6 +41,7 @@ llm:
 limits:
   results_per_query: 3
   top_k_clusters: 5
+  fit_candidates: 6
   max_cards: 4
   max_cost_usd: 0.5
   min_page_chars: 100
@@ -51,6 +58,7 @@ thresholds:
   cluster_linkage: average
   near_duplicate_overlap: 0.8
   min_independent_sources: 2
+  max_paper_sources: 2
 
 weights:
   sources: 0.5
@@ -72,3 +80,4 @@ prices:
     exa: 0.01
 
 llm_cache: false
+group_duplicate_cards: true

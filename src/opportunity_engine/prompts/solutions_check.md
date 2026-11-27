@@ -48,7 +48,9 @@ Choose the one excerpt in <cost_excerpts> that states most concretely what this 
 costs its actor: money, material, time or sales lost, or the share or volume that the
 problem affects. The figure must measure this pain point itself. A figure about a
 neighboring problem, about the wider market, or about how large the sector is does not
-count, even when it is the only number in the excerpts.
+count, even when it is the only number in the excerpts. A figure about another material
+or another kind of actor than the pain point names does not count either. A figure from
+one country or one company counts only when it measures the same difficulty.
 
 - cost_level: quantified only when the chosen excerpt itself holds a number with a unit
   that measures this problem. qualitative when it states an impact of this problem with

@@ -96,6 +96,7 @@ def make_candidate(**changes: Any) -> Candidate:
         "cost_level": "quantified",
         "source_groups": [[URL]],
         "independent_sources": 1,
+        "counted_sources": 1,
         "sources_without_near_duplicates": 1,
     }
     data.update(changes)
@@ -357,3 +358,16 @@ def test_usage_defaults_and_bounds() -> None:
 
     with pytest.raises(ValidationError, match="input_tokens"):
         Usage(input_tokens=-1)
+
+
+def test_counted_sources_cannot_pass_the_independent_sources() -> None:
+    with pytest.raises(ValidationError, match="counted_sources"):
+        make_candidate(counted_sources=2)
+    with pytest.raises(ValidationError, match="counted_sources"):
+        OpportunityCard.model_validate(card_data(counted_sources=3))
+
+
+def test_candidate_grouping_fields_default_to_empty() -> None:
+    candidate = make_candidate()
+    assert candidate.duplicate_of is None
+    assert candidate.related_clusters == []

@@ -48,8 +48,8 @@ def test_run_prints_the_result_and_the_progress(tmp_path: Path, seen: list[RunCo
     assert code == 0
     assert "1 cards, $0.18, " in output
     assert f"cards: {folder / CARDS_FILE}" in output
-    assert "[1/8] search_pass1: 10 queries, 2 pages, 0 failed queries ($0.10 so far)" in output
-    assert "[8/8] synthesis: 2 candidates, 1 passed, 1 cards ($0.18 so far)" in output
+    assert "[1/9] search_pass1: 10 queries, 2 pages, 0 failed queries ($0.10 so far)" in output
+    assert "[9/9] synthesis: 2 candidates, 1 passed, 1 cards ($0.18 so far)" in output
     assert (folder / CARDS_FILE).is_file()
     assert seen[0].search.replay is True
     assert seen[0].llm_cache is False

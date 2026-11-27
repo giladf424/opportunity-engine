@@ -131,6 +131,8 @@ def test_rank_copies_the_candidate_into_the_card() -> None:
         "evidence",
         "source_groups",
         "independent_sources",
+        "counted_sources",
+        "related_clusters",
         "cost_signal",
         "existing_solutions",
         "solution_gap",
@@ -153,3 +155,20 @@ def test_rank_rejects_a_passed_candidate_without_header_fields(field: str) -> No
 def test_rank_rejects_duplicate_cluster_ids() -> None:
     with pytest.raises(ValueError, match="share a cluster id"):
         ranker().rank([make_candidate("cl001"), make_candidate("cl001")])
+
+
+def test_score_and_order_use_the_counted_sources() -> None:
+    papers = make_candidate("cl001", sources=6).model_copy(update={"counted_sources": 3})
+    press = make_candidate("cl002", sources=4)
+
+    assert score(papers, WEIGHTS).sources == pytest.approx(0.6)
+    cards = ranker().rank([papers, press])
+
+    assert [card.id for card in cards] == ["cl002", "cl001"]
+    assert (cards[1].independent_sources, cards[1].counted_sources) == (6, 3)
+
+
+def test_card_carries_the_related_clusters() -> None:
+    candidate = make_candidate("cl001").model_copy(update={"related_clusters": ["cl004"]})
+    (card,) = ranker().rank([candidate])
+    assert card.related_clusters == ["cl004"]

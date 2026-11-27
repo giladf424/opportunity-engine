@@ -8,7 +8,7 @@ from typing import Annotated, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 UnitFloat = Annotated[float, Field(ge=0.0, le=1.0)]
@@ -244,15 +244,28 @@ class SolutionCheck(StrictModel):
     unverified_solutions: list[NonEmptyStr] = Field(default_factory=list)
 
 
+class VentureFit(StrictModel):
+    """The label of one cluster: whether a company could solve or reduce its problem
+    with a product, a service or a technology, and the reason in one sentence."""
+
+    cluster_id: NonEmptyStr
+    addressable: bool
+    reason: str
+
+
 class Gate(StrEnum):
-    """A card gate. `not_checked` fails for a cluster without a solutions check, and
+    """A card gate. `not_addressable` fails for a cluster labeled as a problem that no
+    company can solve, `not_checked` for a cluster without a solutions check, and
+    `duplicate` for a candidate that repeats the problem of a better-ranked one, and
     `synthesis` for a candidate whose header fields could not be written."""
 
+    NOT_ADDRESSABLE = "not_addressable"
     NOT_CHECKED = "not_checked"
     SOURCES = "sources"
     COST = "cost"
     GRANULARITY = "granularity"
     SOLUTION_GAP = "solution_gap"
+    DUPLICATE = "duplicate"
     SYNTHESIS = "synthesis"
 
 
@@ -260,10 +273,15 @@ OTHER_STAGE = "other"
 """The value-chain stage of a card whose problem fits no stage of the sector taxonomy."""
 
 
-def _check_source_groups(independent_sources: int, source_groups: list[list[str]]) -> None:
-    """Raise ValueError when the source count is not the number of source groups."""
+def _check_source_groups(
+    independent_sources: int, source_groups: list[list[str]], counted_sources: int
+) -> None:
+    """Raise ValueError when the source count is not the number of source groups, or
+    when more sources are counted than exist."""
     if independent_sources != len(source_groups):
         raise ValueError("independent_sources is not the number of source_groups")
+    if counted_sources > independent_sources:
+        raise ValueError("counted_sources is above independent_sources")
 
 
 class Candidate(StrictModel):
@@ -272,8 +290,14 @@ class Candidate(StrictModel):
     `cost_level` is the level of the cost signal when the cluster was checked, and the
     cost level of the cluster otherwise. `source_groups` holds the page URLs of each
     independent source, and `sources_without_near_duplicates` the count when
-    near-duplicate pages are not merged. `cost_signal` and `solution_gap` are None when
-    the cluster was not checked. `rejected_by` lists every gate that failed; an empty
+    near-duplicate pages are not merged. `counted_sources` is the number of independent
+    sources that count toward the source gate and the score: every source that is not
+    an academic paper, plus the papers up to the limit of the run config. `duplicate_of`
+    names the better-ranked candidate whose problem this one repeats, and
+    `related_clusters` the candidates that repeat the problem of this one.
+    `cost_signal` and `solution_gap` are None when the cluster was not checked.
+    `addressable` and `addressable_reason` come from the venture-fit label and are None
+    for a cluster without a label. `rejected_by` lists every gate that failed; an empty
     list means the candidate passed.
     """
 
@@ -284,10 +308,15 @@ class Candidate(StrictModel):
     cost: str | None = None
     cost_level: CostLevel
     mixed: bool | None = None
+    addressable: bool | None = None
+    addressable_reason: str | None = None
     evidence: list[EvidenceItem] = Field(default_factory=list)
     source_groups: list[list[str]] = Field(default_factory=list)
     independent_sources: int = Field(ge=0)
+    counted_sources: int = Field(ge=0)
     sources_without_near_duplicates: int = Field(ge=0)
+    duplicate_of: str | None = None
+    related_clusters: list[str] = Field(default_factory=list)
     cost_signal: CostSignal | None = None
     existing_solutions: list[ExistingSolution] = Field(default_factory=list)
     solution_gap: SolutionGap | None = None
@@ -306,7 +335,7 @@ class Candidate(StrictModel):
 
     @model_validator(mode="after")
     def _sources_match_groups(self) -> Self:
-        _check_source_groups(self.independent_sources, self.source_groups)
+        _check_source_groups(self.independent_sources, self.source_groups, self.counted_sources)
         return self
 
 
@@ -408,10 +437,14 @@ class ProgressEvent(StrictModel):
 class OpportunityCard(StrictModel):
     """A ranked pain point backed by evidence. This is the deliverable of a run.
 
-    `source_groups` holds the page URLs of each independent source.
-    `unverified_solutions` holds names that the LLM knows and that no page showed, to
-    verify by hand. `mixed` is True when the LLM reported that the statements behind the
-    card describe more than one problem, and None when the card rests on one statement.
+    `source_groups` holds the page URLs of each independent source. `counted_sources`
+    is the number of them that counts toward the score: every source that is not an
+    academic paper, plus the papers up to the limit of the run config.
+    `related_clusters` holds the ids of clusters that passed the gates with the same
+    problem and were merged into this card. `unverified_solutions` holds names that the
+    LLM knows and that no page showed, to verify by hand. `mixed` is True when the LLM
+    reported that the statements behind the card describe more than one problem, and
+    None when the card rests on one statement.
     """
 
     id: NonEmptyStr
@@ -423,6 +456,8 @@ class OpportunityCard(StrictModel):
     evidence: list[EvidenceItem] = Field(min_length=1)
     source_groups: list[list[str]] = Field(min_length=1)
     independent_sources: int = Field(ge=1)
+    counted_sources: int = Field(ge=1)
+    related_clusters: list[str] = Field(default_factory=list)
     cost_signal: CostSignal
     existing_solutions: list[ExistingSolution] = Field(default_factory=list)
     solution_gap: SolutionGap
@@ -444,5 +479,5 @@ class OpportunityCard(StrictModel):
 
     @model_validator(mode="after")
     def _sources_match_groups(self) -> Self:
-        _check_source_groups(self.independent_sources, self.source_groups)
+        _check_source_groups(self.independent_sources, self.source_groups, self.counted_sources)
         return self

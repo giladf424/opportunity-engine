@@ -21,7 +21,9 @@ from opportunity_engine.diagnostics import (
     CheckDiagnostics,
     ClusteringDiagnostics,
     ExtractionDiagnostics,
+    FitDiagnostics,
     FollowupDiagnostics,
+    GroupingDiagnostics,
     ReadingDiagnostics,
     RunDiagnostics,
     SearchDiagnostics,
@@ -43,6 +45,7 @@ from opportunity_engine.runstore import (
     CHECKS_FILE,
     CLUSTERS_FILE,
     DIAGNOSTICS_FILE,
+    FIT_FILE,
     NOTES_FILE,
     PAGES_FILE,
     PASS2_PAGES_FILE,
@@ -54,9 +57,12 @@ from opportunity_engine.runstore import (
 )
 from opportunity_engine.stages import cluster as cluster_stage
 from opportunity_engine.stages import extract as extract_stage
+from opportunity_engine.stages import fit as fit_stage
 from opportunity_engine.stages.cards import (
     STAGE_SYNTHESIS,
+    GroupingOutcome,
     build_candidates,
+    group_duplicates,
     single_source_leads,
     synthesize,
 )
@@ -81,6 +87,7 @@ STEPS = (
     STAGE_SEARCH_1,
     extract_stage.STAGE,
     cluster_stage.STAGE,
+    fit_stage.STAGE,
     STAGE_FOLLOWUP,
     STAGE_SEARCH_2,
     STAGE_READING,
@@ -241,9 +248,27 @@ def _run_stages(
     diagnostics.clustering = ClusteringDiagnostics.of(clustering)
     reporter.finish(f"{len(clusters)} clusters, {len(clustering.failed)} failed calls")
 
+    reporter.start(fit_stage.STAGE)
+    fit = fit_stage.label_clusters(
+        clusters,
+        sector,
+        llm_for(config.llm.venture_fit),
+        config.llm.venture_fit,
+        limits,
+        tracker,
+    )
+    store.write_jsonl(FIT_FILE, fit.labels)
+    diagnostics.venture_fit = FitDiagnostics.of(fit)
+    selected = fit_stage.select_for_pass2(clusters, fit.labels, limits.top_k_clusters)
+    not_addressable = sum(not label.addressable for label in fit.labels)
+    reporter.finish(
+        f"{len(fit.labels)} labels, {not_addressable} not addressable, "
+        f"{len(fit.failed)} failed calls"
+    )
+
     reporter.start(STAGE_FOLLOWUP)
     followup = write_followup_queries(
-        clusters, sector, config, llm_for(config.llm.pass2_queries), tracker
+        selected, sector, config, llm_for(config.llm.pass2_queries), tracker
     )
     store.write_jsonl(PASS2_QUERIES_FILE, followup.queries)
     diagnostics.pass2_queries = FollowupDiagnostics.of(followup)
@@ -293,9 +318,28 @@ def _run_stages(
     by_url: dict[str, SearchResult] = {}
     for page in [*pages, *pass2.pages()]:
         by_url.setdefault(page.url, page)
-    gated = build_candidates(clusters, checking.checks, by_url, sector, config.thresholds)
+    gated = build_candidates(
+        clusters, checking.checks, by_url, sector, config.thresholds, fit.labels
+    )
+    if config.group_duplicate_cards:
+        grouping = group_duplicates(
+            gated,
+            config.weights,
+            sector,
+            llm_for(config.llm.card_grouping),
+            config.llm.card_grouping,
+            tracker,
+        )
+    else:
+        grouping = GroupingOutcome(candidates=gated, groups=[], ignored_ids=[])
+    diagnostics.card_grouping = GroupingDiagnostics.of(grouping)
     synthesis = synthesize(
-        gated, sector, llm_for(config.llm.synthesis), config.llm.synthesis, limits, tracker
+        grouping.candidates,
+        sector,
+        llm_for(config.llm.synthesis),
+        config.llm.synthesis,
+        limits,
+        tracker,
     )
     candidates = synthesis.candidates
     store.write_jsonl(CANDIDATES_FILE, candidates)

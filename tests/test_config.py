@@ -74,9 +74,17 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.llm.solutions_check.model == "claude-sonnet-5-5"
     assert run.llm.synthesis.model == "claude-sonnet-5-5"
     assert run.limits.results_per_query == 10
-    assert run.limits.top_k_clusters == 25
+    assert run.limits.top_k_clusters == 35
     assert run.limits.max_cards == 15
-    assert run.limits.max_cost_usd == 5.0
+    assert run.limits.max_cost_usd == 7.0
+    assert run.limits.fit_candidates == 70
+    assert run.thresholds.max_paper_sources == 2
+    assert run.group_duplicate_cards is True
+    assert run.llm.card_grouping.model == "claude-sonnet-5-5"
+    assert run.llm.card_grouping.effort == "medium"
+    assert run.limits.workers == 8
+    assert run.llm.venture_fit.model == "claude-sonnet-5-5"
+    assert run.llm.venture_fit.effort == "low"
     assert run.limits.min_page_chars == 700
     assert run.limits.discovery_start_date == date(2023, 11, 16)
     assert run.limits.max_chunk_chars == 40000
@@ -355,9 +363,11 @@ def test_run_metadata(run: RunConfig, sector: SectorConfig) -> None:
     assert metadata.models == {
         "extraction": run.llm.extraction.model,
         "cluster_statement": run.llm.cluster_statement.model,
+        "venture_fit": run.llm.venture_fit.model,
         "pass2_queries": run.llm.pass2_queries.model,
         "pass2_reading": run.llm.pass2_reading.model,
         "solutions_check": run.llm.solutions_check.model,
+        "card_grouping": run.llm.card_grouping.model,
         "synthesis": run.llm.synthesis.model,
         "embedding": run.embedding.model,
     }

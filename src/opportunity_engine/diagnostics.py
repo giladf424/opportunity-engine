@@ -1,7 +1,13 @@
 """The diagnostics of a run: what each stage skipped, dropped, cut or failed on."""
 
 from opportunity_engine.models import StrictModel
-from opportunity_engine.stages.cards import FailedSynthesis, SynthesisOutcome, UnlistedStage
+from opportunity_engine.stages.cards import (
+    DuplicateGroup,
+    FailedSynthesis,
+    GroupingOutcome,
+    SynthesisOutcome,
+    UnlistedStage,
+)
 from opportunity_engine.stages.cluster import ClusteringOutcome, FailedClusterCall
 from opportunity_engine.stages.extract import (
     DemotedPage,
@@ -10,6 +16,7 @@ from opportunity_engine.stages.extract import (
     RejectedExcerpt,
     TrimmedExcerpt,
 )
+from opportunity_engine.stages.fit import FailedFitCall, FitOutcome
 from opportunity_engine.stages.queries import FailedQueryCall, FollowupOutcome
 from opportunity_engine.stages.search import FailedQuery, SearchOutcome
 from opportunity_engine.stages.solutions import (
@@ -64,6 +71,16 @@ class ClusteringDiagnostics(StrictModel):
         return cls(failed=outcome.failed)
 
 
+class FitDiagnostics(StrictModel):
+    """The venture-fit label calls that failed."""
+
+    failed: list[FailedFitCall]
+
+    @classmethod
+    def of(cls, outcome: FitOutcome) -> "FitDiagnostics":
+        return cls(failed=outcome.failed)
+
+
 class FollowupDiagnostics(StrictModel):
     """The query-writing calls that gave no query."""
 
@@ -105,6 +122,19 @@ class CheckDiagnostics(StrictModel):
         )
 
 
+class GroupingDiagnostics(StrictModel):
+    """The groups of passed candidates with the same problem, the ids of the answer that
+    were ignored, and the error of a failed grouping call."""
+
+    groups: list[DuplicateGroup]
+    ignored_ids: list[str]
+    error: str | None
+
+    @classmethod
+    def of(cls, outcome: GroupingOutcome) -> "GroupingDiagnostics":
+        return cls(groups=outcome.groups, ignored_ids=outcome.ignored_ids, error=outcome.error)
+
+
 class SynthesisDiagnostics(StrictModel):
     """The failed synthesis calls and the stage answers that are not in the taxonomy."""
 
@@ -125,8 +155,10 @@ class RunDiagnostics(StrictModel):
     search_pass1: SearchDiagnostics | None = None
     extraction: ExtractionDiagnostics | None = None
     clustering: ClusteringDiagnostics | None = None
+    venture_fit: FitDiagnostics | None = None
     pass2_queries: FollowupDiagnostics | None = None
     search_pass2: SearchDiagnostics | None = None
     pass2_reading: ReadingDiagnostics | None = None
     solutions_check: CheckDiagnostics | None = None
+    card_grouping: GroupingDiagnostics | None = None
     synthesis: SynthesisDiagnostics | None = None

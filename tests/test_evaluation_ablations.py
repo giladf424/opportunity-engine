@@ -24,6 +24,7 @@ THRESHOLDS = Thresholds.model_validate(
         "cluster_linkage": "average",
         "near_duplicate_overlap": 0.6,
         "min_independent_sources": 2,
+        "max_paper_sources": 2,
     }
 )
 
@@ -167,3 +168,20 @@ def test_without_demotions_adds_a_source_only_for_a_new_site() -> None:
     assert result.baseline == []
     assert [(entry.cluster_id, entry.sources) for entry in result.ranking] == [("cl002", 2)]
     assert result.sources_changed == 1
+
+
+def test_without_near_duplicates_still_limits_the_papers() -> None:
+    candidate = make_candidate("cl001", sources=2)
+    papers = [
+        make_evidence(url=f"https://doi.org/10.1/{index}").model_copy(
+            update={"source_type": SourceType.ACADEMIC_PAPER}
+        )
+        for index in range(4)
+    ]
+    candidate.evidence = [*candidate.evidence, *papers]
+    candidate.sources_without_near_duplicates = 6
+
+    result = without_near_duplicates([candidate], WEIGHTS, THRESHOLDS, max_cards=15)
+
+    assert result.ranking[0].sources == 4
+    assert result.baseline[0].sources == 2

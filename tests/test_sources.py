@@ -6,6 +6,7 @@ from factories import make_evidence
 from opportunity_engine.models import EvidenceItem, SourceType
 from opportunity_engine.sources import (
     NGRAM_WORDS,
+    counted_sources,
     group_sources,
     overlap,
     word_ngrams,
@@ -179,3 +180,44 @@ def test_groups_follow_first_page_and_urls_keep_page_order() -> None:
         ["https://a.example/1", "https://a.example/2"],
     ]
     assert result.without_near_duplicates == 3
+
+
+# Paper groups and counted sources
+
+
+def test_counted_sources_limits_the_papers() -> None:
+    assert counted_sources(7, 5, 2) == 4
+    assert counted_sources(7, 1, 2) == 7
+    assert counted_sources(3, 3, 0) == 0
+    assert counted_sources(4, 0, 2) == 4
+
+
+def test_paper_groups_count_groups_that_hold_only_papers() -> None:
+    paper = SourceType.ACADEMIC_PAPER
+    items = [
+        item("https://doi.org/10.1/a", "doi.org", paper),
+        item("https://doi.org/10.1/b", "doi.org", paper),
+        item("https://doi.org/10.1/c", "doi.org", paper),
+        item("https://widgetnews.example/a", "widgetnews.example"),
+    ]
+
+    sources = group_sources(items, {}, 0.6)
+
+    assert len(sources.groups) == 4
+    assert sources.paper_groups == 3
+    assert sources.counted(2) == 3
+    assert sources.counted(5) == 4
+
+
+def test_paper_merged_with_a_press_page_is_not_a_paper_group() -> None:
+    items = [
+        item("https://doi.org/10.1/a", "doi.org", SourceType.ACADEMIC_PAPER),
+        item("https://widgetnews.example/a", "widgetnews.example"),
+    ]
+    texts = {entry.url: ARTICLE for entry in items}
+
+    sources = group_sources(items, texts, 0.6)
+
+    assert len(sources.groups) == 1
+    assert sources.paper_groups == 0
+    assert sources.counted(0) == 1

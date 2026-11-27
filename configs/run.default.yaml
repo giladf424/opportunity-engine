@@ -23,6 +23,10 @@ llm:
     provider: anthropic
     model: claude-haiku-5-5
     effort: low
+  venture_fit:
+    provider: anthropic
+    model: claude-sonnet-5-5
+    effort: low
   pass2_queries:
     provider: anthropic
     model: claude-haiku-5-5
@@ -35,6 +39,10 @@ llm:
     provider: anthropic
     model: claude-sonnet-5-5
     effort: medium
+  card_grouping:
+    provider: anthropic
+    model: claude-sonnet-5-5
+    effort: medium
   synthesis:
     provider: anthropic
     model: claude-sonnet-5-5
@@ -42,11 +50,12 @@ llm:
 
 limits:
   results_per_query: 10
-  top_k_clusters: 25
+  top_k_clusters: 35
+  fit_candidates: 70            # clusters that get a venture-fit label, 0 turns the gate off
   max_cards: 15
-  max_cost_usd: 5.0
+  max_cost_usd: 7.0
   min_page_chars: 700           # shorter pages are dropped, untuned placeholder
-  workers: 4                    # untuned placeholder
+  workers: 8
   discovery_start_date: 2023-11-16   # absolute, so cached reruns hit the search cache
   max_chunk_chars: 40000        # longer pages are split for extraction, untuned placeholder
   min_quote_chars: 30           # untuned placeholder
@@ -59,6 +68,7 @@ thresholds:
   cluster_linkage: average
   near_duplicate_overlap: 0.6   # share of word 5-grams of the shorter page, set on 3 duplicate pairs
   min_independent_sources: 2
+  max_paper_sources: 2          # academic papers that count toward the gate and the score
 
 weights:
   sources: 0.4
@@ -85,3 +95,4 @@ prices:
     exa: 0.007
 
 llm_cache: true
+group_duplicate_cards: true   # merge passed candidates that describe the same problem

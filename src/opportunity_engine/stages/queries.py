@@ -112,11 +112,15 @@ def pain_point_lines(cluster: Cluster) -> list[str]:
 
 
 def followup_user_message(cluster: Cluster, cost: bool, corroboration: bool) -> str:
-    """Return the user message with the pain point of a cluster and the queries wanted."""
+    """Return the user message with the pain point of a cluster and the queries wanted.
+
+    The solutions queries are always wanted, and the message says so.
+    """
     return "\n".join(
         [
             *pain_point_lines(cluster),
             "<wanted>",
+            f"solutions_queries: yes, {SOLUTIONS_QUERIES}",
             f"cost_query: {'yes' if cost else 'no'}",
             f"corroboration_query: {'yes' if corroboration else 'no'}",
             "</wanted>",
@@ -139,11 +143,11 @@ def write_followup_queries(
     llm: LLMProvider,
     tracker: UsageTracker,
 ) -> FollowupOutcome:
-    """Write the search pass 2 queries for the first `top_k_clusters` clusters.
+    """Write the search pass 2 queries for the clusters selected for pass 2.
 
-    `clusters` must already be sorted by preliminary score. Each cluster gets one LLM
-    call, in a thread pool. The answer gives at most `SOLUTIONS_QUERIES` solutions
-    queries, after blanks and duplicates are dropped, plus a cost query when the cluster
+    Each cluster gets one LLM call, in a thread pool, and the cluster order is kept. The
+    answer gives at most `SOLUTIONS_QUERIES` solutions queries, after blanks and
+    duplicates are dropped, plus a cost query when the cluster
     has no quantified cost and a corroboration query when `wants_corroboration` holds.
     A text that was not asked for is ignored. A call that raises LLMError, or gives no
     solutions query, is recorded in `failed`, and the cluster gets no query. Solutions
@@ -153,7 +157,6 @@ def write_followup_queries(
     """
     stage_llm = run.llm.pass2_queries
     system = followup_system_prompt(sector)
-    selected = clusters[: run.limits.top_k_clusters]
 
     def query(cluster: Cluster, text: str, purpose: QueryPurpose) -> SearchQuery:
         start = None if purpose is QueryPurpose.SOLUTIONS else run.limits.discovery_start_date
@@ -196,7 +199,7 @@ def write_followup_queries(
         return queries
 
     with tracker.stage(STAGE_FOLLOWUP), ThreadPoolExecutor(max_workers=run.limits.workers) as pool:
-        results = list(pool.map(write_one, selected))
+        results = list(pool.map(write_one, clusters))
 
     queries: list[SearchQuery] = []
     failed: list[FailedQueryCall] = []

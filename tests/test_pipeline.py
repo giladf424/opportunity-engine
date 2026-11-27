@@ -18,6 +18,7 @@ from opportunity_engine.models import (
     ProgressStatus,
     SearchQuery,
     SolutionCheck,
+    VentureFit,
 )
 from opportunity_engine.pipeline import STAGE_SEARCH_1, STEPS, run_discovery
 from opportunity_engine.providers.cached import CachedLLMProvider, CachedSearchProvider
@@ -28,6 +29,7 @@ from opportunity_engine.runstore import (
     CLUSTERS_FILE,
     CONFIG_FILE,
     DIAGNOSTICS_FILE,
+    FIT_FILE,
     NOTES_FILE,
     PAGES_FILE,
     PASS2_PAGES_FILE,
@@ -83,6 +85,7 @@ def test_run_writes_every_file_of_the_run_folder(tmp_path: Path) -> None:
         PAGES_FILE,
         STATEMENTS_FILE,
         CLUSTERS_FILE,
+        FIT_FILE,
         PASS2_QUERIES_FILE,
         PASS2_PAGES_FILE,
         NOTES_FILE,
@@ -102,6 +105,8 @@ def test_run_writes_every_file_of_the_run_folder(tmp_path: Path) -> None:
         ("cl001", 2),
         ("cl002", 1),
     ]
+    fits = store.read_jsonl(FIT_FILE, VentureFit)
+    assert [(fit.cluster_id, fit.addressable) for fit in fits] == [("cl001", True), ("cl002", True)]
     pass2_queries = store.read_jsonl(PASS2_QUERIES_FILE, SearchQuery)
     assert [query.cluster_id for query in pass2_queries] == ["cl001"] * 3 + ["cl002"] * 4
     assert store.read_jsonl(PASS2_PAGES_FILE, PageRecord)[0].cluster_ids == ["cl001", "cl002"]
@@ -123,7 +128,7 @@ def test_usage_and_diagnostics_cover_every_stage(tmp_path: Path) -> None:
     usage = store.read_usage()
     assert list(usage.stages) == list(STEPS)
     assert usage.total.usage.calls == PASS1_QUERIES + PASS2_QUERIES + LLM_CALLS
-    assert usage.total.usage.cost_usd == pytest.approx(0.18)
+    assert usage.total.usage.cost_usd == pytest.approx(0.182)
     diagnostics = store.read_json(DIAGNOSTICS_FILE, RunDiagnostics)
     assert all(section is not None for _, section in diagnostics)
     assert diagnostics.search_pass1 is not None
@@ -212,7 +217,7 @@ def test_progress_events(tmp_path: Path) -> None:
     assert finished[STAGE_SEARCH_1].calls_done == PASS1_QUERIES
     assert finished[STAGE_SEARCH_1].detail == "10 queries, 2 pages, 0 failed queries"
     assert finished[STEPS[-1]].detail == "2 candidates, 1 passed, 1 cards"
-    assert finished[STEPS[-1]].cost_usd == pytest.approx(0.18)
+    assert finished[STEPS[-1]].cost_usd == pytest.approx(0.182)
     calls = [event for event in events if event.status is ProgressStatus.CALL]
     assert len(calls) == PASS1_QUERIES + PASS2_QUERIES + LLM_CALLS
     costs = [event.cost_usd for event in events]

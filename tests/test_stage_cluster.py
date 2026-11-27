@@ -64,6 +64,7 @@ def thresholds(
         cluster_linkage=linkage,
         near_duplicate_overlap=0.8,
         min_independent_sources=2,
+        max_paper_sources=2,
     )
 
 

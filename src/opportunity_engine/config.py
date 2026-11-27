@@ -52,9 +52,11 @@ class LLMStages(StrictModel):
 
     extraction: StageLLM
     cluster_statement: StageLLM
+    venture_fit: StageLLM
     pass2_queries: StageLLM
     pass2_reading: StageLLM
     solutions_check: StageLLM
+    card_grouping: StageLLM
     synthesis: StageLLM
 
 
@@ -65,11 +67,14 @@ class Limits(StrictModel):
     excerpt longer than `max_quote_chars` is cut to its leading whole sentences, and one
     shorter than `min_quote_chars` is rejected. The canonical statement call of a cluster
     sees at most `max_cluster_members` of its members. The summary lists at most
-    `max_leads` single-source leads.
+    `max_leads` single-source leads. The first `fit_candidates` clusters get a
+    venture-fit label, and a cluster labeled not addressable is left out of search
+    pass 2 and fails a card gate. 0 turns the label and its gate off.
     """
 
     results_per_query: int = Field(gt=0)
     top_k_clusters: int = Field(gt=0)
+    fit_candidates: int = Field(ge=0)
     max_cards: int = Field(gt=0)
     max_cost_usd: float = Field(gt=0.0)
     min_page_chars: int = Field(ge=0)
@@ -102,13 +107,16 @@ class Thresholds(StrictModel):
     Two groups of statements are merged while their `cluster_linkage` distance (cosine)
     is at most `cluster_distance`. Two evidence pages are near-duplicates when the share
     of the word 5-grams of the shorter page that also occur in the other page is at
-    least `near_duplicate_overlap`.
+    least `near_duplicate_overlap`. At most `max_paper_sources` academic papers count
+    toward the source gate and the score of a candidate, and `min_independent_sources`
+    is compared with that counted number.
     """
 
     cluster_distance: float = Field(gt=0.0, le=2.0)
     cluster_linkage: ClusterLinkage
     near_duplicate_overlap: float = Field(gt=0.0, le=1.0)
     min_independent_sources: int = Field(ge=1)
+    max_paper_sources: int = Field(ge=0)
 
 
 class ScoreWeights(StrictModel):
@@ -158,7 +166,11 @@ class Prices(StrictModel):
 
 
 class RunConfig(StrictModel):
-    """Everything that defines a run, except the sector content and the API keys."""
+    """Everything that defines a run, except the sector content and the API keys.
+
+    With `group_duplicate_cards` on, one LLM call groups the passed candidates that
+    describe the same problem, and only the best of each group becomes a card.
+    """
 
     sector_file: Path
     runs_dir: Path
@@ -171,15 +183,18 @@ class RunConfig(StrictModel):
     weights: ScoreWeights
     prices: Prices
     llm_cache: bool
+    group_duplicate_cards: bool
 
     @model_validator(mode="after")
     def _every_paid_name_has_a_price(self) -> Self:
         stages = (
             self.llm.extraction,
             self.llm.cluster_statement,
+            self.llm.venture_fit,
             self.llm.pass2_queries,
             self.llm.pass2_reading,
             self.llm.solutions_check,
+            self.llm.card_grouping,
             self.llm.synthesis,
         )
         missing = sorted({stage.model for stage in stages} - set(self.prices.llm))

@@ -4,7 +4,7 @@ the card gates and writes the header fields of the candidates that passed."""
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 
-from opportunity_engine.config import Limits, SectorConfig, StageLLM, Thresholds
+from opportunity_engine.config import Limits, ScoreWeights, SectorConfig, StageLLM, Thresholds
 from opportunity_engine.costs import UsageTracker
 from opportunity_engine.domains import site_of
 from opportunity_engine.models import (
@@ -18,13 +18,47 @@ from opportunity_engine.models import (
     SolutionCheck,
     SolutionGap,
     StrictModel,
+    VentureFit,
     counts_as_evidence,
 )
 from opportunity_engine.prompts import load_prompt
 from opportunity_engine.providers.base import LLMError, LLMProvider
+from opportunity_engine.ranking import order_key, score
 from opportunity_engine.sources import group_sources
 
 STAGE_SYNTHESIS = "synthesis"
+
+
+class GroupAnswer(StrictModel):
+    """One group of the grouping answer: the ids of entries that are the same problem."""
+
+    reason: str
+    ids: list[str]
+
+
+class GroupingAnswer(StrictModel):
+    """The LLM answer of the grouping call."""
+
+    groups: list[GroupAnswer]
+
+
+class DuplicateGroup(StrictModel):
+    """Passed candidates that describe the same problem. `kept` is the best-ranked one,
+    and `merged` holds the others in ranking order."""
+
+    kept: str
+    merged: list[str]
+    reason: str
+
+
+class GroupingOutcome(StrictModel):
+    """The candidates after grouping, the groups, the ids of the answer that were
+    ignored, and the error of a failed call."""
+
+    candidates: list[Candidate]
+    groups: list[DuplicateGroup]
+    ignored_ids: list[str]
+    error: str | None = None
 
 
 class CardAnswer(StrictModel):
@@ -94,9 +128,11 @@ def member_evidence(cluster: Cluster, pages: Mapping[str, SearchResult]) -> list
 def _gates(candidate: Candidate, checked: bool, thresholds: Thresholds) -> list[Gate]:
     """Return every gate the candidate fails, in gate order."""
     failed: list[Gate] = []
+    if candidate.addressable is False:
+        failed.append(Gate.NOT_ADDRESSABLE)
     if not checked:
         failed.append(Gate.NOT_CHECKED)
-    if candidate.independent_sources < thresholds.min_independent_sources:
+    if candidate.counted_sources < thresholds.min_independent_sources:
         failed.append(Gate.SOURCES)
     if candidate.cost_level is CostLevel.NONE:
         failed.append(Gate.COST)
@@ -113,27 +149,34 @@ def build_candidates(
     pages: Mapping[str, SearchResult],
     sector: SectorConfig,
     thresholds: Thresholds,
+    fits: Sequence[VentureFit] = (),
 ) -> list[Candidate]:
     """Return one candidate per cluster, in cluster order, with the gates it fails.
 
     `pages` maps a URL to its search result, for the pages of both search passes. The
     evidence is the member evidence, then the evidence of the cluster's check, without
     duplicate ids (the first one kept). The independent sources come from
-    `group_sources` with `thresholds.near_duplicate_overlap`. With a check, the cost
+    `group_sources` with `thresholds.near_duplicate_overlap`, and the counted sources
+    are those that are not academic papers plus at most `thresholds.max_paper_sources`
+    papers. With a check, the cost
     signal, the existing solutions, the gap and the unverified solutions come from it,
     and the cost level is the level of its cost signal. Without a check they stay empty
     and the cost level is that of the cluster. Raises ValueError when a cost signal
-    cites an id that is not in the merged evidence.
+    cites an id that is not in the merged evidence. `fits` holds the venture-fit labels;
+    a cluster with a label carries its value and reason.
 
-    The gates, in order: `not_checked` (no check), `sources` (fewer independent sources
+    The gates, in order: `not_addressable` (labeled as a problem that no company can
+    solve), `not_checked` (no check), `sources` (fewer counted sources
     than `min_independent_sources`), `cost` (cost level none), `granularity` (actor,
     process or cost missing or blank) and `solution_gap` (the gap is solved).
     """
     by_cluster = {check.cluster_id: check for check in checks}
+    fit_of = {fit.cluster_id: fit for fit in fits}
     texts = {url: page.text for url, page in pages.items()}
     candidates: list[Candidate] = []
     for cluster in clusters:
         check = by_cluster.get(cluster.id)
+        fit = fit_of.get(cluster.id)
         merged: dict[str, EvidenceItem] = {}
         for item in [*member_evidence(cluster, pages), *(check.evidence if check else [])]:
             merged.setdefault(item.id, item)
@@ -154,9 +197,12 @@ def build_candidates(
             cost=cluster.cost,
             cost_level=check.cost_signal.level if check else cluster.cost_level,
             mixed=cluster.mixed,
+            addressable=fit.addressable if fit else None,
+            addressable_reason=fit.reason if fit else None,
             evidence=evidence,
             source_groups=sources.groups,
             independent_sources=len(sources.groups),
+            counted_sources=sources.counted(thresholds.max_paper_sources),
             sources_without_near_duplicates=sources.without_near_duplicates,
             cost_signal=check.cost_signal if check else None,
             existing_solutions=list(check.existing_solutions) if check else [],
@@ -167,6 +213,110 @@ def build_candidates(
         candidate.rejected_by = _gates(candidate, check is not None, thresholds)
         candidates.append(candidate)
     return candidates
+
+
+def grouping_system_prompt(sector: SectorConfig) -> str:
+    """Return the system prompt of the grouping call, filled with the sector name."""
+    return load_prompt("card_grouping").format(sector_name=sector.name)
+
+
+def grouping_user_message(candidates: Sequence[Candidate]) -> str:
+    """Return the user message of the grouping call: one `<pain_point>` block per
+    candidate, with its cluster id, statement, actor and process."""
+    lines = ["<pain_points>"]
+    for candidate in candidates:
+        lines += [
+            f'<pain_point id="{candidate.cluster_id}">',
+            f"statement: {candidate.statement}",
+            f"actor: {candidate.actor or 'not stated'}",
+            f"process: {candidate.process or 'not stated'}",
+            "</pain_point>",
+        ]
+    lines.append("</pain_points>")
+    return "\n".join(lines)
+
+
+def group_duplicates(
+    candidates: list[Candidate],
+    weights: ScoreWeights,
+    sector: SectorConfig,
+    llm: LLMProvider,
+    stage_llm: StageLLM,
+    tracker: UsageTracker,
+) -> GroupingOutcome:
+    """Group the passed candidates that describe the same problem, with one LLM call.
+
+    The call sees every passed candidate, in ranking order. With fewer than two passed
+    candidates no call is made. In the answer, an id that is not a passed candidate or
+    that already sits in an earlier group is ignored and recorded, and a group left
+    with fewer than two ids is dropped. In each group the best-ranked candidate is kept
+    and gets the other ids as `related_clusters`. The others get the `duplicate` gate
+    and `duplicate_of`. The returned candidates are copies, in input order. A call that
+    raises LLMError is recorded in `error`, and the candidates stay unchanged. The usage
+    is tracked under the synthesis stage.
+    """
+    passed = [candidate for candidate in candidates if candidate.passed]
+    passed.sort(
+        key=lambda candidate: order_key(
+            score(candidate, weights).total, candidate.counted_sources, candidate.cluster_id
+        )
+    )
+    unchanged = [candidate.model_copy() for candidate in candidates]
+    if len(passed) < 2:
+        return GroupingOutcome(candidates=unchanged, groups=[], ignored_ids=[])
+    try:
+        with tracker.stage(STAGE_SYNTHESIS):
+            answer, usage = llm.complete(
+                grouping_system_prompt(sector),
+                grouping_user_message(passed),
+                GroupingAnswer,
+                stage_llm.model,
+                stage_llm.effort,
+            )
+    except LLMError as error:
+        tracker.add(STAGE_SYNTHESIS, error.usage)
+        return GroupingOutcome(candidates=unchanged, groups=[], ignored_ids=[], error=str(error))
+    tracker.add(STAGE_SYNTHESIS, usage)
+
+    rank = {candidate.cluster_id: place for place, candidate in enumerate(passed)}
+    seen: set[str] = set()
+    ignored: list[str] = []
+    groups: list[DuplicateGroup] = []
+    for group in answer.groups:
+        ids: list[str] = []
+        for raw in group.ids:
+            cluster_id = raw.strip()
+            if cluster_id not in rank or cluster_id in seen:
+                ignored.append(cluster_id)
+                continue
+            seen.add(cluster_id)
+            ids.append(cluster_id)
+        if len(ids) < 2:
+            seen.difference_update(ids)
+            continue
+        ids.sort(key=rank.__getitem__)
+        groups.append(DuplicateGroup(kept=ids[0], merged=ids[1:], reason=group.reason.strip()))
+
+    related = {group.kept: group.merged for group in groups}
+    kept_of = {cluster_id: group.kept for group in groups for cluster_id in group.merged}
+    out: list[Candidate] = []
+    for candidate in candidates:
+        if candidate.cluster_id in related:
+            out.append(
+                candidate.model_copy(update={"related_clusters": related[candidate.cluster_id]})
+            )
+        elif candidate.cluster_id in kept_of and candidate.passed:
+            out.append(
+                candidate.model_copy(
+                    update={
+                        "duplicate_of": kept_of[candidate.cluster_id],
+                        "rejected_by": [Gate.DUPLICATE],
+                    }
+                )
+            )
+        else:
+            out.append(candidate.model_copy())
+    return GroupingOutcome(candidates=out, groups=groups, ignored_ids=ignored)
 
 
 def card_system_prompt(sector: SectorConfig) -> str:
@@ -326,7 +476,8 @@ def single_source_leads(
     """Return the single-source leads, at most `max_leads`, and how many qualify.
 
     A lead has exactly one independent source, a cost level that is not none, a filled
-    actor, process and cost, and a solution gap that is not solved (no gap is allowed).
+    actor, process and cost, a solution gap that is not solved (no gap is allowed), and
+    no label as not addressable.
     Quantified leads come first, then the others, each in input order.
     """
     leads = [
@@ -336,6 +487,7 @@ def single_source_leads(
         and candidate.cost_level is not CostLevel.NONE
         and all(_filled(value) for value in (candidate.actor, candidate.process, candidate.cost))
         and candidate.solution_gap is not SolutionGap.SOLVED
+        and candidate.addressable is not False
     ]
     leads.sort(key=lambda lead: lead.cost_level is not CostLevel.QUANTIFIED)
     return leads[:max_leads], len(leads)
