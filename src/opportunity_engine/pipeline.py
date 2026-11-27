@@ -261,9 +261,10 @@ def _run_stages(
     diagnostics.venture_fit = FitDiagnostics.of(fit)
     selected = fit_stage.select_for_pass2(clusters, fit.labels, limits.top_k_clusters)
     not_addressable = sum(not label.addressable for label in fit.labels)
+    not_specific = sum(not label.specific for label in fit.labels)
     reporter.finish(
         f"{len(fit.labels)} labels, {not_addressable} not addressable, "
-        f"{len(fit.failed)} failed calls"
+        f"{not_specific} not specific, {len(fit.failed)} failed calls"
     )
 
     reporter.start(STAGE_FOLLOWUP)

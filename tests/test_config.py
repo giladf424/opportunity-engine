@@ -71,13 +71,13 @@ def test_default_run_config_matches_decisions() -> None:
     assert run.llm.pass2_queries.model == "claude-haiku-5-5"
     assert run.llm.pass2_reading.model == "claude-haiku-5-5"
     assert run.llm.pass2_reading.effort == "low"
-    assert run.llm.solutions_check.model == "claude-sonnet-5-5"
-    assert run.llm.synthesis.model == "claude-sonnet-5-5"
+    assert run.llm.solutions_check.model == "claude-opus-5-5"
+    assert run.llm.synthesis.model == "claude-opus-5-5"
     assert run.limits.results_per_query == 10
     assert run.limits.top_k_clusters == 35
     assert run.limits.max_cards == 15
-    assert run.limits.max_cost_usd == 7.0
-    assert run.limits.fit_candidates == 70
+    assert run.limits.max_cost_usd == 9.0
+    assert run.limits.fit_candidates == 300
     assert run.thresholds.max_paper_sources == 2
     assert run.group_duplicate_cards is True
     assert run.llm.card_grouping.model == "claude-sonnet-5-5"

@@ -601,6 +601,7 @@ def test_leads_selection_order_cut_and_total() -> None:
         lead("cl008", cost_level=CostLevel.QUANTIFIED),
         lead("cl009", cost=None),
         lead("cl010", addressable=False),
+        lead("cl011", specific=False),
     ]
     leads, total = single_source_leads(candidates, 10)
     assert [c.cluster_id for c in leads] == ["cl002", "cl008", "cl001", "cl006"]
@@ -617,8 +618,20 @@ def test_not_addressable_label_is_a_gate(run: RunConfig, sector: SectorConfig) -
     clusters = [make_cluster("cl001"), make_cluster("cl002"), make_cluster("cl003")]
     checks = [make_check("cl001"), make_check("cl002")]
     fits = [
-        VentureFit(cluster_id="cl001", addressable=True, reason="A sorter can detect them."),
-        VentureFit(cluster_id="cl003", addressable=False, reason="The cause is a market price."),
+        VentureFit(
+            cluster_id="cl001",
+            addressable=True,
+            reason="A sorter can detect them.",
+            specific=True,
+            scope="One difficulty.",
+        ),
+        VentureFit(
+            cluster_id="cl003",
+            addressable=False,
+            reason="The cause is a market price.",
+            specific=True,
+            scope="One difficulty.",
+        ),
     ]
 
     labeled, unlabeled, rejected = build_candidates(
@@ -631,6 +644,29 @@ def test_not_addressable_label_is_a_gate(run: RunConfig, sector: SectorConfig) -
     assert Gate.NOT_ADDRESSABLE not in unlabeled.rejected_by
     assert rejected.addressable is False
     assert rejected.rejected_by[:2] == [Gate.NOT_ADDRESSABLE, Gate.NOT_CHECKED]
+
+
+def test_not_specific_label_is_a_gate(run: RunConfig, sector: SectorConfig) -> None:
+    clusters = [make_cluster("cl001"), make_cluster("cl002")]
+    checks = [make_check("cl001"), make_check("cl002")]
+    fits = [
+        VentureFit(
+            cluster_id="cl001",
+            addressable=True,
+            reason="A sorter can detect them.",
+            specific=False,
+            scope="Three different difficulties.",
+        )
+    ]
+
+    broad, unlabeled = build_candidates(
+        clusters, checks, pages_of(PRESS, ASSOC, PASS2), sector, run.thresholds, fits
+    )
+
+    assert (broad.specific, broad.specific_reason) == (False, "Three different difficulties.")
+    assert broad.rejected_by == [Gate.NOT_SPECIFIC]
+    assert (unlabeled.specific, unlabeled.specific_reason) == (None, None)
+    assert Gate.NOT_SPECIFIC not in unlabeled.rejected_by
 
 
 # Counted sources

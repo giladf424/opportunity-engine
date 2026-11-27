@@ -245,21 +245,28 @@ class SolutionCheck(StrictModel):
 
 
 class VentureFit(StrictModel):
-    """The label of one cluster: whether a company could solve or reduce its problem
-    with a product, a service or a technology, and the reason in one sentence."""
+    """The label of one cluster. `addressable` says whether a company could solve or
+    reduce its problem with a product, a service or a technology, with `reason` in one
+    sentence. `specific` says whether the statement is one difficulty that one offer
+    could work on, and not a list of difficulties or a broad theme, with `scope` in one
+    sentence."""
 
     cluster_id: NonEmptyStr
     addressable: bool
     reason: str
+    specific: bool
+    scope: str
 
 
 class Gate(StrEnum):
     """A card gate. `not_addressable` fails for a cluster labeled as a problem that no
-    company can solve, `not_checked` for a cluster without a solutions check, and
+    company can solve, `not_specific` for a cluster labeled as a list of difficulties or
+    a broad theme, `not_checked` for a cluster without a solutions check, and
     `duplicate` for a candidate that repeats the problem of a better-ranked one, and
     `synthesis` for a candidate whose header fields could not be written."""
 
     NOT_ADDRESSABLE = "not_addressable"
+    NOT_SPECIFIC = "not_specific"
     NOT_CHECKED = "not_checked"
     SOURCES = "sources"
     COST = "cost"
@@ -296,9 +303,9 @@ class Candidate(StrictModel):
     names the better-ranked candidate whose problem this one repeats, and
     `related_clusters` the candidates that repeat the problem of this one.
     `cost_signal` and `solution_gap` are None when the cluster was not checked.
-    `addressable` and `addressable_reason` come from the venture-fit label and are None
-    for a cluster without a label. `rejected_by` lists every gate that failed; an empty
-    list means the candidate passed.
+    `addressable`, `addressable_reason`, `specific` and `specific_reason` come from the
+    venture-fit label and are None for a cluster without a label. `rejected_by` lists
+    every gate that failed; an empty list means the candidate passed.
     """
 
     cluster_id: NonEmptyStr
@@ -310,6 +317,8 @@ class Candidate(StrictModel):
     mixed: bool | None = None
     addressable: bool | None = None
     addressable_reason: str | None = None
+    specific: bool | None = None
+    specific_reason: str | None = None
     evidence: list[EvidenceItem] = Field(default_factory=list)
     source_groups: list[list[str]] = Field(default_factory=list)
     independent_sources: int = Field(ge=0)

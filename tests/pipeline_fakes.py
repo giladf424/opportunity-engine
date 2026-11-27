@@ -151,7 +151,12 @@ class FakeLLM:
                 statement=BLACK, actor="recyclers", process="sorting", cost="landfill", mixed=False
             )
         if schema is FitAnswer:
-            return FitAnswer(reason="A sorter or a training tool can reduce it.", addressable=True)
+            return FitAnswer(
+                reason="A sorter or a training tool can reduce it.",
+                addressable=True,
+                scope="One difficulty in one step.",
+                specific=True,
+            )
         if schema is FollowupAnswer:
             topic = "black widget sorting" if black else "widget technician training"
             return FollowupAnswer(

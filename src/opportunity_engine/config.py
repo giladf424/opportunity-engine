@@ -68,8 +68,8 @@ class Limits(StrictModel):
     shorter than `min_quote_chars` is rejected. The canonical statement call of a cluster
     sees at most `max_cluster_members` of its members. The summary lists at most
     `max_leads` single-source leads. The first `fit_candidates` clusters get a
-    venture-fit label, and a cluster labeled not addressable is left out of search
-    pass 2 and fails a card gate. 0 turns the label and its gate off.
+    venture-fit label, and a cluster labeled not addressable or not specific is left out
+    of search pass 2 and fails a card gate. 0 turns the label and its gates off.
     """
 
     results_per_query: int = Field(gt=0)

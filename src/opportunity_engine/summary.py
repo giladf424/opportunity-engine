@@ -11,6 +11,9 @@ from opportunity_engine.models import (
     RunMetadata,
 )
 
+# How many clusters a section of labeled-out clusters lists.
+LABELED_OUT_LISTED = 20
+
 
 def _inline(text: str) -> str:
     """Return a text on one line, with whitespace collapsed and table pipes escaped."""
@@ -174,23 +177,56 @@ def _leads_section(leads: Sequence[Candidate], total_leads: int) -> list[str]:
     return lines
 
 
-def _not_addressable_section(candidates: Sequence[Candidate]) -> list[str]:
-    """Return the section of the clusters labeled as not addressable, or no line when
-    there is none."""
-    rejected = [c for c in candidates if Gate.NOT_ADDRESSABLE in c.rejected_by]
+def _labeled_out_section(
+    candidates: Sequence[Candidate], gate: Gate, title: str, intro: str
+) -> list[str]:
+    """Return the section of the clusters that fail a venture-fit gate, or no line when
+    there is none.
+
+    At most `LABELED_OUT_LISTED` clusters are listed, each with the reason of its
+    label, and the title holds the total.
+    """
+    rejected = [c for c in candidates if gate in c.rejected_by]
     if not rejected:
         return []
-    lines = [
-        f"## Not addressable by a venture ({len(rejected)})",
-        "",
+    lines = [f"## {title} ({len(rejected)})", "", intro, ""]
+    for candidate in rejected[:LABELED_OUT_LISTED]:
+        given = (
+            candidate.addressable_reason
+            if gate is Gate.NOT_ADDRESSABLE
+            else candidate.specific_reason
+        )
+        reason = _inline(given or "no reason given")
+        lines.append(f"- `{candidate.cluster_id}`: {_inline(candidate.statement)} Reason: {reason}")
+    if len(rejected) > LABELED_OUT_LISTED:
+        lines += [
+            "",
+            f"The first {LABELED_OUT_LISTED} are listed. Every label and its reason is "
+            "in the candidates file of the run.",
+        ]
+    return lines
+
+
+def _not_addressable_section(candidates: Sequence[Candidate]) -> list[str]:
+    """Return the section of the clusters labeled as not addressable."""
+    return _labeled_out_section(
+        candidates,
+        Gate.NOT_ADDRESSABLE,
+        "Not addressable by a venture",
         "These clusters were labeled as problems that no product, service or technology "
         "of a company can solve, so they got no solutions check and are not cards.",
-        "",
-    ]
-    for candidate in rejected:
-        reason = _inline(candidate.addressable_reason or "no reason given")
-        lines.append(f"- `{candidate.cluster_id}`: {_inline(candidate.statement)} Reason: {reason}")
-    return lines
+    )
+
+
+def _not_specific_section(candidates: Sequence[Candidate]) -> list[str]:
+    """Return the section of the clusters labeled as not specific."""
+    return _labeled_out_section(
+        candidates,
+        Gate.NOT_SPECIFIC,
+        "Too broad for a card",
+        "These clusters were labeled as a list of several difficulties or as a broad "
+        "theme, so they got no solutions check and are not cards.",
+    )
 
 
 def render_summary(
@@ -209,9 +245,10 @@ def render_summary(
     (problem, score breakdown, cost signal with its excerpt, existing solutions, the
     solutions to verify, the clusters merged into the card, and the first excerpt of
     each independent source), the
-    clusters labeled as not addressable with the reason, and the leads. The sections
-    without content (ranking and cards with no card, not addressable with no such
-    cluster, leads with no lead) are left out. The full evidence of a card is in `cards.json`.
+    clusters labeled as not addressable and those labeled as not specific, each with
+    the reason, and the leads. The sections without content (ranking and cards with no
+    card, a label section with no such cluster, leads with no lead) are left out. The
+    full evidence of a card is in `cards.json`.
     """
     lines = _header(cards, candidates, total_leads, run, sector_name)
     if cards:
@@ -220,9 +257,9 @@ def render_summary(
             lines += ["", *_card_section(rank, card)]
     else:
         lines += ["", "No cluster passed the card gates."]
-    rejected = _not_addressable_section(candidates)
-    if rejected:
-        lines += ["", *rejected]
+    for section in (_not_addressable_section(candidates), _not_specific_section(candidates)):
+        if section:
+            lines += ["", *section]
     if leads:
         lines += ["", *_leads_section(leads, total_leads)]
     return "\n".join(lines) + "\n"

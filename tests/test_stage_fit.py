@@ -63,6 +63,18 @@ def make_cluster(cluster_id: str, actor: str | None = "recyclers") -> Cluster:
     )
 
 
+def answer(
+    reason: str, addressable: bool, scope: str = " One difficulty. ", specific: bool = True
+) -> FitAnswer:
+    return FitAnswer(reason=reason, addressable=addressable, scope=scope, specific=specific)
+
+
+def fit(cluster_id: str, addressable: bool = True, specific: bool = True) -> VentureFit:
+    return VentureFit(
+        cluster_id=cluster_id, addressable=addressable, reason="r", specific=specific, scope="s"
+    )
+
+
 class FakeLLM:
     """Answers by the statement of the cluster, or raises a prepared LLMError."""
 
@@ -81,9 +93,7 @@ class FakeLLM:
             self.systems.append(system)
             self.models.append((model, effort))
         statement = user.split("statement: ")[1].split("\n")[0]
-        result = self.answers.get(
-            statement, FitAnswer(reason=" A tool can help. ", addressable=True)
-        )
+        result = self.answers.get(statement, answer(" A tool can help. ", True))
         if isinstance(result, LLMError):
             raise result
         assert schema is FitAnswer
@@ -124,19 +134,35 @@ def test_user_message_is_the_pain_point_block() -> None:
     ]
 
 
-def test_labels_keep_the_cluster_order_and_strip_the_reason(
+def test_labels_keep_the_cluster_order_and_strip_the_reasons(
     run: RunConfig, sector: SectorConfig
 ) -> None:
     llm = FakeLLM(
-        {"Statement cl002.": FitAnswer(reason="The cause is a market price.", addressable=False)}
+        {
+            "Statement cl002.": answer(
+                "The cause is a market price.", False, " Three difficulties. ", False
+            )
+        }
     )
     tracker = UsageTracker()
 
     outcome = label([make_cluster("cl001"), make_cluster("cl002")], run, sector, llm, tracker)
 
     assert outcome.labels == [
-        VentureFit(cluster_id="cl001", addressable=True, reason="A tool can help."),
-        VentureFit(cluster_id="cl002", addressable=False, reason="The cause is a market price."),
+        VentureFit(
+            cluster_id="cl001",
+            addressable=True,
+            reason="A tool can help.",
+            specific=True,
+            scope="One difficulty.",
+        ),
+        VentureFit(
+            cluster_id="cl002",
+            addressable=False,
+            reason="The cause is a market price.",
+            specific=False,
+            scope="Three difficulties.",
+        ),
     ]
     assert outcome.failed == []
     assert set(llm.systems) == {fit_system_prompt(sector)}
@@ -152,7 +178,7 @@ def test_only_the_first_fit_candidates_get_a_call(run: RunConfig, sector: Sector
 
     assert run.limits.fit_candidates == 6
     assert len(llm.users) == 6
-    assert [fit.cluster_id for fit in outcome.labels] == [f"cl{i:03d}" for i in range(1, 7)]
+    assert [label.cluster_id for label in outcome.labels] == [f"cl{i:03d}" for i in range(1, 7)]
 
 
 def test_zero_fit_candidates_makes_no_call(run: RunConfig, sector: SectorConfig) -> None:
@@ -175,22 +201,27 @@ def test_failed_call_is_recorded_and_its_usage_tracked(
 
     outcome = label([make_cluster("cl001"), make_cluster("cl002")], run, sector, llm, tracker)
 
-    assert [fit.cluster_id for fit in outcome.labels] == ["cl002"]
+    assert [label.cluster_id for label in outcome.labels] == ["cl002"]
     assert [(call.cluster_id, call.error) for call in outcome.failed] == [("cl001", "refused")]
     assert tracker.snapshot().stages[STAGE].usage.cost_usd == pytest.approx(0.0011)
 
 
 def test_selection_skips_not_addressable_and_fills_from_unlabeled() -> None:
     clusters = [make_cluster(f"cl{i:03d}") for i in range(1, 7)]
-    labels = [
-        VentureFit(cluster_id="cl001", addressable=False, reason="r"),
-        VentureFit(cluster_id="cl002", addressable=True, reason="r"),
-        VentureFit(cluster_id="cl004", addressable=False, reason="r"),
-    ]
+    labels = [fit("cl001", addressable=False), fit("cl002"), fit("cl004", addressable=False)]
 
     selected = select_for_pass2(clusters, labels, 3)
 
     assert [cluster.id for cluster in selected] == ["cl002", "cl003", "cl005"]
+
+
+def test_selection_skips_not_specific() -> None:
+    clusters = [make_cluster(f"cl{i:03d}") for i in range(1, 5)]
+    labels = [fit("cl001", specific=False), fit("cl002"), fit("cl003", False, False)]
+
+    selected = select_for_pass2(clusters, labels, 2)
+
+    assert [cluster.id for cluster in selected] == ["cl002", "cl004"]
 
 
 def test_selection_without_labels_is_the_first_top_k() -> None:

@@ -1,5 +1,5 @@
-"""Venture fit: labels the top clusters as addressable by a company or not, and selects
-the clusters of search pass 2."""
+"""Venture fit: labels the top clusters as addressable by a company or not and as one
+specific problem or not, and selects the clusters of search pass 2."""
 
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -15,11 +15,13 @@ STAGE = "venture_fit"
 
 
 class FitAnswer(StrictModel):
-    """The LLM answer for one cluster. The reason comes first, so it is written before
-    the label."""
+    """The LLM answer for one cluster. Each sentence comes before its label, so it is
+    written before the label."""
 
     reason: str
     addressable: bool
+    scope: str
+    specific: bool
 
 
 class FailedFitCall(StrictModel):
@@ -58,7 +60,8 @@ def label_clusters(
     pool.
 
     `clusters` must already be sorted by preliminary score. A label says whether a
-    company could solve or reduce the problem, with a one-sentence reason. A call that
+    company could solve or reduce the problem, and whether the statement is one specific
+    problem, each with a one-sentence reason. A call that
     raises LLMError is recorded in `failed`, and its cluster gets no label. With
     `fit_candidates` 0 no call is made.
     """
@@ -74,7 +77,11 @@ def label_clusters(
             return FailedFitCall(cluster_id=cluster.id, error=str(error))
         tracker.add(STAGE, usage)
         return VentureFit(
-            cluster_id=cluster.id, addressable=answer.addressable, reason=answer.reason.strip()
+            cluster_id=cluster.id,
+            addressable=answer.addressable,
+            reason=answer.reason.strip(),
+            specific=answer.specific,
+            scope=answer.scope.strip(),
         )
 
     with tracker.stage(STAGE), ThreadPoolExecutor(max_workers=limits.workers) as pool:
@@ -89,10 +96,11 @@ def label_clusters(
 def select_for_pass2(
     clusters: list[Cluster], labels: Sequence[VentureFit], top_k: int
 ) -> list[Cluster]:
-    """Return the first `top_k` clusters that are not labeled as not addressable.
+    """Return the first `top_k` clusters that are not labeled as not addressable or as
+    not specific.
 
     The order of `clusters` is kept. A cluster without a label can be selected, so a
     failed call or a short label pool never leaves a place of search pass 2 unused.
     """
-    rejected = {label.cluster_id for label in labels if not label.addressable}
+    rejected = {label.cluster_id for label in labels if not (label.addressable and label.specific)}
     return [cluster for cluster in clusters if cluster.id not in rejected][:top_k]

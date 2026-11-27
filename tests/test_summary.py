@@ -4,7 +4,7 @@ from factories import NOW, make_candidate
 from opportunity_engine.config import ScoreWeights
 from opportunity_engine.models import Candidate, CostLevel, Gate, RunMetadata, SolutionGap
 from opportunity_engine.ranking import EvidenceRanker
-from opportunity_engine.summary import render_summary
+from opportunity_engine.summary import LABELED_OUT_LISTED, render_summary
 
 RUN = RunMetadata(
     run_id="20261116-120000",
@@ -82,6 +82,7 @@ def test_summary_marks_several_pages_of_one_source_and_no_solutions() -> None:
     assert "To verify" not in text
     assert "Single-source leads (" not in text
     assert "Not addressable" not in text
+    assert "Too broad" not in text
 
 
 def test_summary_lists_the_clusters_that_are_not_addressable() -> None:
@@ -107,6 +108,30 @@ def test_summary_lists_the_clusters_that_are_not_addressable() -> None:
     )
     assert "- `cl003`: Makers lose margin \\| to cheap imports. Reason: no reason given" in text
     assert text.index("## Cards") < text.index("## Not addressable by a venture")
+
+
+def test_summary_lists_the_clusters_that_are_not_specific_up_to_the_limit() -> None:
+    card = make_candidate("cl001")
+    broad = [
+        make_candidate(f"cl{index:03d}").model_copy(
+            update={
+                "specific": False,
+                "specific_reason": f"Reason {index}.",
+                "rejected_by": [Gate.NOT_SPECIFIC, Gate.NOT_CHECKED],
+            }
+        )
+        for index in range(2, 2 + LABELED_OUT_LISTED + 3)
+    ]
+    candidates = [card, *broad]
+
+    text = render_summary(RANKER.rank(candidates), candidates, [], 0, RUN, "Widgets")
+
+    assert f"## Too broad for a card ({LABELED_OUT_LISTED + 3})" in text
+    assert "Reason: Reason 2." in text
+    assert f"Reason: Reason {LABELED_OUT_LISTED + 1}." in text
+    assert f"Reason: Reason {LABELED_OUT_LISTED + 2}." not in text
+    assert f"The first {LABELED_OUT_LISTED} are listed." in text
+    assert "Not addressable" not in text
 
 
 def test_summary_without_cards() -> None:

@@ -130,6 +130,8 @@ def _gates(candidate: Candidate, checked: bool, thresholds: Thresholds) -> list[
     failed: list[Gate] = []
     if candidate.addressable is False:
         failed.append(Gate.NOT_ADDRESSABLE)
+    if candidate.specific is False:
+        failed.append(Gate.NOT_SPECIFIC)
     if not checked:
         failed.append(Gate.NOT_CHECKED)
     if candidate.counted_sources < thresholds.min_independent_sources:
@@ -163,10 +165,11 @@ def build_candidates(
     and the cost level is the level of its cost signal. Without a check they stay empty
     and the cost level is that of the cluster. Raises ValueError when a cost signal
     cites an id that is not in the merged evidence. `fits` holds the venture-fit labels;
-    a cluster with a label carries its value and reason.
+    a cluster with a label carries both values and their reasons.
 
     The gates, in order: `not_addressable` (labeled as a problem that no company can
-    solve), `not_checked` (no check), `sources` (fewer counted sources
+    solve), `not_specific` (labeled as a list of difficulties or a broad theme),
+    `not_checked` (no check), `sources` (fewer counted sources
     than `min_independent_sources`), `cost` (cost level none), `granularity` (actor,
     process or cost missing or blank) and `solution_gap` (the gap is solved).
     """
@@ -199,6 +202,8 @@ def build_candidates(
             mixed=cluster.mixed,
             addressable=fit.addressable if fit else None,
             addressable_reason=fit.reason if fit else None,
+            specific=fit.specific if fit else None,
+            specific_reason=fit.scope if fit else None,
             evidence=evidence,
             source_groups=sources.groups,
             independent_sources=len(sources.groups),
@@ -477,7 +482,7 @@ def single_source_leads(
 
     A lead has exactly one independent source, a cost level that is not none, a filled
     actor, process and cost, a solution gap that is not solved (no gap is allowed), and
-    no label as not addressable.
+    no label as not addressable or as not specific.
     Quantified leads come first, then the others, each in input order.
     """
     leads = [
@@ -488,6 +493,7 @@ def single_source_leads(
         and all(_filled(value) for value in (candidate.actor, candidate.process, candidate.cost))
         and candidate.solution_gap is not SolutionGap.SOLVED
         and candidate.addressable is not False
+        and candidate.specific is not False
     ]
     leads.sort(key=lambda lead: lead.cost_level is not CostLevel.QUANTIFIED)
     return leads[:max_leads], len(leads)
