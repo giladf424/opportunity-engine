@@ -8,7 +8,8 @@ interfaces, the data models and the run folder. What the system must do is in
 Status: this is the approved design. The code holds the nine pipeline stages,
 `run_discovery`, the CLI `run` and `evaluate` commands, the polymers sector config and
 the evaluation code. Not built yet: the notebook. This document is updated in the same
-change as the code it describes.
+change as the code it describes. The prefix of a run file is the number of the stage that writes
+it.
 
 ## Overview
 
@@ -31,7 +32,7 @@ run_discovery(
 - `progress` receives `ProgressEvent` models: a started and a finished event per stage,
   and a call event after every search or LLM call. An event holds the stage, its step
   number, the calls done in the stage, the estimated spend so far and, when finished, a
-  one-line result. Call events come from worker threads, one at a time. The eight
+  one-line result. Call events come from worker threads, one at a time. The nine
   stages reported are the stage names of `usage.json` (`pipeline.STEPS`).
 
 The CLI and the demo notebook are thin wrappers around this function. The pipeline is a
@@ -46,11 +47,12 @@ sits behind an interface, and the config selects the implementation for each sta
 | 2 | Search pass 1 | queries | pages with text | `SearchProvider` |
 | 3 | Extraction | one page | pain statements with verified excerpts | `LLMProvider` |
 | 4 | Clustering | all statements | clusters with a canonical statement | `EmbeddingProvider`, `LLMProvider` |
-| 5 | Search pass 2 | top K clusters | targeted pages per cluster | `LLMProvider`, `SearchProvider` |
-| 6 | Page read and solutions check | cluster and its pass-2 pages | page notes, existing solutions, solution gap, cost signal | `LLMProvider` (one model for the page read, one for the verdict) |
-| 7 | Gates and card synthesis | clusters, their checks and the pages | candidates, each passed or rejected, the passed ones with header fields | `LLMProvider` |
-| 8 | Ranking | passed candidates | ranked cards, cut at `max_cards` | `Ranker` |
-| 9 | Output | ranked cards | `cards.json` and `summary.md` | none |
+| 5 | Venture fit | top clusters | a label per cluster, and the clusters selected for pass 2 | `LLMProvider` |
+| 6 | Search pass 2 | selected clusters | targeted pages per cluster | `LLMProvider`, `SearchProvider` |
+| 7 | Page read and solutions check | cluster and its pass-2 pages | page notes, existing solutions, solution gap, cost signal | `LLMProvider` (one model for the page read, one for the verdict) |
+| 8 | Gates, grouping and card synthesis | clusters, their labels and checks, and the pages | candidates, each passed or rejected, the passed ones with header fields | `LLMProvider` (one model for the grouping, one for the synthesis) |
+| 9 | Ranking | passed candidates | ranked cards, cut at `max_cards` | `Ranker` |
+| 10 | Output | ranked cards | `cards.json` and `summary.md` | none |
 
 Notes:
 
@@ -62,7 +64,7 @@ Notes:
   per query, the failed queries, and the number of results dropped for having less text
   than `min_page_chars`. A failed query is skipped, and the stage raises only when every
   query fails. The outcome gives the unique pages by URL, the pages per cluster for
-  pass 2, and the `PageRecord` list for the run folder. Stage 5 uses the same function.
+  pass 2, and the `PageRecord` list for the run folder. Stage 6 uses the same function.
 - Stage 3 sends each page to the LLM with the system prompt from
   `prompts/extraction.md`, filled with the sector name, description and value-chain
   stages and the quote limits. The page goes in the user message inside tags. A page
@@ -85,7 +87,7 @@ Notes:
 - Stage 4 (`stages/cluster.py`) embeds each statement as "statement Actor: x. Process:
   y." and groups the statements by agglomerative clustering on cosine distance, with
   the threshold and the linkage from the config. Each cluster carries the strongest
-  member cost level, which feeds the preliminary score and decides whether stage 5 adds
+  member cost level, which feeds the preliminary score and decides whether stage 6 adds
   a cost query. The preliminary score counts the evidence sites of the members
   (`domains.site_of`), without non-evidence sources. A cluster with two or more members gets
   one LLM call (`prompts/cluster_statement.md`) that writes the canonical statement,
@@ -94,19 +96,25 @@ Notes:
   member's fields. Stage 4 returns a `ClusteringOutcome`: the clusters, numbered `cl001`
   and up in the order of preliminary score, size and first member, and the failed
   calls. A failed call leaves the cluster with its top member's fields.
-- Stage 5 (`write_followup_queries` in `stages/queries.py`) makes one LLM call
-  (`prompts/pass2_queries.md`) for each of the first `top_k_clusters` clusters, in the
-  order of preliminary score. The user message holds the pain point and the queries
-  wanted. A cluster gets at most 2 solutions queries, a cost query when its cost level is
-  not quantified, and a corroboration query when `search.corroboration` is on and it has
-  fewer evidence sites than `min_independent_sources`. Blank and duplicate texts are
+- Stage 5 (`stages/fit.py`) makes one LLM call (`prompts/venture_fit.md`) for each of
+  the first `fit_candidates` clusters. The answer is a reason and a label: whether a
+  company could solve the problem, and whether it belongs to the sector.
+  `select_for_pass2` then takes the first `top_k_clusters` clusters that are not
+  labeled "no"; a cluster without a label can be selected. The stage returns a
+  `FitOutcome` with the labels and the failed calls.
+- Stage 6 (`write_followup_queries` in `stages/queries.py`) makes one LLM call
+  (`prompts/pass2_queries.md`) for each selected cluster. The user message holds the
+  pain point and the queries wanted. A cluster gets at most 2 solutions queries, a cost
+  query when its cost level is not quantified, and a corroboration query when
+  `search.corroboration` is on and it has fewer evidence sites than
+  `min_independent_sources`. Blank and duplicate texts are
   dropped, and a text that was not asked for is ignored. All queries are open web.
   Solutions queries have no date filter; cost and corroboration queries start at
   `discovery_start_date`. A call that raises `LLMError` or gives no solutions query is
-  recorded as failed, and the cluster gets no query. Stage 5 returns a
+  recorded as failed, and the cluster gets no query. Stage 6 returns a
   `FollowupOutcome`: the queries, ordered by cluster and then by purpose, and the failed
   calls. Search pass 2 runs the queries through the stage 2 function.
-- Stage 6 first reads the pages (`read_pages` in `stages/solutions.py`,
+- Stage 7 first reads the pages (`read_pages` in `stages/solutions.py`,
   `prompts/pass2_page.md`): one call per cluster, pass-2 page of that cluster and page
   part. The user message holds the pain point and the `<page>` block of stage 3. The
   answer is `PageAnswer`: a page type, whether the page states the same problem, with 1
@@ -117,10 +125,10 @@ Notes:
   for the parts of a page are merged into one `PageNote` per cluster and page: the
   problem excerpts without duplicates (at most 2), the strongest cost level with a
   verified excerpt and a text (the first part wins a tie), the first solution of each
-  name, and the purposes of the queries that returned the page. Stage 6 returns a
+  name, and the purposes of the queries that returned the page. Stage 7 returns a
   `ReadingOutcome`: the notes, the rejected excerpts with their kind and reason, the
   failed calls and the demoted pages. A page with no answered part gives no note.
-- Stage 6 then checks each cluster that had a pass-2 query issued (`check_clusters`,
+- Stage 7 then checks each cluster that had a pass-2 query issued (`check_clusters`,
   `prompts/solutions_check.md`). A cluster with no successful solutions query is
   recorded as skipped and gets no call. The user message holds the pain point, a
   `<solutions>` block with the noted solutions of the cluster's pages, and a
@@ -132,29 +140,34 @@ Notes:
   replaced by level none and recorded as invalid. The unverified solutions are stored
   without blanks, duplicates and names of kept solutions. The evidence of the
   `SolutionCheck` is one item per problem and cost excerpt of the cluster's notes that
-  count as evidence. Stage 6 returns a `CheckOutcome`: the checks, the skipped clusters,
+  count as evidence. Stage 7 returns a `CheckOutcome`: the checks, the skipped clusters,
   the failed calls, the dropped solutions and the invalid cost signals. A failed call
   leaves the cluster with no `SolutionCheck`.
-- Stage 7 (`stages/cards.py`) takes the clusters, their checks and the pages of both
-  passes. `build_candidates` merges the member and pass-2 evidence, counts the
-  independent sources (`sources.py`: by site, an academic paper per page, merged on
-  near-duplicate text) and applies the card gates, with no LLM call. Then `synthesize`
-  makes one call per passed candidate (`prompts/card_synthesis.md`) for the title, the
-  value-chain stage, the affected actors and `why_now`. `single_source_leads` picks the
-  leads for the summary. The rules are in the docstrings.
-- Stage 8 (`ranking.py`) turns the passed candidates into `OpportunityCard` models,
+- Stage 8 (`stages/cards.py`) takes the clusters, their labels and checks, and the
+  pages of both passes. `build_candidates` merges the member and pass-2 evidence,
+  counts the independent sources (`sources.py`: by site, an academic paper per page,
+  merged on near-duplicate text) and the counted sources (at most `max_paper_sources`
+  papers), and applies the card gates, with no LLM call. `group_duplicates` makes one
+  call (`prompts/card_grouping.md`) on the passed candidates: in each group of the same
+  problem the best-ranked one is kept and the others get the `duplicate` gate. Then
+  `synthesize` makes one call per passed candidate (`prompts/card_synthesis.md`) for
+  the title, the value-chain stage, the affected actors and `why_now`.
+  `single_source_leads` picks the leads for the summary. The rules are in the
+  docstrings.
+- Stage 9 (`ranking.py`) turns the passed candidates into `OpportunityCard` models,
   because a card cannot exist without a score. `EvidenceRanker` gets the weights,
   `max_cards` and the `RunMetadata` (built by `config.run_metadata`). It orders by the
-  score total, then the independent sources, then the cluster id, and the card id is
+  score total, then the counted sources, then the cluster id, and the card id is
   the cluster id. `stages/cluster.py` takes the component values of its preliminary
   score from `ranking.py`.
-- Stage 9 writes `cards.json`, and `summary.md` from `render_summary` (`summary.py`):
-  the counts with the rejections per gate, the ranking table, one section per card and
-  the single-source leads.
-- Stages 2 to 6 run their calls in a thread pool: the searches of both passes, the
-  extraction, the cluster statement, the query writing, the page read and the check.
-  The worker limit is set in the config. A call that raises `LLMError` in stages 3 to 6
-  is recorded as failed, and its usage is still tracked.
+- Stage 10 writes `cards.json`, and `summary.md` from `render_summary` (`summary.py`):
+  the counts with the rejections per gate, the ranking table, one section per card, the
+  clusters labeled not addressable and the single-source leads.
+- Stages 2 to 8 run their calls in a thread pool: the searches of both passes, the
+  extraction, the cluster statement, the fit label, the query writing, the page read,
+  the check and the synthesis. The worker limit is set in the config. A call that
+  raises `LLMError` in stages 3 to 8 is recorded as failed, and its usage is still
+  tracked.
 
 ## Repository layout
 
@@ -202,7 +215,7 @@ opportunity-engine/
 | `models.py` | The Pydantic data models passed between stages and written to disk. |
 | `config.py` | The run config, the sector config, and the settings read from `.env`. |
 | `pipeline.py` | `run_discovery`: the stage order, the progress callback and the budget stop. |
-| `stages/` | One module per stage: `queries` (the discovery queries and the follow-up queries of pass 2), `search` (both passes), `extract`, `cluster`, `solutions` (the pass-2 page read and the solutions and cost check), `cards`. A stage is a function from input models to output models. |
+| `stages/` | One module per stage: `queries` (the discovery queries and the follow-up queries of pass 2), `search` (both passes), `extract`, `cluster`, `fit` (the venture-fit label and the selection for pass 2), `solutions` (the pass-2 page read and the solutions and cost check), `cards`. A stage is a function from input models to output models. |
 | `ranking.py` | The `Ranker` interface, the score function with its component values, and the evidence ranker. |
 | `summary.py` | `render_summary`: the Markdown text of `summary.md`. |
 | `diagnostics.py` | `RunDiagnostics`: per stage, what was skipped, dropped, cut or failed. |
@@ -246,12 +259,14 @@ imported by all of them and import none of them, except that `config` imports `m
   `CacheMissError`.
 - The fastembed model is loaded on the first call, and its files live in
   `.cache/fastembed/`.
-- The run config names the provider, the model and the effort for each of the six LLM
-  stages: `extraction`, `cluster_statement`, `pass2_queries`, `pass2_reading`,
-  `solutions_check` and `synthesis`. The search section holds the provider, the replay
+- The run config names the provider, the model and the effort for each of the eight LLM
+  stages: `extraction`, `cluster_statement`, `venture_fit`, `pass2_queries`,
+  `pass2_reading`, `solutions_check`, `card_grouping` and `synthesis`. The search section holds the provider, the replay
   switch and the `corroboration` switch for the corroboration queries of pass 2. The
   run config also holds the limits, the discovery start date, the thresholds, the
-  score weights, the prices and the LLM cache switch. The limits include
+  score weights, the prices, the LLM cache switch and the `group_duplicate_cards` switch.
+  The limits include `fit_candidates` (0 turns the venture-fit label off), and the
+  thresholds include `max_paper_sources`. The limits include
   `max_chunk_chars`, `min_quote_chars` and `max_quote_chars` for extraction, and
   `max_cluster_members` for the cluster statement call, and `max_leads` for the summary. The thresholds include
   `cluster_distance` and `cluster_linkage` (average, complete or single). `SectorConfig.source_type_for`
@@ -275,12 +290,13 @@ imported by all of them and import none of them, except that `config` imports `m
 | `PainStatement` | statement, actor, process, cost, cost level, 1 to 3 verbatim excerpts, source URL, source type |
 | `Cluster` | id, canonical statement, actor, process, cost, cost level, member statements, preliminary score, and `mixed` (None for a one-member cluster) |
 | `SolutionCheck` | existing solutions, solution gap, cost signal, the evidence items found in pass 2, and the unverified solutions (names the LLM knows that no page showed; they do not affect the gap), for one cluster |
+| `VentureFit` | cluster id, whether a company could solve the problem, and the reason |
 | `EvidenceItem` | id (a hash of the URL and the quote), URL, domain, quote, published date, source type, retrieved time |
 | `CostSignal` | level (quantified, qualitative, none), text, id of the evidence item |
 | `ExistingSolution` | name, URL, type, gap |
 | `ScoreBreakdown` | the three components, the weights and the total |
-| `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, and every `Gate` that rejected it |
-| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups`, `unverified_solutions` and `mixed`. The actor, process, cost and score are required. |
+| `Candidate` | the card content with optional fields and no score, the source groups and their count with and without near-duplicate merging, the counted sources, the venture-fit label and its reason, the candidate it repeats or the clusters merged into it, and every `Gate` that rejected it |
+| `OpportunityCard` | the card fields listed in CONTEXT.md 3.12, plus `source_groups`, `counted_sources`, `related_clusters`, `unverified_solutions` and `mixed`. The actor, process, cost and score are required. |
 | `RunMetadata` | run id, timestamp, config hash, models, schema version |
 | `Usage` | paid calls, cached calls, input tokens, output tokens, cost and call time, for one call or summed over many |
 | `StageUsage` | the summed usage of one stage and its wall time |
@@ -301,11 +317,12 @@ runs/<run_id>/
   02_pages.jsonl         one PageRecord per unique URL; the page text stays in the cache
   03_statements.jsonl
   04_clusters.jsonl
-  05_pass2_queries.jsonl the follow-up queries, with their cluster and purpose
-  05_pass2_pages.jsonl
-  06_notes.jsonl         one PageNote per cluster and pass-2 page, also for demoted pages
-  06_checks.jsonl
-  07_candidates.jsonl    every candidate, with every gate that rejected it
+  05_fit.jsonl           one VentureFit per labeled cluster
+  06_pass2_queries.jsonl the follow-up queries, with their cluster and purpose
+  06_pass2_pages.jsonl
+  07_notes.jsonl         one PageNote per cluster and pass-2 page, also for demoted pages
+  07_checks.jsonl
+  08_candidates.jsonl    every candidate, with every gate that rejected it
   cards.json
   summary.md
   usage.json             calls, tokens, cost and wall time per stage
@@ -365,6 +382,6 @@ committed, without page text.
 | Technology Scouting | new stages on the same models, providers and cache |
 | Opportunity Scoring | a new `Ranker` implementation |
 | Web UI | calls `run_discovery` with a progress callback and reads run folders |
-| Agentic search | another query planner in stage 5 |
+| Agentic search | another query planner in stage 6 |
 | Relevance filter | a new stage between stages 2 and 3 |
 | Local or open-weight models | another `LLMProvider` implementation |

@@ -623,6 +623,8 @@ Date: 2026-11-19. Details: CONTEXT.md 3.13, 3.20.
 
 ## D43. Sources grouped by site, papers counted per page, near-duplicates by word 5-grams
 
+The number of papers that count is limited by D59.
+
 Date: 2026-11-19. Details: CONTEXT.md 3.12. Refines D06.
 
 - Chose: I chose to group evidence pages by site, to count each academic paper as its
@@ -837,3 +839,86 @@ Date: 2026-11-24. Details: CONTEXT.md 3.17. Replaces the consistency part of D23
   the same cards. The final run counts as run 1, so only 2 more runs are paid, about $7.
 - If the project grew: I would also report the overlap with frozen clusters, to show
   how much of the difference comes from the late stages.
+
+## D56. A venture-fit label before search pass 2, used as a gate
+
+Date: 2026-11-26. Details: CONTEXT.md 3.21, 3.13, 3.19.
+
+- Chose: I chose one cheap LLM label per cluster before the clusters of pass 2 are
+  selected (can a company sell something that removes the cause, and is it a problem of
+  this sector), over the same question at the solutions check, a lower score for a card
+  with no solution found, or no filter at all, because 6 of the top 25 clusters of a
+  dev run were sector economics or policy, and one of them reached the maximum score.
+  A venture cannot solve cheap imports or a missing regulation.
+- Downside: an LLM judgment now decides which clusters get the expensive check, from
+  the statement alone. A wrong "no" removes a cluster before any evidence is collected.
+- Accepted because: a label at the check would still spend a quarter of the checks on
+  rejected cards, and a lower score for "no solution found" would also punish the truly
+  unsolved problems. The rejected clusters are listed with their reason in the summary,
+  and `fit_candidates: 0` turns the gate off. I check 35 clusters and label 70, because
+  half of the labeled clusters come out as not addressable.
+- If the project grew: I would let a Flex partner label a sample, and measure how often
+  the model rejects a problem that a partner would keep.
+
+## D57. One problem with one cause per extracted statement
+
+Date: 2026-11-26. Details: CONTEXT.md 3.21.
+
+- Chose: I chose to tell the extraction model to return one entry per cause, and to
+  start the statement with the actor, over keeping statements that list several causes,
+  because a statement with three causes clusters with other broad statements and ends
+  as a card that no single venture can address.
+- Downside: 15% more statements and clusters, the split is only partial, and all
+  earlier statement labels and the labeled pairs behind the cluster threshold come from
+  the older wording.
+- Accepted because: on the same 324 pages the clusters with two or more evidence sites
+  went from 75 to 101, and the largest economics cluster lost more than half of its
+  members. I made the change before the first full run, so no confirmed label of a full
+  run was lost.
+- If the project grew: I would label statement pairs again on the new wording and set
+  the cluster threshold again.
+
+## D58. The cost limit of a run is $7
+
+Date: 2026-11-26. Details: CONTEXT.md 3.19.
+
+- Chose: I chose to raise the limit of a fresh run from $5 to $7, over keeping $5,
+  because the seed groups doubled the discovery queries and I wanted the first full run
+  to finish and be measured instead of stopping at the limit.
+- Downside: the stop protects less. A run that goes wrong can spend $2 more.
+- Accepted because: the first full run cost $3.13, the target stays $3.5, and the
+  development budget grew to $100 a month.
+- If the project grew: I would set the limit per stage, from the measured cost of each
+  stage.
+
+## D59. At most two academic papers count as sources
+
+Date: 2026-11-27. Details: CONTEXT.md 3.12. Refines D43.
+
+- Chose: I chose to count at most two academic papers toward the source gate and the
+  score of a card, over counting every paper as its own source, because on the first
+  full run three of the top four cards had 11 to 14 papers among their sources, and the
+  number of papers decided the order of the list.
+- Downside: a problem that is documented mainly in research ranks lower, and the limit
+  of two is not tuned on data.
+- Accepted because: many papers show that a technical problem is studied, not that an
+  industry pays for it. The card still lists every source, and shows both numbers.
+- If the project grew: I would weight sources by type, from the outcome of the Flex
+  interviews.
+
+## D60. An LLM call merges cards that describe the same problem
+
+Date: 2026-11-27. Details: CONTEXT.md 3.21.
+
+- Chose: I chose one LLM call that groups the candidates that passed the gates, with
+  the code keeping the best-ranked one of each group, over a merge by embedding
+  distance or leaving the repeats, because 5 of my 15 cards were about film and
+  flexible packaging, and the distances cannot tell repeats from different problems:
+  two different problems were at 0.149 and two repeats at 0.151.
+- Downside: the evidence of the merged clusters is not added to the kept card, the
+  checks spent on them are lost, and the grouping can differ between runs. One of the
+  first five groups joined two problems that I would keep apart.
+- Accepted because: a reader of the top 15 sees each problem once, the merged clusters
+  are named on the card and stay in the run folder, and a config switch turns it off.
+- If the project grew: I would merge repeated clusters before pass 2, so that their
+  evidence is joined and no check is spent twice.

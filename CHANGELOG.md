@@ -76,3 +76,32 @@ All notable changes to this project are documented in this file. The format foll
   three ablations, consistency across runs, the review of the top 10 cards and a quote
   check. CLI commands `opportunity-engine evaluate propose` and `evaluate report`,
   which write their files to `eval/` in the run folder.
+- Venture-fit label: Claude labels the top clusters as addressable by a company or not,
+  before the clusters of search pass 2 are selected. A cluster labeled not addressable
+  gets no check, fails the new gate `not_addressable` and is listed in `summary.md`.
+  New run file `05_fit.jsonl`, and new config keys `llm.venture_fit` and
+  `limits.fit_candidates`.
+- Card grouping: one Claude call groups the passed candidates that describe the same
+  problem. The best-ranked one becomes the card and holds the others in
+  `related_clusters`; the others fail the new gate `duplicate`. New config keys
+  `llm.card_grouping` and `group_duplicate_cards`.
+- Counted sources: at most `thresholds.max_paper_sources` academic papers count toward
+  the source gate, the score and the order. Cards hold `counted_sources` next to
+  `independent_sources`.
+
+### Changed
+
+- Extraction returns one statement per problem and cause, and the statement starts with
+  the actor. The `company_report` page type is narrower.
+- The run files after the clusters are renumbered: `06_pass2_queries.jsonl`,
+  `06_pass2_pages.jsonl`, `07_notes.jsonl`, `07_checks.jsonl` and
+  `08_candidates.jsonl`.
+- The card schema version is 1.1.
+- Default run config: `max_cost_usd` 7, `workers` 8, `top_k_clusters` 35.
+- The progress callback reports nine stages.
+
+### Fixed
+
+- Follow-up query writing returned no solutions queries when only the corroboration
+  query was wanted, so such a cluster got no check. The request now always asks for the
+  two solutions queries.
