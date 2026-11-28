@@ -1,6 +1,6 @@
 [project]
 name = "opportunity-engine"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Pipeline that discovers industrial pain points and returns evidence-backed Opportunity Cards."
 readme = "README.md"
 requires-python = ">=3.12"
