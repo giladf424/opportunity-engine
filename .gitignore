@@ -23,3 +23,6 @@ runs/
 
 # Exported agent transcripts
 .claude/agent-logs/
+
+# Report build (the PDF is committed, the HTML page it is printed from is not)
+docs/report.html

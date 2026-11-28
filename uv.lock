@@ -1998,6 +1998,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "ipykernel" },
+    { name = "markdown-it-py" },
     { name = "matplotlib" },
     { name = "mypy" },
     { name = "nbconvert" },
@@ -2025,6 +2026,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "ipykernel", specifier = ">=7.4.0" },
+    { name = "markdown-it-py", specifier = ">=4.3.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "nbconvert", specifier = ">=7.17.2" },

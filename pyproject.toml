@@ -29,14 +29,14 @@ packages = ["src/opportunity_engine"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 disallow_untyped_defs = true
 warn_unused_ignores = true
@@ -44,10 +44,12 @@ warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "markdown-it-py>=4.3.0",
     "matplotlib>=3.11.2",
     "mypy>=2.4.1",
     "nbconvert>=7.17.2",
