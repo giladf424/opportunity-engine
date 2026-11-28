@@ -94,5 +94,5 @@ likely reason.
 - A separate relevance filter.
 - An agentic search loop.
 
-Stretch goals, built only if time remains: an `LLMProvider` for OpenAI-compatible
-endpoints, and an LLM judge compared against the human review.
+Two stretch goals were not built and were cut for the deadline: an `LLMProvider` for
+OpenAI-compatible endpoints, and an LLM judge compared against the human review.

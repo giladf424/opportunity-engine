@@ -56,6 +56,7 @@ decision made so far, the open decisions, and the full project brief.
   - README.md: how to install and run.
   - CHANGELOG.md: what changed per version.
   - docs/PROMPT_HISTORY.md: every prompt version, why it changed, and what it measured.
+  - docs/RUN_LOG.md: what each development run measured, where no other file holds it.
 - When a change touches a stage, a module, an interface, a data model or the run folder,
   update docs/ARCHITECTURE.md in the same change.
 - CHANGELOG.md follows Keep a Changelog and SemVer. Add a line under "Unreleased" for

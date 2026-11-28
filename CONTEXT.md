@@ -70,8 +70,8 @@ Section 3 holds what I decided, section 5 holds what is still open.
 - Phase 2 (after grading): cross-sector abstraction, Technology Scouting, Opportunity
   Scoring, web UI, and optional regulation and market-size checks. The goal is further
   development and a possible sale to Flex Partners or another company, or portfolio use.
-- Phase 2 must also include an LLM provider for local or open-weight models (a stretch
-  goal in phase 1, see 3.15). A cheap relevance filter before extraction, with Jev as one
+- Phase 2 must also include an LLM provider for local or open-weight models (not built
+  in phase 1, see 3.15). A cheap relevance filter before extraction, with Jev as one
   candidate, stays a phase 2 option (see 5.4).
 - The design must make phase 2 an extension, not a rewrite (see 3.8).
 - The project is standalone. I do not coordinate interfaces with other teams.
@@ -166,8 +166,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   A lead is a candidate with exactly 1 independent source, a quantified or qualitative
   cost, all three granularity fields, a gap that is not solved, and no "no" on a
   venture-fit label (3.21). Quantified leads come first, and the list is cut at `max_leads`
-  (default 20), with the total stated: the first rule (every one-member cluster with a
-  cost) gave 128 leads on the dev run. They are not cards and do not pad the list. They
+  (default 20), with the total stated. They are not cards and do not pad the list. They
   show specific signals that the 2-source gate holds back.
 
 ### 3.11 Ranking
@@ -185,8 +184,6 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Order (build stage 11, see D46): the score total, then the number of counted sources
   (3.12) without the cap of 5, then the cluster id. The list is then cut at
   `max_cards`.
-- On the five dev cards, three tie at 0.85 because 6, 10 and 12 sources all count as 5.
-  The tie-break orders them 12, 10, 6.
 
 ### 3.12 Opportunity Card schema
 
@@ -215,10 +212,8 @@ models through config. This also covers the API-or-local requirement from Flex.
     placeholders.
   - A statement is kept when at least one excerpt passes. Every rejected excerpt is
     recorded with its text and reason, and every cut excerpt with its original text.
-  - Measured on the 98 smoke-test pages: with one quote per statement, 33 of 249
-    statements (13%) were lost, 23 of them with no invented text (18 joined sentences
-    from different places, 5 just over 500 characters). With 1 to 3 excerpts, 3 of 257
-    (1.2%) were lost.
+  - Measured in build stage 7: D35 and docs/PROMPT_HISTORY.md (extraction, versions 1
+    and 2).
 - Independent sources (rule set in build stage 10, see D43): the pages of the evidence
   items are grouped by site, except that a page typed `academic_paper` is a source of
   its own, because `doi.org` and the publisher sites hold many unrelated papers. Groups
@@ -291,10 +286,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - The Exa request asks for the full page text with no length cap. Extraction sends a
   page whole up to `max_chunk_chars` (default 40,000 characters, an untuned
   placeholder), and splits a longer page at blank lines into parts of at most that size,
-  one call per part. Quotes are checked against the full page. On the 4 smoke-test pages
-  over 40,000 characters, the split pages gave 18 statements against 16 sent whole, and
-  only the split pages gave quotes from past 75% of a page. Four pages are a small
-  sample.
+  one call per part. Quotes are checked against the full page. The limit rests on 4
+  long pages (D36).
 - The spend estimate uses the cost that Exa reports in each response, and the configured
   price only when the response has none.
 - A run has 80 pass-1 queries and up to 140 pass-2 queries. A quarter of pass 1 is
@@ -304,8 +297,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   it is one text as written, for topics that are not tied to one stage. Each text is
   issued once on the open web and once per seed group, restricted to the domains of
   that group (D53). The polymers groups are press (5 domains), associations (4) and
-  institutions (4). With one filter for all seeds, three press sites took 85% of the
-  seed pages (check run below).
+  institutions (4).
 - The polymers config (build stage 13) has 10 templates: 2 with `{stage}` and 8 that
   name a kind of problem (workforce, regulation, quality, downtime, costs, supply,
   testing, equipment). That gives 20 texts and 80 queries. No text names the mechanism
@@ -313,13 +305,6 @@ models through config. This also covers the API-or-local requirement from Flex.
   (D49).
 - The taxonomy is the six value-chain stages of the dev runs. Workforce is not a stage
   (D51).
-- Check run of the polymers config on 2026-11-20 (`runs/dev-stage13/`, `top_k_clusters`
-  1, still with one seed filter): 40 queries, 324 unique pages (3 dropped as too short), 1,225 statements, 937
-  clusters (185 with two or more members), $0.84 and 687 s. Extraction was 370 paid
-  calls for $0.48. Every text returned 16 to 20 pages, and 321 of the 324 pages gave at
-  least one statement. Of the 162 pages from seed domains, 137 are from three sites
-  (plasticstoday.com 70, resource-recycling.com 38, ptonline.com 29); epa.gov and
-  sustainableplastics.com gave none.
 - Pages with less than `min_page_chars` characters of text (default 700, an untuned
   placeholder) are dropped before extraction and counted. This removes paywall teasers
   and landing pages.
@@ -343,9 +328,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Vendor marketing means a page written or paid for by the company that sells what it
   presents: product pages, supplier listings, sponsored or contributed articles, case
   studies, and press releases published unchanged. A staff article about one product
-  stays industry press. With a first, looser definition, two staff articles about black
-  plastic sorting were demoted; with this one they were not. On the last smoke-test run
-  11 pages were demoted, and the list changed between prompt versions.
+  stays industry press. The definition goes by authorship, because a looser one
+  demoted staff articles (D33).
 - The seed list is 13 domains in three groups in the sector config: Plastics Today,
   Plastics Technology, Recycling Today, Plastics Recycling Update, Sustainable Plastics,
   British Plastics Federation, Plastics Europe, Association of Plastic Recyclers, Plastics
@@ -356,57 +340,28 @@ models through config. This also covers the API-or-local requirement from Flex.
   discovery range as an absolute start date (`discovery_start_date`, default
   2023-11-16), because a start date computed from the run day would change the search
   cache key every day.
-- Exa smoke test, run on 2026-11-16: 11 requests, 109 pages, $0.077.
-  - Cost: $0.007 per request with 10 results and full text.
-  - Text: clean in the printed samples (title, byline, article body). Only the first
-    characters of 16 pages were read.
-  - Length: trade press pages have a median of about 4,000 characters. Institution
-    pages are much longer (OECD median about 31,000, longest about 90,600, which is
-    about 22K tokens). The same OECD chapter came back under two URLs.
-  - `published_date`: filled on all 99 results of the 10 queries with a date filter,
-    and on 4 of 10 results of the one query without a filter (mostly vendor pages).
-  - PDFs: none of the 109 results was a PDF, also on sites that publish reports as
-    PDFs. Exa's support chat says that search can return PDFs with their extracted
-    text, and the SDK has no filter or category for them. So in these queries reports
-    arrived only through their HTML pages or through news about them. Exa's advice is
-    to name the document type in the query text (for example "report PDF" with the
-    topic and the year), with no guarantee. The text of a returned PDF may be partial.
-  - plasticsnews.com is paywalled: its pages come back as 250 to 640 characters that
-    hold the headline, a photo caption, the byline and a promotion line for another
-    article, with no article body. It was removed from the seed list in build stage 13.
-  - Subdomains appear (`cfpub.epa.gov`, `prod.sustainableplastics.com`). The
-    source-type lookup matches them. The grouping of sources by domain must do the
-    same (build stage 10).
-  - Trade press domains also carry vendor content (`ptonline.com/products/...`). Decided
-    in build stage 7: the extraction call can demote such pages (see above).
-  - Relevance depends strongly on the query wording: from about 2 to 10 on-topic
-    results out of 10.
+- The Exa smoke test of 2026-11-16 (cost per request, page lengths, dates, relevance)
+  is in docs/RUN_LOG.md. One finding limits the corpus: none of the 109 results was a
+  PDF, so reports arrive only through their HTML pages or through news about them.
 
 ### 3.15 Model per stage
 
-| Stage | Model | Estimate per run |
+| Stage | Model | Measured on `dev-stage15-d-r2` |
 | --- | --- | --- |
-| Pain point extraction, about 600 to 700 pages (see 3.14) | Claude Haiku 5.5, low effort | about $0.85 |
-| Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | under $0.05 |
-| Venture-fit labels, 300 clusters (see 3.21) | Claude Sonnet 5.5, low effort | about $1.8 |
-| Pass-2 query writing | Claude Haiku 5.5 | under $0.05 |
-| Pass-2 page read, about 900 pages in about 1,300 calls (see 3.20) | Claude Haiku 5.5, low effort | about $1.4 |
-| Existing-solutions and cost check, 35 clusters | Claude Opus 5.5 | about $2.2 |
-| Card grouping, one call (see 3.21) | Claude Sonnet 5.5 | about $0.03 |
-| Card synthesis, up to 35 candidates (see 3.12) | Claude Opus 5.5 | about $0.7 |
+| Pain point extraction, 503 pages (see 3.14) | Claude Haiku 5.5, low effort | $0.83 (613 calls) |
+| Canonical statement per cluster (see 3.16) | Claude Haiku 5.5 | $0.08 (341 calls) |
+| Venture-fit labels, 300 clusters (see 3.21) | Claude Sonnet 5.5, low effort | $1.79 |
+| Pass-2 query writing | Claude Haiku 5.5 | $0.01 (35 calls) |
+| Pass-2 page read (see 3.20) | Claude Haiku 5.5, low effort | $1.43 (1,284 calls) |
+| Existing-solutions and cost check | Claude Opus 5.5 | $2.18 (34 calls) |
+| Card grouping, one call (see 3.21) | Claude Sonnet 5.5 | counted with the synthesis |
+| Card synthesis (see 3.12) | Claude Opus 5.5 | $0.71 (29 calls with the grouping) |
 | Embeddings | local `bge-base-en-v1.5` through `fastembed` on CPU (see 3.16) | free |
 
-- Measured on the first full run (`runs/dev-stage15/`, 2026-11-26, 25 checked clusters,
-  8 workers): $3.13 and 908 s. Extraction $0.83 (613 calls), clustering $0.07, venture
-  fit $0.17 (50 labels), pass-2 search $0.40 (57 queries), page read $0.56 (647 calls),
-  check $0.48, synthesis $0.19, pass-1 search $0.42 (60 paid queries).
-- The models are set per stage in config. The estimates are assumptions, not measured,
-  except extraction, the page read and the check. In build stage 9, 171 page read calls
-  cost $0.148 (about $0.00086 per call) and 5 checks cost $0.14 to $0.17 (about $0.03
-  per cluster). In build stage 10, 5 synthesis calls cost $0.046 on Sonnet (about
-  $0.009 per card) and $0.004 on Haiku. For extraction: in build stage 7, 98 smoke-test
-  pages (104 calls) cost about $0.10 (about 560K input and 83K output tokens), so about
-  $0.40 for 400 pages.
+- The models are set per stage in config. The costs in the table are measured on the
+  repeat run `dev-stage15-d-r2`, where every LLM call was paid (its `usage.json` is in
+  `data/sample_runs/`). The costs of the earlier dev runs are in docs/PROMPT_HISTORY.md
+  and docs/RUN_LOG.md.
 - The effort is set per stage in config too: `low` for extraction, the cluster statement,
   the pass-2 queries and the pass-2 page read, and `medium` for the solutions check and
   the synthesis. Without it Sonnet 5.5 runs at `high` and Haiku 5.5 at `medium`, and the
@@ -417,9 +372,7 @@ models through config. This also covers the API-or-local requirement from Flex.
   that carries its usage, and the stage that called decides what to do (for extraction:
   skip the page). API errors such as a wrong key stop the run.
 - Claude Opus 5.5 writes the verdict and the card header since build stage 15 (D62).
-  On the same 35 clusters and pages it chose a better-fitting cost figure for 4
-  clusters and a worse one for none, and 1 of 15 titles passed the 12-word limit
-  against 11 on Sonnet. The gap differed on 3 clusters. The grouping stays on Sonnet.
+  The grouping stays on Sonnet.
 - No Batch API in phase 1, because results can take up to an hour.
 - Every LLM call returns a Pydantic model through structured outputs, and is cached on
   disk. The cache key holds the model, the effort, the system prompt, the user message
@@ -429,9 +382,10 @@ models through config. This also covers the API-or-local requirement from Flex.
   the on-disk cache, and the consistency metric measures the rest.
 - There is no separate relevance filter. Extraction runs on every page, and an irrelevant
   page returns zero pain points. Jev is not used in phase 1 (see 5.4).
-- Stretch goal for phase 1, required in phase 2: a second `LLMProvider` for an
+- Not built in phase 1, required in phase 2: a second `LLMProvider` for an
   OpenAI-compatible endpoint. The same class covers Ollama on the laptop or the Jetson and
-  hosted open-weight models. It is the first item to cut if time runs short.
+  hosted open-weight models. It was a stretch goal, and it was cut on 2026-11-28 for
+  the deadline (D17).
 
 ### 3.16 Deduplication and clustering
 
@@ -440,22 +394,14 @@ models through config. This also covers the API-or-local requirement from Flex.
   the solutions check exists.
 - Each pain statement is embedded together with its actor and process, as
   "statement Actor: x. Process: y.". On the labeled pairs this beat the statement alone
-  for all four models tried (for bge-base, AUC 0.84 against 0.76).
+  for all four models tried (docs/RUN_LOG.md).
 - Agglomerative clustering with average linkage on cosine distance groups the
   statements, so the number of clusters is not chosen in advance. The threshold
   (`cluster_distance`) and the linkage (`cluster_linkage`) are in the config.
 - The model and the threshold were set in build stage 8 on 60 statement pairs from the
   stage 7 dev run, labeled same or different (labels by Claude, reviewed by the author),
   in `configs/ground_truth/polymers_pairs.yaml`. 12 pairs are same.
-  - Models compared, with actor and process: `bge-base-en-v1.5` AUC 0.84 and accuracy
-    0.90, `mxbai-embed-large-v1` 0.80, `bge-large-en-v1.5` 0.79, `bge-small-en-v1.5`
-    0.76. AUC is the chance that a same pair is closer than a different pair.
-  - Threshold 0.17: 53 of 60 pairs right, with 5 same pairs split and 2 different
-    pairs merged. 0.16 is also 53 of 60, with 7 splits and no merge. I took 0.17
-    because a split can make a cluster fail the 2-source gate with no trace, while a
-    merge shows up in the `mixed` flag.
-  - The first placeholder, 0.35, put 200 of the 248 dev statements into one cluster
-    (bge-small).
+  The comparison of the models and of the thresholds is in D37 and docs/RUN_LOG.md.
 - Only a cluster with two or more members gets a Haiku call, which writes the canonical
   statement, actor, process and cost. A one-member cluster copies its member's fields,
   because there is nothing to combine and a rewrite could drift from the excerpts. A
@@ -473,9 +419,8 @@ models through config. This also covers the API-or-local requirement from Flex.
   network). Near-duplicate grouping stays in build stage 10.
 - Cluster ids are `cl001` and up, in the order of preliminary score, then size, then the
   position of the first member.
-- Dev run in build stage 8: 248 statements gave 190 clusters, 30 of them with two or
-  more members (2 to 8). The 30 calls cost $0.0068, and 9 of the 30 clusters came back
-  mixed.
+- The dev run of build stage 8 is in docs/PROMPT_HISTORY.md (cluster statement,
+  version 1).
 
 ### 3.17 Evaluation
 
@@ -539,7 +484,8 @@ models through config. This also covers the API-or-local requirement from Flex.
 - Cards of different runs are paired by embedding distance and confirmed by hand
   (`eval/consistency.yaml`), because cluster ids differ between runs.
 - The commands are `opportunity-engine evaluate propose` and `evaluate report`.
-- Stretch goal: an LLM judge compared against the author's labels.
+- An LLM judge compared against the author's labels was a stretch goal. It is cut
+  (section 7).
 - Evaluation budget: about $10 to $15.
 - Targets (proposals with no data behind them yet): at least 70% of the ground truth in
   the clusters and 50% in the top 15 cards, at least 6 of the top 10 cards passing the
@@ -641,16 +587,10 @@ Decided in build stage 9.
   must not read as "open". A solutions query that returns zero pages still counts as a
   search, and the gap can then be `open` with an empty solutions list.
 - A failed page read or verdict is recorded and skipped.
-- Dev run in build stage 9, on 5 clusters of the build stage 8 dev run (16 queries, 153
-  pages, $0.43 for the first run and $0.28 for the rerun of the LLM steps):
-  - For the three clusters that got a corroboration query, every evidence page that
-    states the problem came from that query, and none from the solutions queries. The
-    two one-member clusters ended with 3 evidence pages each, on 3 and 2 domains.
-  - The gap was `partial` for four clusters and `open` for one. For black plastic the
-    list holds the known sorting products, each with a stated limit.
-  - Known weaknesses after two prompt versions (details in docs/PROMPT_HISTORY.md): the
-    same-problem test of the page read is still lenient, and the cost choice of the
-    verdict still accepts figures about a neighboring problem.
+- The dev run of build stage 9 is in docs/PROMPT_HISTORY.md (test setup of the build
+  stage 9 prompts) and docs/RUN_LOG.md. Known weaknesses after two prompt versions:
+  the same-problem test of the page read is still lenient, and the cost choice of the
+  verdict still accepts figures about a neighboring problem.
 
 ### 3.21 Venture fit, atomic statements and card grouping
 
@@ -667,12 +607,7 @@ docs/PROMPT_HISTORY.md.
   `not_specific`. `summary.md` lists the first 20 of each kind with the reason. A
   cluster without a label can still be selected. `fit_candidates: 0` turns the labels
   off.
-- Why the second label (funnel check on `runs/dev-stage15-c-opus/`, hand labels of all
-  1,472 clusters): 414 clusters are specific and addressable, and 403 of them never
-  entered the pool of 70, which was filled by number of sites and cost. The share of
-  specific clusters is 16% in the first 70 and 40% in the last 372. The fit label
-  rejected no specific cluster, no gate did, and 14 of 15 one-site clusters reached 2
-  sources in pass 2.
+- Why the second label: D61. The funnel check behind it is in docs/RUN_LOG.md.
 - Card grouping (D60): one Sonnet call groups the candidates that passed the gates and
   describe the same problem. The best-ranked one becomes the card, and the others get
   the gate `duplicate`. `group_duplicate_cards: false` turns it off.
@@ -721,13 +656,11 @@ docs/PROMPT_HISTORY.md.
 | Perplexity Search API | $5 per 1,000 (a $1 fast tier is reported by one source) |
 | Jev (TypeSafe AI) | $0.042 per 1M input tokens, output free (third-party figure, no pricing page, waitlist) |
 
-- Measured: the first full run cost $3.13 with 25 checked clusters (3.15). With the
-  final config (300 labels, 35 checked clusters, Opus for the check and the synthesis)
-  a run with fresh LLM calls and pass 1 from the search cache cost $7.69 and took
-  1,227 s (`runs/dev-stage15-d-r2/`): labels $1.79, pass-2 search $0.68, page read
-  $1.43 (1,284 calls), check $2.18, synthesis $0.71, extraction $0.83. Pass 1 is
-  80 queries at $0.007, so $0.56 (the $0.42 of the first full run were 60 paid
-  queries), and a fully fresh run is about $8.25.
+- Measured on `dev-stage15-d-r2` (final config, fresh LLM calls, pass 1 from the search
+  cache): $7.69 and 1,210 s, the sum of the stage times in `usage.json`. The cost per
+  LLM stage is in 3.15, and the pass-2 search was $0.68. Pass 1 is 80 queries at
+  $0.007, so $0.56, and a fully fresh run is about $8.25. The first full run, with 25
+  checked clusters and Sonnet for the check, cost $3.13.
 
 ## 5. Open decisions for the design phase
 
@@ -829,7 +762,7 @@ Update the status column at the end of every build stage.
 | 14 | Evaluation code | 3 | done |
 | 15 | Prompt tuning on real data | 4 | done |
 | 16 | Notebook | 2 | done |
-| 17 | README and ARCHITECTURE.md update | 2 | |
+| 17 | README and ARCHITECTURE.md update | 2 | done |
 | 18 | Report | 5 | |
 
 - Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
@@ -840,93 +773,40 @@ Update the status column at the end of every build stage.
 - The sample dataset (3.18) was copied in stage 16, because the notebook reads it.
 - Build stage 16: `notebooks/demo.ipynb` reruns the pipeline from the cache and then
   reads `data/sample_runs/`. Its section 4 follows the hand labels of the funnel
-  check (3.21) through the final run: of the 414 specific clusters, 365 got no label,
-  3 were rejected by the label, 25 were labeled yes and not checked, 1 failed a gate,
-  12 passed below rank 15 and 8 are cards. The labels are in
-  `eval/funnel_labels.json` of the final run.
+  check (`eval/funnel_labels.json` of the final run) through the final run: of the
+  414 specific clusters, 365 got no label and 8 are cards.
 - Run folders made before 2026-11-27 (`dev-stage15` and older) cannot be read by
   `evaluate`, because their config snapshot and candidates lack newer fields. Their
   match labels still carry over with `--labels-from`.
-- Build stage 14 labels: the 173 match labels of `runs/dev-stage14/` were all confirmed
-  by the author (66 true).
 - Card review, for the final run: Claude suggests the answers in chat, with the note, 2
   links to open and a prompt for Claude in Chrome per card, and I decide. Evidence
   pages are read from the search cache. New searches may use Exa, up to 40 queries
   (about $0.28).
-- Build stage 15 state on 2026-11-27:
-  - Runs: `runs/dev-stage15-extract-v4/` (extraction test on 324 pages),
-    `runs/dev-stage15/` (first full run, before the fix round) and
-    `runs/dev-stage15-b/` (after the fix round, 29 of 35 selected clusters checked
-    because of the query bug below).
-  - `dev-stage15`: 503 pages, 1,982 statements, 1,472 clusters (311 with two or more
-    members, 100 of them mixed), 24 of 25 checked clusters passed, 15 cards. With the
-    158 confirmed match labels (63 true): 10 of 11 items in the clusters, 10 of 11
-    blind, 2 of 11 in the cards (gt02, gt03). gt05 has no statement.
-  - Fix round (D56 to D60): stricter fit prompt, paper limit, card grouping, 35
-    checked clusters, title and cost sentences in two prompts.
-  - Bug fixed: the query-writing call gave no solutions queries when only the
-    corroboration query was wanted, so a one-site cluster with a quantified cost never
-    got a check. On `runs/dev-stage15-c/` all 35 selected clusters got their queries.
-  - Opus comparison (`runs/dev-stage15-c/` against `runs/dev-stage15-c-opus/`): D62.
-  - Funnel check and second label (D61, 3.21), then the limit of $9 (D63).
-  - Final run: `runs/dev-stage15-d/`, with 2 consistency runs (`-r2`, `-r3`). 300
-    labels (195 not addressable, 172 not specific), 35 checks, 30 candidates passed,
-    15 cards. Of the 20 checked clusters with one site, 17 reached 2 counted sources.
-  - Evaluation of the final run (all labels confirmed by the author):
-    - Ground truth: 10 of 11 items in the clusters, 10 of 11 blind, 3 of 11 in the
-      cards (gt01, gt02, gt09). gt07 and gt10 passed the gates below rank 15. gt05 has
-      no statement.
-    - Review of the top 10: 5 pass the four questions (real 10, granularity 6,
-      evidence 10, not solved 9), and 4 are worth an interview. On 6 of the 10 cards
-      the cost figure is not a cost of the card's problem.
-    - Consistency: average top-10 overlap of 23% (4, 2 and 1 shared cards). Fresh
-      extraction changes the clusters, about 240 clusters tie at one preliminary
-      score, and most cards tie on the final score.
-    - Quote check: 267 of 267. Without the solutions check, 9 of the top 10 stay.
+- Final run: `dev-stage15-d`, with the repeat runs `-r2` and `-r3` for the consistency.
+  All three are in `data/sample_runs/`. All labels were confirmed by the author.
+  - Funnel: 503 pages, 1,982 statements, 1,472 clusters, 300 labels (195 not
+    addressable, 172 not specific), 35 checks, 30 candidates passed, 15 cards. Of the
+    20 checked clusters with one site, 17 reached 2 counted sources.
+  - Ground truth: 10 of 11 items in the clusters, 10 of 11 blind, 3 of 11 in the
+    cards (gt01, gt02, gt09). gt07 and gt10 passed the gates below rank 15. gt05 has
+    no statement.
+  - Review of the top 10: 5 pass the four questions (real 10, granularity 6,
+    evidence 10, not solved 9), and 4 are worth an interview. On 6 of the 10 cards
+    the cost figure is not a cost of the card's problem.
+  - Consistency: average top-10 overlap of 23% (4, 2 and 1 shared cards). Fresh
+    extraction changes the clusters, 237 clusters tie at a preliminary score of 0.38
+    and 62 at 0.31, and most cards tie on the final score.
+  - Quote check: 267 of 267. Without the solutions check, 9 of the top 10 stay.
   - Main findings for the limitations: the score does not separate the candidates (13
     of 15 cards tie at 0.85, so the order is the source count, and broad clusters have
     more sources), 12 specific candidates passed the gates below rank 15, and the list
     changes between runs.
-- Results for the items that were listed for build stage 15:
-
-| Item | Result |
-| --- | --- |
-| W1, same origin counted twice | Not measured. Goes to the limitations. |
-| W2, unsolvable problem at the top | Venture-fit gate (D56). On the final run no card in the top 15 is economics or policy by my labels. |
-| W3, several causes in one card | Atomic statements (D57) and the second label (D61). 4 of the top 10 cards still fail the granularity question. |
-| W4, evidence outside the card's scope | Still there: on 6 of the top 10 cards of the final run the cost figure is not a cost of the card's problem. Opus improved it on 4 of 35 clusters. |
-| W5, one cost figure when sources disagree | Not measured. Goes to the limitations. |
-| W6, specific need inside a broad cluster | 6 of 22 broad checked clusters hold about 15 specific member statements (funnel check). Not fixed: the second label drops the broad cluster, it does not split it. |
-| Top 25 clusters that are economics or policy | 6 of 25 on `dev-stage14`. |
-| `min_page_chars` | Not tuned. 5 pass-1 and 2 pass-2 pages were dropped. |
-| Seed group spread | Open web 162 pages, press 152, associations 112, institutions 77 (69 with statements). Thin seeds: recyclingtoday.com 5, JRC 5, sustainableplastics.com 0. No regrouping. |
-| Run time and `workers` | 908 s at 8 workers. |
-| Papers in the source count | 14, 14 and 11 papers on three of the top four cards. Paper limit (D59). |
-| Items 10 and 11 depend on problem-kind texts | Both are found blind, with 1 blind statement each. |
-| Items 4 and 5 in one-member clusters | gt04 sits in two one-site clusters, gt05 has no statement. The threshold stays. |
-| On-topic rate | 36 of 40 random statements. The 4 others are generic SME items from OECD pages. |
-| Query templates that name PDFs | Not tried, for lack of time. |
-| Demoted pages | 79. About 8 are wrong by the rule (38 page heads read, 34 bpf.co.uk pages judged by URL). No change: without demotions one card enters the top 10. |
-| `max_chunk_chars` and quote limits | Not tuned. 29 statements lost (1.4%), 24 excerpts cut. |
-| Split pairs of items 2 and 11 | gt02 is in one cluster (8 of 8 members). gt11 is spread over 5 clusters. |
-| Mixed clusters | 100 of 311. 6 of the 15 cards of the final run are mixed. |
-| Larger clusters are broader | Yes: 5 of 20 clusters with three or more members are specific, against 9 of 20 one-member clusters (my labels). |
-| Source weight and the 2-source gate | The weights and the gate did not change. The selection did (D61): 12 one-member clusters were checked on the final run, and 743 candidates are leads. |
-| Atomicity rule | Done (D57). |
-| Same-problem test of the page read | 15 of 19 sampled excerpts state the problem. Not tuned. |
-| Cost choice of the check | Better on Opus for 4 of 35 clusters (D62), still weak (see W4). |
-| Policy items as solutions | Covered by the venture-fit gate. |
-| `company_report` in extraction | Done, with extraction version 4. |
-| `unverified_solutions` lists | Useful in the review: for `cl0007` the list names a commercial product (Dow INTUNE) that the searched pages missed, and it changed the answer to "not already solved". Not reviewed card by card. |
-| Pass-2 cost | $1.45 of $3.13 on `dev-stage15`. About $5 of $7.69 on a consistency run of the final config (search, page read, Opus check and synthesis). |
-| `near_duplicate_overlap` | Not tuned. |
-| Stage `other` | 0 of 15 cards. |
-| Titles over 12 words | 13 of 15 before the prompt sentence, 9 to 11 of 15 after it on Sonnet, 1 of 15 on Opus. |
-| Source cap of 5 | 13 of 15 cards of the final run tie at 0.85, and the tie-break is the source count. The cap stays. A score that separates the candidates is phase 2. |
-| Duplicate cards | Card grouping (D60): film and flexibles cards went from 5 to 3. On the final run it made 2 merges, and cards 3 and 4 (film economics, film jamming) stay apart. |
-- If time runs short, cut in this order: the OpenAI-compatible provider, CI, and the
-  notebook beyond a minimal demo. The LLM judge is already cut, and the Opus comparison
-  is done (D62).
+- The history of the dev runs, the funnel check and the result of every open item of
+  build stage 15 (W1 to W6, untuned values, demotions, seed spread) are in
+  docs/RUN_LOG.md. The notebook holds more numbers of the final run (sections 2.1, 3.5,
+  3.8 and 4).
+- Cut for the deadline: the LLM judge, and on 2026-11-28 the OpenAI-compatible
+  provider. CI, the notebook and the Opus comparison (D62) are done.
 
 ## Appendix A: Project brief (full text)
 

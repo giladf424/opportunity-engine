@@ -48,8 +48,8 @@ Date: 2026-11-12. Details: CONTEXT.md 3.6.
 - Chose: I chose to check every candidate for existing solutions before it becomes a
   card, over leaving this to the human reviewer, because a pain point that ten startups
   already solve is not an opportunity.
-- Downside: it needs a second search pass and the most expensive LLM stage, about a third
-  of the run cost.
+- Downside: it needs a second search pass and the most expensive LLM stage, more than
+  half of the run cost ($4.30 of $7.69 on the final config).
 - Accepted because: without it the top of the list fills with known, solved problems, and
   the reviewer loses trust in the output.
 - If the project grew: I would add startup and patent databases as sources for this
@@ -166,7 +166,7 @@ Date: 2026-11-15. Details: CONTEXT.md 3.14.
 - Downside: it is not the cheapest ($7 per 1,000 against $1 to $5), and the pipeline
   depends on one vendor's index and text extraction.
 - Accepted because: it removes the fetch-and-clean stage (about half a day of work), and
-  search is about $0.80 per run.
+  search is about $1.24 per run.
 - If the project grew: I would add a second provider and compare recall on the ground
   truth, and add my own fetcher for sources that Exa covers badly.
 
@@ -185,6 +185,8 @@ Date: 2026-11-15. Details: CONTEXT.md 3.14.
   with Technology Scouting.
 
 ## D14. A cheap model for extraction and a stronger model for reasoning
+
+The check and the card writing moved to Claude Opus in D62.
 
 Date: 2026-11-15. Details: CONTEXT.md 3.15.
 
@@ -226,6 +228,8 @@ Date: 2026-11-15. Details: CONTEXT.md 3.15.
   `EmbeddingProvider` interface.
 
 ## D17. The local LLM provider is a stretch goal
+
+Not built for the submission: the provider was cut on 2026-11-28 for the deadline.
 
 Date: 2026-11-15. Details: CONTEXT.md 3.1, 3.15.
 
@@ -351,6 +355,8 @@ Date: 2026-11-15. Details: CONTEXT.md 3.15.
   as an option.
 
 ## D26. Hard gates before a cluster becomes a card
+
+Three more gates were added in D56, D60 and D61.
 
 Date: 2026-11-15. Details: CONTEXT.md 3.19.
 
@@ -525,7 +531,10 @@ Date: 2026-11-18. Details: CONTEXT.md 3.16.
   and a cosine threshold of 0.17, over `bge-small` and the placeholder of 0.35, because
   on 60 hand-labeled pairs bge-base separated same from different best (AUC 0.84,
   against 0.76 to 0.80 for bge-small, bge-large and mxbai-large), and 0.35 merged 200 of
-  248 statements into one cluster.
+  248 statements into one cluster. Between 0.16 and 0.17, which both get 53 of the 60
+  pairs right, I took 0.17: it splits 5 same pairs and merges 2 different ones, against
+  7 splits and no merge at 0.16. A split can make a cluster fail the 2-source gate with
+  no trace, while a merge shows up in the `mixed` flag.
 - Downside: 60 pairs with 12 same pairs is a small sample, and the threshold rests on a
   few pairs near the boundary. At 0.17, 5 of the 12 same pairs are still split, three of
   them on ground-truth items. The pairs come from one dev run with a temporary sector
@@ -568,6 +577,8 @@ Date: 2026-11-18. Details: CONTEXT.md 3.16.
 - If the project grew: I would weight a cost level by how many members support it.
 
 ## D40. A cheap page read, then a verdict on the notes
+
+The verdict model is Claude Opus since D62.
 
 Date: 2026-11-19. Details: CONTEXT.md 3.20, 3.15.
 
@@ -613,8 +624,8 @@ Date: 2026-11-19. Details: CONTEXT.md 3.13, 3.20.
   gate unless pass 2 brings a second source.
 - Downside: a search for the statement itself looks for agreement, so it can return
   rewrites of the same story, and the page read accepted some pages that only cover the
-  wider topic. Both inflate the source count. It also adds up to 25 queries and 250 page
-  reads, about $0.40 per run.
+  wider topic. Both inflate the source count. It also adds up to 35 queries and 350 page
+  reads, about $0.60 per run.
 - Accepted because: on the dev run, the evidence pages for the three clusters that got
   the query all came from it and none from the solutions queries. It is a config switch,
   so the run without it is a free ablation.
@@ -830,17 +841,21 @@ Date: 2026-11-24. Details: CONTEXT.md 3.17. Replaces the consistency part of D23
   because the differences between runs start in extraction and clustering. Frozen
   clusters give the same 25 checked clusters in every run, so the top 10 would overlap
   almost by construction.
-- Downside: about $3.5 per run instead of about $1.85, the runs need the API and cannot
+- Downside: about $3.5 per run instead of about $1.85 when I decided (a run of the
+  final config costs about $7.7), the runs need the API and cannot
   use replay, and the overlap includes pass-2 search differences, so it is not pure
   LLM variance. The plan of D23, the same cached search results for all runs, was not
   possible: new statements give new clusters and new pass-2 queries, which are not in
   the cache.
 - Accepted because: the number answers the question a user has, whether a rerun gives
-  the same cards. The final run counts as run 1, so only 2 more runs are paid, about $7.
+  the same cards. The final run counts as run 1, so only 2 more runs are paid, about $7
+  when I decided and about $15 with the final config.
 - If the project grew: I would also report the overlap with frozen clusters, to show
   how much of the difference comes from the late stages.
 
 ## D56. A venture-fit label before search pass 2, used as a gate
+
+The pool of 70 labeled clusters became 300 in D61.
 
 Date: 2026-11-26. Details: CONTEXT.md 3.21, 3.13, 3.19.
 
