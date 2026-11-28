@@ -149,7 +149,7 @@ stood after the final run.
 | Items 4 and 5 in one-member clusters | gt04 sits in two one-site clusters, gt05 has no statement. The threshold stays. |
 | On-topic rate | 36 of 40 random statements. The 4 others are generic SME items from OECD pages. |
 | Query templates that name PDFs | Not tried, for lack of time. |
-| Demoted pages | 79. About 8 are wrong by the rule (38 page heads read, 34 bpf.co.uk pages judged by URL). No change: without demotions one card enters the top 10. |
+| Demoted pages | 79. About 8 are wrong by the rule (38 page heads read, 34 bpf.co.uk pages judged by URL). No change: without demotions one card enters the top 15. |
 | `max_chunk_chars` and quote limits | Not tuned. 29 statements lost (1.4%), 24 excerpts cut. |
 | Split pairs of items 2 and 11 | gt02 is in one cluster (8 of 8 members). gt11 is spread over 5 clusters. |
 | Mixed clusters | 100 of 311. 6 of the 15 cards of the final run are mixed. |

@@ -159,6 +159,8 @@ opportunity-engine/
   .claude/             the Claude Code agent, hook and settings of the project
   docs/
     ARCHITECTURE.md  REQUIREMENTS.md  DECISIONS.md  PROMPT_HISTORY.md  RUN_LOG.md
+    report.md  report.pdf   the project report and the PDF printed from it
+    figures/                the charts of the report, copied from the notebook outputs
   configs/
     run.default.yaml
     sectors/polymers.yaml
@@ -182,6 +184,7 @@ opportunity-engine/
     evaluation/
     cli.py
   tests/
+  scripts/build_report.py   turns docs/report.md into the HTML page the PDF is printed from
   notebooks/demo.ipynb
   data/sample_runs/    the final run and the cards of its two repeat runs
   runs/      (git-ignored)

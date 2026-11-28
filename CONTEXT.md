@@ -535,12 +535,18 @@ models through config. This also covers the API-or-local requirement from Flex.
   `data/sample_runs/<run_id>/`: the final run whole, and the cards, config and usage of
   its two consistency runs. The folder names are the run ids, because the evaluation
   files name the runs by id.
-- The report is written in Markdown in the repo, about 8-10 pages: introduction and Flex
-  context, problem definition and definition of a win, pipeline design, corpus and
-  sources, card schema, evaluation method and results, limitations, integration
-  recommendations for Flex, and an appendix with the top cards and the config.
-- The report is also delivered as a PDF or an HTML page (with pipeline diagrams). The
-  format is chosen at the end, depending on the time left.
+- The report is `docs/report.md`, written in Markdown: introduction and Flex context,
+  problem definition and definition of a win, pipeline design, corpus and sources, card
+  schema, evaluation method and results, limitations and integration recommendations
+  for Flex. The body is 11 pages (the plan was 8-10). Its numbers and its three charts
+  come from the notebook and are not computed again.
+- The appendices hold the table of the 15 cards, one card in full, the 12 specific
+  candidates below rank 15, the main config values and the deliverables of the brief.
+  The 15 full cards are in `summary.md` of the final run.
+- The delivered format is a PDF, `docs/report.pdf`, committed (build stage 18).
+  `scripts/build_report.py` turns the Markdown into an HTML page, and a Chromium browser
+  prints the page. The command is in the script. The page is not committed, because it
+  loads Mermaid from a CDN to draw the pipeline diagram.
 
 ### 3.20 Search pass 2 and the solutions check
 
@@ -733,7 +739,7 @@ Decided, see 3.18.
 
 ### 5.10 Report outline
 
-Decided, see 3.18. Still open: PDF or HTML for the delivered report.
+Decided, see 3.18.
 
 ## 6. Pipeline and architecture
 
@@ -763,13 +769,12 @@ Update the status column at the end of every build stage.
 | 15 | Prompt tuning on real data | 4 | done |
 | 16 | Notebook | 2 | done |
 | 17 | README and ARCHITECTURE.md update | 2 | done |
-| 18 | Report | 5 | |
+| 18 | Report | 5 | done |
 
 - Each stage follows the workflow in the CLAUDE.md files: plan, approval, code with tests,
   checks, memory review, commit draft.
-- The LLM judge (stretch goal of 3.17) is cut for now. It is the optional last item
-  after stage 18. The notebook and the report are ordered by metric, so a judge section
-  can be added without a rewrite.
+- The LLM judge (stretch goal of 3.17) is cut. The notebook and the report are ordered
+  by metric, so a judge section can be added without a rewrite.
 - The sample dataset (3.18) was copied in stage 16, because the notebook reads it.
 - Build stage 16: `notebooks/demo.ipynb` reruns the pipeline from the cache and then
   reads `data/sample_runs/`. Its section 4 follows the hand labels of the funnel

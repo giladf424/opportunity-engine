@@ -163,6 +163,8 @@ The tests run offline and never call a paid API.
 
 ## Documentation
 
+- [docs/report.pdf](docs/report.pdf): the project report. Its source is
+  [docs/report.md](docs/report.md).
 - [CONTEXT.md](CONTEXT.md): the project background and what was decided.
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): what the system must do, and the
   acceptance criteria.

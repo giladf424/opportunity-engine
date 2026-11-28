@@ -95,6 +95,8 @@ All notable changes to this project are documented in this file. The format foll
   cards of its two repeat runs.
 - `build_replay_providers`: providers that answer every search and LLM call only from
   the cache. `render_card`: one card as Markdown.
+- The project report: `docs/report.md` and `docs/report.pdf`, with the script that builds
+  the page the PDF is printed from.
 
 ### Changed
 
