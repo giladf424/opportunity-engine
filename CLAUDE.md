@@ -2,8 +2,8 @@
 
 @CONTEXT.md
 
-CONTEXT.md holds the project background, every decision made so far, the open decisions,
-and the full project brief. Read it before planning any work.
+CONTEXT.md (imported above, already in context) holds the project background, every
+decision made so far, the open decisions, and the full project brief.
 
 ## Scope guard
 
@@ -89,12 +89,14 @@ and the full project brief. Read it before planning any work.
 
 ## Paid API calls
 
-- The API budget is limited (see CONTEXT.md section 4.3). Before running any command that
-  calls a paid API (LLM or search), state what it calls and the estimated cost, and wait
-  for my approval.
+- Before running any command that calls a paid API (LLM or search), state what it calls,
+  the estimated cost and the estimated run time, and wait for my approval. The budget is
+  in CONTEXT.md section 4.3.
 - Tests never call paid APIs. Use recorded fixtures or fake providers.
-- During development, run with small limits (few queries, few pages) and cache raw search
-  results and LLM responses on disk, so reruns do not pay twice.
+- Size a development run for the question it answers. A full run is fine when the
+  question needs one, and a small run (few queries, few pages) is better when it answers
+  the question faster.
+- Cache raw search results and LLM responses on disk, so reruns do not pay twice.
 
 ## Architecture guardrails
 

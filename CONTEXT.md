@@ -1,6 +1,6 @@
 # Project Context: opportunity-engine
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 This file is the single source of truth for the project background and decisions.
 Section 3 holds what I decided, section 5 holds what is still open.
@@ -608,11 +608,12 @@ Decided in build stage 9.
      named solutions (name, type, what it does, the stated limit, one excerpt) and the
      page type. The code verifies every excerpt as in extraction, and drops a solution
      or a cost whose excerpt is not on the page. A long page is split as in extraction.
-  2. Verdict (Sonnet, medium effort): one call per cluster on the page notes, not on the
+  2. Verdict (Opus, medium effort): one call per cluster on the page notes, not on the
      pages. It returns the existing solutions with their gap, the overall
      `solution_gap` and the cost signal.
 - Why two steps: one Sonnet call that reads 30 pages of about 7,000 tokens costs about
-  $0.40 per cluster, so about $10 for 25 clusters, against a run limit of $5.
+  $0.40 per cluster, so about $14 for 35 clusters, against a run limit of $9 (it was
+  about $10 for 25 clusters against $5 when this was decided).
 - Solutions come only from pass-2 pages. The `url` of a solution is the page it was
   found on, and the code drops a solution whose url is not a page of the cluster with a
   noted solution. The reasons: no invented names or links, current data, the same
