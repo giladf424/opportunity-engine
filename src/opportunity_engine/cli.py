@@ -9,6 +9,7 @@ import typer
 from pydantic import ValidationError
 
 from opportunity_engine import __version__
+from opportunity_engine.cache import DiskCache
 from opportunity_engine.config import load_run_config
 from opportunity_engine.costs import BudgetExceededError
 from opportunity_engine.evaluation import report as evaluation
@@ -16,7 +17,11 @@ from opportunity_engine.evaluation.ground_truth import load_ground_truth
 from opportunity_engine.models import ProgressEvent, ProgressStatus
 from opportunity_engine.pipeline import run_discovery
 from opportunity_engine.providers.base import CacheMissError, MissingKeyError, SearchError
-from opportunity_engine.providers.registry import build_embedding_provider
+from opportunity_engine.providers.registry import (
+    ProviderSet,
+    build_embedding_provider,
+    build_replay_providers,
+)
 from opportunity_engine.runstore import (
     CARDS_FILE,
     CONSISTENCY_FILE,
@@ -93,30 +98,44 @@ def run(
     ] = None,
     replay: Annotated[
         bool,
-        typer.Option("--replay", help="Answer searches only from the cache."),
+        typer.Option(
+            "--replay",
+            help="Answer every search and LLM call only from the cache. A miss stops the run.",
+        ),
     ] = False,
     no_llm_cache: Annotated[
         bool,
         typer.Option("--no-llm-cache", help="Neither read nor write the LLM cache."),
     ] = False,
 ) -> None:
-    """Run the discovery pipeline and write a run folder."""
+    """Run the discovery pipeline and write a run folder.
+
+    With `--replay` the run gets providers that read only the cache, so it sends no
+    request, needs no API key and cannot cost anything.
+    """
     try:
         run_config = load_run_config(config)
     except (OSError, ValueError) as error:
         raise _fail(f"cannot load {config}: {error}") from error
+    if no_llm_cache:
+        run_config = run_config.model_copy(update={"llm_cache": False})
+    providers: ProviderSet | None = None
     if replay:
+        if not run_config.llm_cache:
+            raise _fail("--replay reads the LLM cache, so it cannot run with the LLM cache off")
         run_config = run_config.model_copy(
             update={"search": run_config.search.model_copy(update={"replay": True})}
         )
-    if no_llm_cache:
-        run_config = run_config.model_copy(update={"llm_cache": False})
+        try:
+            providers = build_replay_providers(run_config, DiskCache(run_config.cache_dir))
+        except ValueError as error:
+            raise _fail(str(error)) from error
     run_id = run_id or new_run_id()
     folder = run_config.runs_dir / run_id
 
     start = time.perf_counter()
     try:
-        cards = run_discovery(run_config, _print_progress, run_id=run_id)
+        cards = run_discovery(run_config, _print_progress, providers=providers, run_id=run_id)
     except (
         BudgetExceededError,
         CacheMissError,

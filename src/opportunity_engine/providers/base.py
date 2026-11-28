@@ -23,7 +23,7 @@ class SearchError(Exception):
 
 
 class CacheMissError(Exception):
-    """A replayed search has no entry in the cache."""
+    """A replayed search or LLM call has no entry in the cache."""
 
 
 class MissingKeyError(Exception):

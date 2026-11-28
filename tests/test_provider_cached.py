@@ -164,3 +164,24 @@ def test_llm_entry_that_is_not_valid_is_requested_again(cache: DiskCache) -> Non
     assert inner.calls == 1
     assert usage == PAID
     assert answer == Answer(text="system|user|1")
+
+
+def test_llm_replay_reads_what_a_live_run_stored(cache: DiskCache) -> None:
+    stored, _ = CachedLLMProvider(FakeLLM(), cache).complete(
+        "system", "user", Answer, "fake-small", "low"
+    )
+
+    answer, usage = CachedLLMProvider(None, cache).complete(
+        "system", "user", Answer, "fake-small", "low"
+    )
+
+    assert answer == stored
+    assert usage == HIT
+
+
+def test_llm_replay_miss_raises(cache: DiskCache) -> None:
+    CachedLLMProvider(FakeLLM(), cache).complete("system", "user", Answer, "fake-small", "low")
+    replay = CachedLLMProvider(None, cache)
+
+    with pytest.raises(CacheMissError, match="no cached answer for a Answer call on fake-large"):
+        replay.complete("system", "user", Answer, "fake-large", "low")

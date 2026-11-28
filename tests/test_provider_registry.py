@@ -6,14 +6,16 @@ import pytest
 
 from opportunity_engine.cache import DiskCache
 from opportunity_engine.config import RunConfig, Settings, load_run_config, load_settings
+from opportunity_engine.models import Usage
 from opportunity_engine.providers.anthropic import AnthropicLLMProvider
-from opportunity_engine.providers.base import MissingKeyError
+from opportunity_engine.providers.base import CacheMissError, MissingKeyError
 from opportunity_engine.providers.cached import CachedLLMProvider, CachedSearchProvider
 from opportunity_engine.providers.fastembed import FastembedProvider
 from opportunity_engine.providers.registry import (
     build_embedding_provider,
     build_llm_provider,
     build_providers,
+    build_replay_providers,
     build_search_provider,
 )
 
@@ -126,3 +128,20 @@ def test_build_providers_makes_one_llm_provider_per_name(
     assert isinstance(providers.embedder, FastembedProvider)
     assert list(providers.llm) == ["anthropic"]
     assert isinstance(providers.llm["anthropic"], CachedLLMProvider)
+
+
+def test_replay_providers_read_only_the_cache(run: RunConfig, cache: DiskCache) -> None:
+    providers = build_replay_providers(run, cache)
+
+    assert isinstance(providers.search, CachedSearchProvider)
+    assert isinstance(providers.embedder, FastembedProvider)
+    assert list(providers.llm) == ["anthropic"]
+    with pytest.raises(CacheMissError):
+        providers.llm["anthropic"].complete("system", "user", Usage, "claude-haiku-5-5", "low")
+
+
+def test_replay_providers_reject_an_unknown_search_provider(
+    run: RunConfig, cache: DiskCache
+) -> None:
+    with pytest.raises(ValueError, match="unknown search provider: other"):
+        build_replay_providers(with_search(run, provider="other"), cache)

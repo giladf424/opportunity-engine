@@ -38,9 +38,13 @@ class CachedSearchProvider:
 
 
 class CachedLLMProvider:
-    """Answers an LLM call from the cache, and calls `inner` on a miss."""
+    """Answers an LLM call from the cache, and calls `inner` on a miss.
 
-    def __init__(self, inner: LLMProvider, cache: DiskCache) -> None:
+    With `inner` set to None the provider only replays the cache, and a miss raises
+    CacheMissError.
+    """
+
+    def __init__(self, inner: LLMProvider | None, cache: DiskCache) -> None:
         self._inner = inner
         self._cache = cache
 
@@ -55,6 +59,8 @@ class CachedLLMProvider:
                 return schema.model_validate(cached), Usage(cached_calls=1)
             except ValidationError:
                 pass
+        if self._inner is None:
+            raise CacheMissError(f"no cached answer for a {schema.__name__} call on {model}")
         answer, usage = self._inner.complete(system, user, schema, model, effort)
         self._cache.put(LLM_NAMESPACE, key, answer.model_dump(mode="json"))
         return answer, usage

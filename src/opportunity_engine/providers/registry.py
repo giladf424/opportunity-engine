@@ -31,16 +31,24 @@ def _key(secret: SecretStr | None, name: str) -> str:
     return value
 
 
+def _replay_search_provider(run: RunConfig, cache: DiskCache) -> SearchProvider:
+    """Return a search provider that reads only the cache entries of the run's provider."""
+    name = run.search.provider
+    if name != exa.PROVIDER_NAME:
+        raise ValueError(f"unknown search provider: {name}")
+    return CachedSearchProvider(None, cache, name)
+
+
 def build_search_provider(run: RunConfig, settings: Settings, cache: DiskCache) -> SearchProvider:
     """Return the search provider of a run, behind the search cache.
 
     In replay mode the provider reads only the cache and needs no API key.
     """
+    if run.search.replay:
+        return _replay_search_provider(run, cache)
     name = run.search.provider
     if name != exa.PROVIDER_NAME:
         raise ValueError(f"unknown search provider: {name}")
-    if run.search.replay:
-        return CachedSearchProvider(None, cache, name)
     inner = ExaSearchProvider(_key(settings.exa_api_key, "EXA_API_KEY"), run.prices)
     return CachedSearchProvider(inner, cache, name)
 
@@ -75,12 +83,31 @@ class ProviderSet:
     llm: Mapping[str, LLMProvider]
 
 
+def _llm_names(run: RunConfig) -> list[str]:
+    """Return the provider names that the LLM stages of a run config name."""
+    return sorted({stage.provider for _, stage in run.llm})
+
+
 def build_providers(run: RunConfig, settings: Settings, cache: DiskCache) -> ProviderSet:
     """Return the search provider, the embedding provider and one LLM provider for each
     provider name that an LLM stage of the run config names."""
-    names = sorted({stage.provider for _, stage in run.llm})
+    names = _llm_names(run)
     return ProviderSet(
         search=build_search_provider(run, settings, cache),
         embedder=build_embedding_provider(run),
         llm={name: build_llm_provider(name, run, settings, cache) for name in names},
+    )
+
+
+def build_replay_providers(run: RunConfig, cache: DiskCache) -> ProviderSet:
+    """Return providers that answer every search and every LLM call only from the cache.
+
+    No request is sent and no API key is needed. A search or an LLM call that is not in
+    the cache raises CacheMissError, so a run with these providers cannot cost anything.
+    The embedding provider is the local one of the run config.
+    """
+    return ProviderSet(
+        search=_replay_search_provider(run, cache),
+        embedder=build_embedding_provider(run),
+        llm={name: CachedLLMProvider(None, cache) for name in _llm_names(run)},
     )
