@@ -283,7 +283,10 @@ models through config. This also covers the API-or-local requirement from Flex.
   the on-disk cache. Replay is a mode of the configured provider (`search.replay: true`),
   because the cache entries are stored under the name of the provider that wrote them.
   In replay mode no request is sent, no API key is needed, and a query that is not in the
-  cache is an error. Tests and the notebook use replay. A second live provider (for
+  cache is an error. Tests and the notebook use replay.
+- `--replay` on the CLI, and the notebook, also answer every LLM call only from the
+  cache, and a missing answer stops the run (build stage 16, see D64). Search replay
+  with fresh LLM calls needs `search.replay: true` in the config file. A second live provider (for
   example Tavily) is added only if time remains.
 - The Exa request asks for the full page text with no length cap. Extraction sends a
   page whole up to `max_chunk_chars` (default 40,000 characters, an untuned
@@ -552,13 +555,15 @@ models through config. This also covers the API-or-local requirement from Flex.
   stage 15 it must also not be labeled not addressable or not specific, and not repeat
   a better-ranked card (3.21).
 - A fresh run costs at most $9 (D63) and takes at most 30 minutes. The first target of
-  $3.5 is not met: a fresh run is about $8.1 (4.3). A run stops when its estimated
+  $3.5 is not met: a fresh run is about $8.25 (4.3). A run stops when its estimated
   spend passes `max_cost_usd` from config.
 - The budget is checked before every search and LLM call, not between stages (D47). A
   stopped run keeps its finished stage files, `usage.json` and `diagnostics.json`, and
   has no `cards.json`.
 - A fully cached rerun makes no API call, takes under 2 minutes, and gives an identical
-  `cards.json`, apart from `run.run_id` and `run.timestamp` on each card. The run
+  `cards.json`, apart from `run.run_id` and `run.timestamp` on each card. Measured in
+  build stage 16: no paid call and identical cards, but about 170 s, because the
+  embeddings are computed again on every run. The time limit is missed and stays. The run
   metadata stays on every card, so a card copied out of the file can still be traced to
   its run and config.
 - The LLM cache can be turned off per run while the search cache stays on, for the
@@ -580,7 +585,10 @@ models through config. This also covers the API-or-local requirement from Flex.
   `diagnostics.json` with everything a stage skipped, dropped, cut or failed on (D48).
   The layout is in docs/ARCHITECTURE.md.
 - The search and LLM cache is shared across runs and git-ignored.
-- The final run is committed as the sample dataset, without full page text.
+- The final run is committed as the sample dataset, without full page text, in
+  `data/sample_runs/<run_id>/`: the final run whole, and the cards, config and usage of
+  its two consistency runs. The folder names are the run ids, because the evaluation
+  files name the runs by id.
 - The report is written in Markdown in the repo, about 8-10 pages: introduction and Flex
   context, problem definition and definition of a win, pipeline design, corpus and
   sources, card schema, evaluation method and results, limitations, integration
@@ -717,8 +725,9 @@ docs/PROMPT_HISTORY.md.
   final config (300 labels, 35 checked clusters, Opus for the check and the synthesis)
   a run with fresh LLM calls and pass 1 from the search cache cost $7.69 and took
   1,227 s (`runs/dev-stage15-d-r2/`): labels $1.79, pass-2 search $0.68, page read
-  $1.43 (1,284 calls), check $2.18, synthesis $0.71, extraction $0.83. With the $0.42
-  of pass 1, a fully fresh run is about $8.1.
+  $1.43 (1,284 calls), check $2.18, synthesis $0.71, extraction $0.83. Pass 1 is
+  80 queries at $0.007, so $0.56 (the $0.42 of the first full run were 60 paid
+  queries), and a fully fresh run is about $8.25.
 
 ## 5. Open decisions for the design phase
 
@@ -819,7 +828,7 @@ Update the status column at the end of every build stage.
 | 13 | Sector config and ground-truth content | 2 | done |
 | 14 | Evaluation code | 3 | done |
 | 15 | Prompt tuning on real data | 4 | done |
-| 16 | Notebook | 2 | |
+| 16 | Notebook | 2 | done |
 | 17 | README and ARCHITECTURE.md update | 2 | |
 | 18 | Report | 5 | |
 
@@ -828,8 +837,13 @@ Update the status column at the end of every build stage.
 - The LLM judge (stretch goal of 3.17) is cut for now. It is the optional last item
   after stage 18. The notebook and the report are ordered by metric, so a judge section
   can be added without a rewrite.
-- The sample dataset (3.18) is prepared in stage 17: `runs/` is git-ignored, so the
-  final run is copied without page text to a committed folder.
+- The sample dataset (3.18) was copied in stage 16, because the notebook reads it.
+- Build stage 16: `notebooks/demo.ipynb` reruns the pipeline from the cache and then
+  reads `data/sample_runs/`. Its section 4 follows the hand labels of the funnel
+  check (3.21) through the final run: of the 414 specific clusters, 365 got no label,
+  3 were rejected by the label, 25 were labeled yes and not checked, 1 failed a gate,
+  12 passed below rank 15 and 8 are cards. The labels are in
+  `eval/funnel_labels.json` of the final run.
 - Run folders made before 2026-11-27 (`dev-stage15` and older) cannot be read by
   `evaluate`, because their config snapshot and candidates lack newer fields. Their
   match labels still carry over with `--labels-from`.

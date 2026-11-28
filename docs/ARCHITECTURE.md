@@ -6,8 +6,8 @@ interfaces, the data models and the run folder. What the system must do is in
 [DECISIONS.md](DECISIONS.md).
 
 Status: this is the approved design. The code holds the nine pipeline stages,
-`run_discovery`, the CLI `run` and `evaluate` commands, the polymers sector config and
-the evaluation code. Not built yet: the notebook. This document is updated in the same
+`run_discovery`, the CLI `run` and `evaluate` commands, the polymers sector config,
+the evaluation code and the demo notebook. This document is updated in the same
 change as the code it describes. The prefix of a run file is the number of the stage that writes
 it.
 
@@ -204,7 +204,7 @@ opportunity-engine/
     cli.py
   tests/
   notebooks/demo.ipynb
-  data/sample_run/
+  data/sample_runs/    the final run and the cards of its two repeat runs
   runs/      (git-ignored)
   .cache/    (git-ignored)
 ```
@@ -218,9 +218,9 @@ opportunity-engine/
 | `pipeline.py` | `run_discovery`: the stage order, the progress callback and the budget stop. |
 | `stages/` | One module per stage: `queries` (the discovery queries and the follow-up queries of pass 2), `search` (both passes), `extract`, `cluster`, `fit` (the venture-fit label and the selection for pass 2), `solutions` (the pass-2 page read and the solutions and cost check), `cards`. A stage is a function from input models to output models. |
 | `ranking.py` | The `Ranker` interface, the score function with its component values, and the evidence ranker. |
-| `summary.py` | `render_summary`: the Markdown text of `summary.md`. |
+| `summary.py` | `render_summary`: the Markdown text of `summary.md`. `render_card`: the section of one card. |
 | `diagnostics.py` | `RunDiagnostics`: per stage, what was skipped, dropped, cut or failed. |
-| `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names. |
+| `providers/` | The provider interfaces (`base`), their implementations (`anthropic`, `exa`, `fastembed`), the cache wrappers (`cached`), and the `registry` that builds the providers a run config names, or the replay providers that read only the cache. |
 | `prompts/` | One Markdown prompt file per LLM stage, loaded with `load_prompt(name)`. |
 | `cache.py` | The on-disk cache for search results and LLM responses. |
 | `runstore.py` | Reading and writing the run folder. |
@@ -228,7 +228,7 @@ opportunity-engine/
 | `domains.py` | `site_of`: the registrable domain of a host, so subdomains count as their site. Uses the suffix list bundled with `tldextract`, with no network access. |
 | `sources.py` | `group_sources`: groups evidence pages into independent sources by site and by near-duplicate text (word 5-grams). |
 | `evaluation/` | The evaluation of a run, computed from its run folder with no paid call. `report` has the two entry functions: `propose` writes the files to fill in by hand, and `evaluate` returns an `EvaluationReport`. `matching` proposes ground-truth matches per statement and card, `recall` counts the confirmed ones (all, blind, cards) and follows each item through clusters, gates and cards, `ablations` ranks the candidates again without the solutions check, the near-duplicate grouping or the demotions, `consistency` pairs the top cards of several runs and measures their overlap, `review` holds the review of the top cards, and `quotes` tests every card quote against the cached page text. `pairs` holds the labeled statement pairs and measures how well a distance separates them. `ground_truth` holds the known pain points of a sector and finds discovery queries that name one of them. The rules are in the docstrings. |
-| `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` and `--no-llm-cache`, calls `run_discovery` and prints the progress. `evaluate propose` and `evaluate report` wrap the two functions of `evaluation/report.py` for one run folder, with `--compare` for the other runs of the consistency metric and `--labels-from` to carry match labels from another run. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
+| `cli.py` | The command line wrapper: `run` loads a run config, applies `--replay` (replay providers, see Interfaces) and `--no-llm-cache`, calls `run_discovery` and prints the progress. `evaluate propose` and `evaluate report` wrap the two functions of `evaluation/report.py` for one run folder, with `--compare` for the other runs of the consistency metric and `--labels-from` to carry match labels from another run. An expected error (budget stop, cache miss in replay, missing key, existing run folder) gives one line and exit code 1. |
 
 Dependencies point one way: `cli` and the notebook call `pipeline`, `pipeline` calls
 `stages`, and `stages` call `providers` through the interfaces. `models` and `config` are
@@ -258,6 +258,11 @@ imported by all of them and import none of them, except that `config` imports `m
 - With `search.replay: true` the registry builds a `CachedSearchProvider` with no real
   provider behind it. It needs no API key, and a query that is not in the cache raises
   `CacheMissError`.
+- `build_replay_providers` returns providers that read only the cache for searches and
+  for LLM calls (`CachedLLMProvider` with no real provider behind it). A miss raises
+  `CacheMissError` and stops the run, so such a run sends no request and needs no API
+  key. The CLI flag `--replay` and the notebook use it. The flag cannot be combined
+  with `--no-llm-cache`.
 - The fastembed model is loaded on the first call, and its files live in
   `.cache/fastembed/`.
 - The run config names the provider, the model and the effort for each of the eight LLM
@@ -340,8 +345,21 @@ Each JSONL line is one Pydantic model. A stage file is written when its stage en
 `usage.json` and `diagnostics.json` are written also when a run stops with an error, and
 then cover the stages that ran. `cards.json` and `summary.md` exist only for a finished
 run. The run id is the UTC start time, for example
-`20261116-153000`, and creating a run folder that already exists is an error. The final run is copied to `data/sample_run/` and
-committed, without page text.
+`20261116-153000`, and creating a run folder that already exists is an error.
+
+## Sample runs and the demo notebook
+
+- `data/sample_runs/` is a runs folder that is committed: the final run
+  (`dev-stage15-d`) whole, with its `eval/` files, and `cards.json`, `config.yaml` and
+  `usage.json` of its two repeat runs. No file holds full page text. The folder names
+  are the run ids, because the evaluation files name the runs by id.
+- `eval/funnel_labels.json` of the final run holds one hand label per cluster (A to D)
+  for section 4 of the notebook. No code of the package reads it.
+- `notebooks/demo.ipynb` reruns the pipeline through `run_discovery` with the replay
+  providers when `.cache/` exists, and otherwise skips the rerun. Everything after
+  that reads `data/sample_runs/` through `RunStore` and `evaluate`. The environment
+  variable `DEMO_RERUN=0` skips the rerun, and `tests/test_notebook.py` executes the
+  notebook this way.
 
 ## Cache
 

@@ -966,7 +966,7 @@ Date: 2026-11-27. Details: CONTEXT.md 3.19, 4.3. Supersedes D58.
 
 - Chose: I chose to raise the limit of a fresh run from $7 to $9, over a label pool of
   200 clusters or Sonnet for the check, because a run with the final config measured
-  $7.69 with pass 1 from the cache, so a fully fresh run is about $8.1 and would stop
+  $7.69 with pass 1 from the cache, so a fully fresh run is about $8.25 and would stop
   just before the cards are written.
 - Downside: the run costs more than twice the first target of $3.5, and the limit
   followed the measured cost twice instead of holding it down.
@@ -976,3 +976,21 @@ Date: 2026-11-27. Details: CONTEXT.md 3.19, 4.3. Supersedes D58.
 - If the project grew: I would cut the cost where it is, in the 300 label calls (a
   cached system prompt or a cheaper model after tuning) and in the page read of long
   pages.
+
+## D64. `--replay` answers LLM calls from the cache too
+
+Date: 2026-11-28. Details: CONTEXT.md 3.14.
+
+- Chose: I chose to make `--replay` and the notebook use providers that read only the
+  cache, for searches and for LLM calls, over a replay that covers only the search,
+  because a replayed run with one LLM answer missing from the cache paid for that call
+  with no warning, while the flag reads as "no API call".
+- Downside: the flag can no longer replay the search and pay for fresh LLM calls. That
+  mode, which I used for prompt tests, now needs `search.replay: true` in the config
+  file. `--replay` together with `--no-llm-cache` is an error. The config snapshot of
+  a run does not record that the LLM calls were replayed.
+- Accepted because: a rerun of the final run must not be able to cost anything. It
+  needs no API key, and a miss stops the run and names the missing call. The rerun in
+  the notebook gave the same 15 cards with no paid call.
+- If the project grew: I would add an LLM replay switch to the run config, next to
+  `search.replay`, so that the snapshot records it.

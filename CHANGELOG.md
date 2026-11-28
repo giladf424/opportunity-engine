@@ -89,8 +89,19 @@ All notable changes to this project are documented in this file. The format foll
 - Counted sources: at most `thresholds.max_paper_sources` academic papers count toward
   the source gate, the score and the order. Cards hold `counted_sources` next to
   `independent_sources`.
+- Demo notebook `notebooks/demo.ipynb`: reruns the pipeline from the cache, shows the
+  cards of the final run, its evaluation per metric, and where specific needs are lost.
+- Sample runs in `data/sample_runs/`: the final run with its evaluation files, and the
+  cards of its two repeat runs.
+- `build_replay_providers`: providers that answer every search and LLM call only from
+  the cache. `render_card`: one card as Markdown.
 
 ### Changed
+
+- `--replay` now also answers LLM calls only from the cache. A call that is not in the
+  cache stops the run, and no API key is needed. `--replay` cannot be combined with
+  `--no-llm-cache`. Search replay with fresh LLM calls needs `search.replay: true` in
+  the config file.
 
 - Extraction returns one statement per problem and cause, and the statement starts with
   the actor. The `company_report` page type is narrower.

@@ -45,7 +45,7 @@ A cluster becomes a card only if all seven hold. The thresholds are set in the c
 | Area | Requirement |
 | --- | --- |
 | Cost | A fresh run costs at most $9. The first target of $3.5 was not met; the measured cost is in CONTEXT.md 4.3. |
-| Run time | A fresh run takes at most 30 minutes. A fully cached rerun takes under 2 minutes and makes no API call. |
+| Run time | A fresh run takes at most 30 minutes. A fully cached rerun takes under 2 minutes and makes no API call. The rerun limit is not met: the measured time is in CONTEXT.md 3.19. |
 | Reproducibility | A fully cached rerun gives an identical `cards.json`, apart from the run id and the timestamp on each card. |
 | Configurability | Providers, models, thresholds, score weights, K, `max_cards` and the date range are set in the config, not in code. |
 | Tests | The test suite runs with no network access and no paid API. |

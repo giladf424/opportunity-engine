@@ -30,8 +30,8 @@ uv run opportunity-engine run --config configs/run.default.yaml
 
 `run` calls paid APIs (Claude and Exa) unless every call is in the cache. It prints the
 progress per stage and writes `cards.json`, `summary.md` and the stage files to
-`runs/<run_id>/`. Options: `--run-id NAME`, `--replay` (answer searches only from the
-cache) and `--no-llm-cache`.
+`runs/<run_id>/`. Options: `--run-id NAME`, `--replay` (answer every search and LLM call
+only from the cache, so the run cannot cost anything) and `--no-llm-cache`.
 
 ## Development
 
