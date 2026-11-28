@@ -1,0 +1,1975 @@
+run_id: dev-stage15-d
+items:
+- item_id: gt01
+  title: Black plastic is not sortable by NIR
+  statement: Sorting plants cannot recover black plastic packaging, because near-infrared sorters get
+    no signal from plastics colored with carbon black, so the material ends up in the residue.
+  statements:
+  - key: eea7472580db
+    distance: 0.0882
+    blind: true
+    term_hit: true
+    cluster_id: cl0280
+    source_url: https://www.mdpi.com/2227-9717/14/7/1144
+    statement: Sorting facilities using near-infrared sensors cannot identify black plastics because carbon
+      black pigment absorbs the NIR radiation, leaving dark plastics unsorted.
+    suggested: true
+    confirmed: true
+  - key: e76b85cbe824
+    distance: 0.1219
+    blind: true
+    term_hit: true
+    cluster_id: cl0471
+    source_url: https://www.ptonline.com/products/canon-tr-series-sorting-systems-identify-plastics-with-spectroscopy
+    statement: Recycling plants struggle to sort black plastic pieces by material, because Raman spectroscopy
+      measurement time is too long for the required sorting throughput and conventional near-infrared
+      methods cannot identify black plastics.
+    suggested: true
+    confirmed: true
+  - key: f5277dcc51c6
+    distance: 0.1237
+    blind: true
+    term_hit: true
+    cluster_id: cl0376
+    source_url: https://www.mdpi.com/2227-9717/14/7/1144
+    statement: Black plastic pieces are hard to recover in optical sorting, leaving a residual fraction
+      of black plastic that is not sorted.
+    suggested: true
+    confirmed: true
+  - key: b30b636ccd39
+    distance: 0.1363
+    blind: true
+    term_hit: true
+    cluster_id: cl0280
+    source_url: https://www.mdpi.com/2227-9717/14/7/1144
+    statement: Surface contamination, multilayer structures and black plastics are not handled well by
+      current near-infrared sorting, which limits real-time throughput of plastic waste sorting.
+    suggested: false
+    confirmed: false
+  - key: 2074172113d4
+    distance: 0.142
+    blind: true
+    term_hit: true
+    cluster_id: cl0280
+    source_url: https://link.springer.com/article/10.1007/s42824-026-00266-0
+    statement: Recyclers of mixed plastic waste struggle to separate small, flexible, black, multilayer
+      or labelled items because NIR sorting systems have difficulty detecting them, limiting sorting purity.
+    suggested: false
+    confirmed: false
+  - key: d8d9c758f49f
+    distance: 0.1473
+    blind: true
+    term_hit: true
+    cluster_id: cl0033
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/
+    statement: Material recovery facilities cannot distinguish additive composition of plastic waste during
+      sorting, so additives such as carbon black can obscure infrared signatures used in automated sorting.
+    suggested: true
+    confirmed: true
+  - key: c3bb164bf3d4
+    distance: 0.1478
+    blind: true
+    term_hit: true
+    cluster_id: cl0332
+    source_url: https://resource-recycling.com/plastics/2024/10/23/black-plastics-are-hard-to-sort-newer-tech-may-help/
+    statement: Recyclers at MRFs lose black plastics because near-infrared sorters cannot detect their
+      polymer, so these plastics are ejected from the recycling stream and may end up in landfills.
+    suggested: true
+    confirmed: true
+  - key: af1c797abd3d
+    distance: 0.1564
+    blind: true
+    term_hit: true
+    cluster_id: cl0280
+    source_url: https://arxiv.org/abs/2608.28874
+    statement: Recycling facilities sorting black plastic waste cannot rely on conventional VNIR and SWIR
+      hyperspectral systems, because carbon black pigments strongly absorb in that range and suppress
+      the spectral features needed to tell polymers apart.
+    suggested: true
+    confirmed: true
+  - key: bf4ebf7b0cd3
+    distance: 0.1571
+    blind: true
+    term_hit: true
+    cluster_id: cl0332
+    source_url: https://www.ptonline.com/articles/raman-spectroscopy-illuminates-elusive-recyclates
+    statement: Recyclers lose the value of black plastics because NIR sorting systems cannot identify
+      them, so they are diverted to incineration or landfill even when the underlying polymer would be
+      valuable.
+    suggested: true
+    confirmed: true
+  - key: d9352aaef8c5
+    distance: 0.1584
+    blind: true
+    term_hit: true
+    cluster_id: cl0280
+    source_url: https://arxiv.org/abs/2608.28874
+    statement: Recyclers of end-of-life vehicle plastic waste face difficulty sorting shredded black plastics
+      because current VNIR and SWIR sensing cannot identify dark and black polymers, which carry infrared-absorbing
+      carbon black pigments.
+    suggested: true
+    confirmed: true
+  cards:
+  - card_id: cl0033
+    distance: 0.1778
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+  - card_id: cl0058
+    distance: 0.2107
+    title: E-plastics recyclers cannot optically sort shredded black electronics plastics by polymer
+    statement: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+      and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+      resin, because optical sorters cannot detect black plastic.
+    suggested: true
+    confirmed: true
+  - card_id: cl0031
+    distance: 0.2692
+    title: 'MRFs: plastic film and flexible packaging jam single-stream sorting equipment'
+    statement: Material recovery facilities cannot efficiently sort post-use plastic film and flexible
+      packaging in single-stream systems because it tangles, wraps and jams sorting equipment, causing
+      downtime, safety risks and contamination of paper and other commodity streams.
+    suggested: false
+    confirmed: false
+- item_id: gt02
+  title: Multilayer flexible packaging cannot be recycled mechanically
+  statement: Recyclers cannot mechanically recycle multilayer flexible packaging, because its bonded layers
+    of different polymers and aluminium cannot be separated, so it is burned or landfilled.
+  statements:
+  - key: a1904d328889
+    distance: 0.1135
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://doi.org/10.3390/polym17243314
+    statement: Multilayer films made of mixed polymer chemistries are hard to recycle because of their
+      complex structure and chemical incompatibility, which limits mechanical recycling of flexible packaging.
+    suggested: true
+    confirmed: true
+  - key: '236483628626'
+    distance: 0.1247
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://doi.org/10.1016/j.jece.2026.121559
+    statement: Mechanical recyclers face substantial difficulty processing multilayer film packaging together
+      with the diverse range of plastic products and additives.
+    suggested: true
+    confirmed: true
+  - key: 9b0a31416a7d
+    distance: 0.1259
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://www.oecd.org/en/publications/regional-plastics-outlook-for-southeast-and-east-asia_5a8ff43c-en/full-report/a-roadmap-for-turning-ambition-into-action_d8dfc961.html
+    statement: Recyclers face difficulty processing multi-layer packaging and lightweight films, which
+      are inherently hard to recycle with existing technologies.
+    suggested: true
+    confirmed: true
+  - key: c3f16522a04f
+    distance: 0.1323
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://waste-management-world.com/resource-use/flexible-plastics-recyclings-hardest-problem-finally-has-some-answers/
+    statement: Recyclers of flexible plastic film struggle to produce feedstock of the exceptional quality
+      and consistency needed for higher-value film applications, because multi-layer, multi-material flexible
+      packaging is extremely difficult to separate and process.
+    suggested: true
+    confirmed: true
+  - key: d3c27f45a32d
+    distance: 0.1449
+    blind: true
+    term_hit: false
+    cluster_id: cl0474
+    source_url: https://resource-recycling.com/resource-recycling-magazine/2024/11/20/fossil-free-plastic-packaging-pipe-dream-or-realistic-scenario/
+    statement: Plastic waste recyclers cannot recycle impure, multi-material or layered plastic waste
+      mechanically, because existing recycling technologies have limits for these streams and for demanding
+      applications.
+    suggested: false
+    confirmed: false
+  - key: 248f18b74a89
+    distance: 0.1451
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://www.mdpi.com/2073-4360/17/24/3314
+    statement: Recyclers face multilayer films made of chemically incompatible polymers that are technically
+      difficult and often economically unfeasible to separate, so many end up in landfill or incineration.
+    suggested: true
+    confirmed: true
+  - key: e40cb448c717
+    distance: 0.1456
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12886869/
+    statement: Multi-layer film packaging producers and recyclers face incompatible polymer layers (PE,
+      PET, PVDC, EVOH, PA) that cannot be separated by conventional mechanical recycling, leading to poor
+      melt quality and degraded mechanical properties in recycled material.
+    suggested: true
+    confirmed: true
+  - key: 3650489c69c7
+    distance: 0.1573
+    blind: false
+    term_hit: false
+    cluster_id: cl0004
+    source_url: https://www.plasticsmachinerymanufacturing.com/recycling/article/55318083/advanced-recycling-outlook-making-sense-of-the-landscape
+    statement: Mechanical recyclers can only process monolayer, predominantly rigid plastics, so a portion
+      of plastic waste is not technically or economically viable to recycle mechanically.
+    suggested: false
+    confirmed: false
+  - key: c0e30a18767f
+    distance: 0.1579
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4
+    statement: Recyclers of mixed plastic packaging waste face a high service fee and inferior output
+      when mechanically recycling multilayer flexible films, which the page describes as the industrial
+      reality in Northern Europe.
+    suggested: true
+    confirmed: true
+  - key: 049ca3f2b4f2
+    distance: 0.1691
+    blind: true
+    term_hit: true
+    cluster_id: cl0002
+    source_url: https://www.sciencedirect.com/science/article/pii/S2213343726005336
+    statement: Mechanical recyclers face substantial challenges from the diverse range of plastic products
+      and additives and from the complexity of multilayer film packaging in their waste streams.
+    suggested: true
+    confirmed: true
+  - key: fe7d86dc4ef9
+    distance: 0.1876
+    blind: true
+    term_hit: true
+    cluster_id: cl0311
+    source_url: https://plasticsrecycling.org/resources/ideas-for-easing-recycled-content-woes-through-policy-packaging/
+    statement: Plastic recyclers lack sufficiently advanced technologies for film and flexible packaging,
+      which is needed to meet future recycled content goals.
+    suggested: false
+    confirmed: false
+  - key: cd585c956a7b
+    distance: 0.1951
+    blind: true
+    term_hit: true
+    cluster_id: cl0329
+    source_url: https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4
+    statement: Recyclers of mixed multilayer and composite plastics produce low-quality, potentially hazardous
+      material at high cost, because composite matrices cannot be separated from fillers.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0002
+    distance: 0.0756
+    title: Mechanical recyclers cannot separate multilayer flexible films into quality recyclate
+    statement: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+      of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+      or incineration.
+    suggested: true
+    confirmed: true
+  - card_id: cl0065
+    distance: 0.2387
+    title: US MRFs and recyclers cannot economically sort and recover flexible packaging
+    statement: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+      processing and sorting it costs more than its commodity value and contamination and sortation challenges
+      limit what can be recovered from mixed streams.
+    suggested: false
+    confirmed: false
+  - card_id: cl0076
+    distance: 0.2734
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false
+- item_id: gt03
+  title: Food-grade recycled polyolefins are scarce
+  statement: Food packaging producers cannot buy enough food-grade recycled polypropylene and polyethylene,
+    because little recycled polyolefin is approved for food contact.
+  statements:
+  - key: 1d5824d2733a
+    distance: 0.1672
+    blind: true
+    term_hit: true
+    cluster_id: cl1357
+    source_url: https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it
+    statement: Brand owners of food packaging films lack a supply of food-grade recycled polypropylene
+      film, which is needed to meet recycled-content requirements by 2030.
+    suggested: true
+    confirmed: true
+  - key: 409bef01d503
+    distance: 0.1682
+    blind: true
+    term_hit: true
+    cluster_id: cl0320
+    source_url: https://www.plasticsengineering.org/2026/05/why-food-grade-pcr-supply-still-lags-in-food-packaging-011380/
+    statement: Mechanical recycling of polyolefin packaging cannot remove absorbed organic species and
+      complex additive systems to the purity required for direct food-contact use, so PP and PE recyclate
+      fails food-contact requirements.
+    suggested: true
+    confirmed: true
+  - key: 838d460dd7ed
+    distance: 0.1732
+    blind: true
+    term_hit: true
+    cluster_id: cl0727
+    source_url: https://www.plasticsengineering.org/2026/05/why-food-grade-pcr-supply-still-lags-in-food-packaging-011380/
+    statement: Food-contact packaging converters and brand owners cannot secure food-grade post-consumer
+      PP or PE resin in stable commercial volumes, despite rising recycled-content mandates.
+    suggested: true
+    confirmed: true
+  - key: ab0b50222ebd
+    distance: 0.1783
+    blind: true
+    term_hit: true
+    cluster_id: cl0011
+    source_url: https://www.plasticsrecyclers.eu/strategic-recommendations-for-a-resilient-and-circular-plastic-value-chain-in-europe/
+    statement: Food-contact recycled plastic supply is insufficient because approval of novel recycling
+      technologies is slow and the Commission lacks resources for audits and register completion.
+    suggested: true
+    confirmed: true
+  - key: 4c4a9e2facd6
+    distance: 0.1797
+    blind: true
+    term_hit: true
+    cluster_id: cl0315
+    source_url: https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it
+    statement: Recyclers and sorters of post-consumer plastic packaging cannot reliably separate food-contact
+      from non-food items among polyolefins, which is an unmet need in sorting.
+    suggested: false
+    confirmed: false
+  - key: 9af6847cae4c
+    distance: 0.1822
+    blind: true
+    term_hit: true
+    cluster_id: cl0011
+    source_url: https://www.bpf.co.uk/press/uk-plastic-packaging-tax-escalator.aspx
+    statement: Food contact regulations prevent the use of recycled content in a range of plastic food
+      packaging, limiting the packaging makers can use recycled plastic in.
+    suggested: false
+    confirmed: false
+  - key: c897228ae3a3
+    distance: 0.1848
+    blind: false
+    term_hit: true
+    cluster_id: cl1069
+    source_url: https://www.plasticstoday.com/resin-pricing/recycled-resin-markets-show-mixed-signals-in-may
+    statement: Recycled polypropylene producers have their output of food-grade resin restricted because
+      feedstock is short and limited FDA-approved processing capacity caps how much supply can enter the
+      market.
+    suggested: true
+    confirmed: true
+  - key: 19d6ca33ced6
+    distance: 0.1885
+    blind: false
+    term_hit: false
+    cluster_id: cl0320
+    source_url: https://resource-recycling.com/plastics/2025/11/04/eu-to-drive-global-demand-for-recycled-plastics/
+    statement: Producers of recycled polyolefins for packaging face limits in mechanical recycling for
+      food-safety and performance-sensitive applications, so chemical recycling is needed to reach required
+      volumes.
+    suggested: false
+    confirmed: false
+  - key: 404c46a8df93
+    distance: 0.2102
+    blind: false
+    term_hit: true
+    cluster_id: cl0011
+    source_url: https://www.plasticsengineering.org/2026/10/what-the-eu-ppwr-means-for-packaging-manufacturers-012499/
+    statement: Food-contact packaging made from recycled plastic is hard to produce because it must meet
+      both performance and safety requirements, so recycling systems must deliver feedstocks that meet
+      demanding application specifications.
+    suggested: false
+    confirmed: false
+  - key: 44e62a2d2346
+    distance: 0.214
+    blind: true
+    term_hit: true
+    cluster_id: cl1232
+    source_url: https://www.ptonline.com/articles/achieving-sustainability-and-consistency-in-packaging-with-circular-plastics-
+    statement: Concerns about chemical contamination, additive incompatibility and migration risks have
+      kept packaging manufacturers from using post-consumer recycled plastics in food-grade and sensitive
+      packaging.
+    suggested: false
+    confirmed: false
+  - key: 225595c3ebe4
+    distance: 0.2205
+    blind: true
+    term_hit: true
+    cluster_id: cl0011
+    source_url: https://www.plasticstoday.com/sustainability/plastic-circularity-faces-real-but-solvable-barriers
+    statement: Chemical recyclers and food-contact packaging users face difficulty using mechanically
+      recycled content because safety standards restrict it for food-contaminated and multi-layer plastics
+      that mechanical recycling cannot reach.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0076
+    distance: 0.2638
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false
+  - card_id: cl0029
+    distance: 0.2851
+    title: Packaging converters lack recycled polymer feedstock to meet PPWR recycled-content targets
+    statement: Plastic packaging manufacturers and converters face insufficient supply of recycled polymer
+      feedstock to meet PPWR minimum recycled-content targets for 2030 and 2040, because EU recycling
+      input capacity must roughly triple by 2030 and they need consistent, quality-assured feedstock with
+      reliable recycled-content evidence.
+    suggested: false
+    confirmed: false
+  - card_id: cl0035
+    distance: 0.2952
+    title: Brand owners and converters cannot prove recycled plastic content without costly audits
+    statement: Manufacturers and brand owners of plastic products cannot visually or by lab test distinguish
+      recycled from virgin plastic, so they cannot credibly substantiate recycled-content claims without
+      independent third-party verification of the supply chain, and many self-certify instead, which risks
+      misleading claims.
+    suggested: false
+    confirmed: false
+- item_id: gt04
+  title: Recycled polyolefins have an odor that limits their use
+  statement: Recyclers can sell post-consumer recycled polyethylene and polypropylene only into low-value
+    applications, because the material keeps an odor from volatile contaminants that standard washing
+    and extrusion do not remove.
+  statements:
+  - key: 0e1099bb86b6
+    distance: 0.1718
+    blind: true
+    term_hit: false
+    cluster_id: cl0026
+    source_url: https://pubs.acs.org/chreay/article/124/16/9609/154643/Advances-in-Nonreactive-Polymer-Compatibilizers
+    statement: Mechanical recyclers of postconsumer polyolefins (PE and PP) face economic losses because
+      virgin resin is very cheap, so recycled material is often not cheaper and the budget left for compatibilizer
+      additives is small.
+    suggested: false
+    confirmed: false
+  - key: d05b0142dc88
+    distance: 0.1729
+    blind: true
+    term_hit: false
+    cluster_id: cl0007
+    source_url: https://pubs.acs.org/chreay/article/124/16/9609/154643/Advances-in-Nonreactive-Polymer-Compatibilizers
+    statement: Mechanical recyclers of mixed postconsumer polyolefin plastics face blends of PE and PP
+      that are immiscible and have diminished mechanical properties, so the recycled material has lower
+      commercial value.
+    suggested: false
+    confirmed: false
+  - key: 15f08bf5c7a1
+    distance: 0.1797
+    blind: false
+    term_hit: false
+    cluster_id: cl1124
+    source_url: https://doi.org/10.1016/j.wasman.2024.08.017
+    statement: Recyclers of soft plastics and mixed polyolefins face thin or negative margins between
+      market value and total recycling cost, which makes these fractions less profitable and at risk of
+      being exported as low-quality material outside the EU.
+    suggested: false
+    confirmed: false
+  - key: d8b18b887af6
+    distance: 0.1833
+    blind: true
+    term_hit: false
+    cluster_id: cl0026
+    source_url: https://www.pnas.org/doi/10.1073/pnas.2508921122
+    statement: Recyclers face weak economic incentive for recycled polyolefins because recycled PE is
+      only slightly cheaper than virgin PE, so restoring mechanical properties must be cost-effective
+      while compatibilizer loading is kept minimal.
+    suggested: false
+    confirmed: false
+  - key: 4c4a9e2facd6
+    distance: 0.1837
+    blind: true
+    term_hit: false
+    cluster_id: cl0315
+    source_url: https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it
+    statement: Recyclers and sorters of post-consumer plastic packaging cannot reliably separate food-contact
+      from non-food items among polyolefins, which is an unmet need in sorting.
+    suggested: false
+    confirmed: false
+  - key: b1809bd90f06
+    distance: 0.1911
+    blind: false
+    term_hit: false
+    cluster_id: cl0397
+    source_url: https://www.petnology.com/online/news-detail/k-2025-starlinger-the-art-of-post-consumer-plastics-recycling
+    statement: Recyclers processing heavily contaminated post-consumer plastic waste with high moisture
+      content face difficulty in feeding and running recycling extruders, which limits throughput.
+    suggested: false
+    confirmed: false
+  - key: 954cddadaaa6
+    distance: 0.195
+    blind: true
+    term_hit: false
+    cluster_id: cl1396
+    source_url: https://www.ptonline.com/articles/the-middle-way-dissolution-recycling-technologies-leave-the-polymer-intact
+    statement: Recyclers of postconsumer polyethylene films face difficulty because films have low density
+      and complex designs, which dissolution recycling has not yet solved at commercial scale.
+    suggested: false
+    confirmed: false
+  - key: 4450023d9385
+    distance: 0.1978
+    blind: false
+    term_hit: false
+    cluster_id: cl0283
+    source_url: https://link.springer.com/article/10.1007/s40243-025-00328-4
+    statement: Repeated mechanical reprocessing of polypropylene and PET degrades molecular weight and
+      impact strength, reducing the quality of recycled material.
+    suggested: false
+    confirmed: false
+  - key: 2da49c90e549
+    distance: 0.1992
+    blind: true
+    term_hit: false
+    cluster_id: cl0869
+    source_url: https://arxiv.org/abs/2608.28874
+    statement: Recyclers of shredded industrial plastics face downcycling and degradation of reprocessed
+      polymers because additives in industrial and post-consumer plastics change mechanical properties,
+      colour and flame retardancy.
+    suggested: false
+    confirmed: false
+  - key: 9e88c1dc007f
+    distance: 0.2048
+    blind: false
+    term_hit: false
+    cluster_id: cl0397
+    source_url: https://plastics-rubber.basf.com/global/en/plastics-hub/recycle_keeping_plastics_in_the_loop/Plastics-Recycling-challenges
+    statement: Recyclers of post-consumer plastic waste receive mixed and contaminated feedstock because
+      the collection infrastructure does not return good quality material, which makes mechanical recycling
+      complicated and costly.
+    suggested: false
+    confirmed: false
+  - key: 508a488dfa56
+    distance: 0.2058
+    blind: true
+    term_hit: true
+    cluster_id: cl1203
+    source_url: https://www.ptonline.com/articles/solving-plastics-recycling-challenges
+    statement: Recycled plastics carry odors from residual contamination, decomposition and processing
+      reactions, which limits their use in high-end applications such as automotive interiors, consumer
+      goods and food packaging.
+    suggested: true
+    confirmed: true
+  - key: 40735a6579dd
+    distance: 0.2139
+    blind: true
+    term_hit: true
+    cluster_id: cl0325
+    source_url: https://www.mdpi.com/2073-4360/17/24/3314
+    statement: Contaminants such as inks, adhesives, coatings and labels in recycled post-consumer plastic
+      are difficult to remove and negatively affect colour and odour of recycled films.
+    suggested: true
+    confirmed: true
+  - key: 8c35e0c48d1b
+    distance: 0.2194
+    blind: true
+    term_hit: true
+    cluster_id: cl0281
+    source_url: https://doi.org/10.3390/polym17243314
+    statement: Recycled films contain fish-eye defects from contaminants, odours and impurities in the
+      resin, which degrade optical appearance and mechanical properties.
+    suggested: false
+    confirmed: false
+  - key: 5a33e4759a84
+    distance: 0.2358
+    blind: true
+    term_hit: true
+    cluster_id: cl0325
+    source_url: https://doi.org/10.3390/polym17243314
+    statement: Film producers using recycled post-consumer waste face quality loss because mixed incompatible
+      polymers, inks, adhesives and degradation cause phase separation, colour and odour defects and reduced
+      mechanical performance.
+    suggested: false
+    confirmed: false
+  - key: 23d1955646f0
+    distance: 0.2612
+    blind: true
+    term_hit: true
+    cluster_id: cl0004
+    source_url: https://link.springer.com/article/10.1007/s42824-026-00266-0
+    statement: Mechanical recyclers face polymer incompatibility, additive-related contamination and recyclate
+      quality problems such as degradation, odour and discolouration, which limit the value of recyclate.
+    suggested: false
+    confirmed: false
+  - key: 63f7aec607b6
+    distance: 0.2675
+    blind: true
+    term_hit: true
+    cluster_id: cl0426
+    source_url: https://resource-recycling.com/plastics/2025/05/07/apr-training-highlights-challenges-in-film-recycling/
+    statement: Paper labels in film recycling streams reduce the quality of recycled film by causing gels,
+      undesirable odors and color changes in the final product, and polymer labels that avoid this raise
+      source material costs.
+    suggested: false
+    confirmed: false
+  - key: 4165924bc204
+    distance: 0.313
+    blind: false
+    term_hit: true
+    cluster_id: cl1313
+    source_url: https://www.innoform.de/en/cutting-through-the-recyclates-jungle-recyclates-fuel-circular-economy-through-standardized-quality-certification/
+    statement: Film extruders face fluctuating quality of recyclates (colour, odour, MFI and tensile strength
+      vary between batches), so every film extruder needs new parameters and product approvals take longer.
+    suggested: false
+    confirmed: false
+  - key: 15b833593de5
+    distance: 0.4095
+    blind: false
+    term_hit: true
+    cluster_id: cl1165
+    source_url: https://resource-recycling.com/plastics/2026/07/10/pcr-procurement-grows-up/
+    statement: Buyers face inconsistent PCR grade reliability, with variability in melt flow, contamination,
+      odor, color or mechanical properties creating downstream manufacturing risk, and suppliers are evaluated
+      with incomplete feedstock history.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0007
+    distance: 0.1998
+    title: Mixed PE/PP recyclers get brittle, low-value blends from immiscible polyolefins
+    statement: Recyclers of mixed polyolefin waste (PE and PP) face immiscible blends after melt-blending
+      that have poor interfacial adhesion, brittleness and reduced elongation, so the recycled resin has
+      diminished mechanical properties and low commercial value.
+    suggested: false
+    confirmed: false
+  - card_id: cl0076
+    distance: 0.2001
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false
+  - card_id: cl0002
+    distance: 0.2625
+    title: Mechanical recyclers cannot separate multilayer flexible films into quality recyclate
+    statement: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+      of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+      or incineration.
+    suggested: false
+    confirmed: false
+- item_id: gt05
+  title: PVC traces degrade PET during recycling
+  statement: PET recyclers lose material quality and damage equipment when traces of PVC stay in the PET
+    flake, because PVC releases hydrochloric acid at PET processing temperatures, which degrades the PET
+    and corrodes the machines.
+  statements:
+  - key: 62275b6ed4c4
+    distance: 0.2012
+    blind: true
+    term_hit: false
+    cluster_id: cl0004
+    source_url: https://www.sciencedirect.com/science/article/pii/S2213343726005336
+    statement: Mechanical recyclers lose recyclate quality because polymer degradation, radical formation,
+      immiscible polymer phases, gelation and contamination occur during reprocessing of plastic waste.
+    suggested: false
+    confirmed: false
+  - key: 4450023d9385
+    distance: 0.2025
+    blind: false
+    term_hit: false
+    cluster_id: cl0283
+    source_url: https://link.springer.com/article/10.1007/s40243-025-00328-4
+    statement: Repeated mechanical reprocessing of polypropylene and PET degrades molecular weight and
+      impact strength, reducing the quality of recycled material.
+    suggested: false
+    confirmed: false
+  - key: c01f12ed8eac
+    distance: 0.2047
+    blind: true
+    term_hit: false
+    cluster_id: cl0004
+    source_url: https://doi.org/10.1016/j.jece.2026.121559
+    statement: Mechanical recyclers of plastic waste lose recyclate quality because polymer degradation,
+      radical formation, immiscible polymer phases, gelation and contamination arise during reprocessing,
+      which makes high-performance recyclates difficult to produce.
+    suggested: false
+    confirmed: false
+  - key: 776a2abdbc64
+    distance: 0.2205
+    blind: true
+    term_hit: true
+    cluster_id: cl1253
+    source_url: https://news.northwestern.edu/stories/2025/09/no-sort-plastic-recycling-is-near
+    statement: Mixed plastic waste containing PVC is treated as unrecyclable, because PVC releases corrosive
+      hydrogen chloride gas that deactivates catalysts and disrupts the recycling process.
+    suggested: false
+    confirmed: false
+  - key: f0e5d789bcd9
+    distance: 0.2209
+    blind: true
+    term_hit: false
+    cluster_id: cl0004
+    source_url: https://www.plasticstoday.com/materials/clariant-catalysts-transform-contaminated-plastic-waste-into-virgin-quality-chemical-feedstocks
+    statement: Mechanical recyclers cannot process mixed or contaminated plastic waste, because contamination
+      with food residue and adhesives makes the recycled material brittle and unusable for high-grade
+      products, and each mechanical cycle degrades quality further.
+    suggested: false
+    confirmed: false
+  - key: 5bf1b4f18aa3
+    distance: 0.2215
+    blind: true
+    term_hit: false
+    cluster_id: cl0004
+    source_url: https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4
+    statement: Mechanical recyclers cannot achieve sufficient quality because polymers degrade over repeated
+      reprocessing cycles and contaminating polymer types accumulate, forcing replacement with virgin
+      material.
+    suggested: false
+    confirmed: false
+  - key: bc0f0b4430b0
+    distance: 0.2225
+    blind: true
+    term_hit: false
+    cluster_id: cl0184
+    source_url: https://www.plasticsengineering.org/2026/05/why-recycled-polymers-still-cost-more-than-virgin-resin-011239/
+    statement: Recyclers lose usable polymer output during sorting, washing and contaminant removal because
+      a bale of post-consumer material yields only 60 to 75 percent usable polymer, and they must absorb
+      these losses as a direct cost.
+    suggested: false
+    confirmed: false
+  - key: 59d4bccfadcc
+    distance: 0.2257
+    blind: true
+    term_hit: false
+    cluster_id: cl0282
+    source_url: https://www.ptonline.com/articles/the-middle-way-dissolution-recycling-technologies-leave-the-polymer-intact
+    statement: Recyclers of mixed and contaminated municipal plastic streams lose mechanical performance
+      of the recycled polymer because shear stress and heat degrade it, and sorting and washing are required.
+    suggested: false
+    confirmed: false
+  - key: dea06517d45c
+    distance: 0.2365
+    blind: true
+    term_hit: false
+    cluster_id: cl0455
+    source_url: https://www.oecd.org/en/publications/chemical-content-validation-of-recycled-plastics_7c862db6-en.html
+    statement: Recyclers of plastic waste lose track of the chemical content of secondary materials because
+      chemical information may be incomplete or lost along value chains.
+    suggested: false
+    confirmed: false
+  - key: 748d0e852bfb
+    distance: 0.2382
+    blind: false
+    term_hit: false
+    cluster_id: cl0469
+    source_url: https://plasticsrecycling.org/resources/the-association-of-plastic-recyclers-apr-and-recyclass-mark-a-second-year-of-progress-in-driving-global-harmonization-of-plastic-recyclability/
+    statement: Plastic recyclers face inconsistent recyclability assessments for packaging because test
+      methods differ, and inks, laminating adhesives, additives causing yellowing in recycled PET, and
+      metallized labels disrupt recycling of PE films and PET bottles.
+    suggested: false
+    confirmed: false
+  - key: 4b360a8a6987
+    distance: 0.2442
+    blind: true
+    term_hit: true
+    cluster_id: cl1367
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/
+    statement: Recyclers of PVC struggle to adjust recyclate to a desired stiffness because phthalate
+      plasticizers must be removed to rigidify the material for secondary applications.
+    suggested: false
+    confirmed: false
+  - key: 801c6dc391e1
+    distance: 0.2469
+    blind: true
+    term_hit: true
+    cluster_id: cl0725
+    source_url: https://plasticsolutionsreview.com/advanced-recycling/
+    statement: Plants that process PVC cannot recover value from it because chlorine corrodes equipment
+      and contaminates the oil, so operators screen PVC out.
+    suggested: false
+    confirmed: false
+  - key: 5c1c059489a3
+    distance: 0.3004
+    blind: false
+    term_hit: true
+    cluster_id: cl0010
+    source_url: https://www.argusmedia.com/en/news-and-insights/market-opinion-and-analysis-blog/recycled-polymers-market-2025
+    statement: Chinese plastic waste pyrolysis operators face sustained-operation problems, such as chlorine
+      and impurities from PVC contamination in feedstock, that cause frequent shutdowns and higher operating
+      costs.
+    suggested: false
+    confirmed: false
+  - key: c85495e0a6cf
+    distance: 0.3344
+    blind: true
+    term_hit: true
+    cluster_id: cl0776
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12431493/
+    statement: Plasticizers in PVC automotive systems risk additive migration and environmental hazards
+      unless dosing and compatibility are carefully validated.
+    suggested: false
+    confirmed: false
+  - key: 16d12b25282a
+    distance: 0.3379
+    blind: true
+    term_hit: true
+    cluster_id: cl0194
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12431493/
+    statement: Plastics processors using PVC face a trade-off because plasticizer concentration above
+      the optimum accelerates material degradation and migration, and bio-based plasticizers cost 20-35%
+      more than conventional phthalates.
+    suggested: false
+    confirmed: false
+  - key: f9ed58b1aa37
+    distance: 0.3767
+    blind: true
+    term_hit: true
+    cluster_id: cl0416
+    source_url: https://www.bpf.co.uk/article/reagens-welcomes-local-mp-connor-rand-to-discuss-key-industry-ch-3952.aspx
+    statement: Reagens faces a burdensome process in complying with the intricate and evolving regulatory
+      landscape for PVC and its additives, which requires niche expertise.
+    suggested: false
+    confirmed: false
+  - key: 5b55cf0e707c
+    distance: 0.3828
+    blind: true
+    term_hit: true
+    cluster_id: cl0416
+    source_url: https://www.bpf.co.uk/article/reagens-welcomes-local-mp-connor-rand-to-discuss-key-industry-ch-3952.aspx
+    statement: Reagens, a PVC additives and stabilisers manufacturer, faces significant difficulty recruiting
+      staff with specialised polymer science experience.
+    suggested: false
+    confirmed: false
+  - key: 1a3313c92747
+    distance: 0.3881
+    blind: false
+    term_hit: true
+    cluster_id: cl1080
+    source_url: https://www.ptonline.com/articles/prices-of-pe-pp-pvc-pet-largely-firm-flat-for-ps
+    statement: PVC market participants face supply shortfalls because new domestic PVC capacity was delayed,
+      with expansions repeatedly pushed back.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0002
+    distance: 0.2649
+    title: Mechanical recyclers cannot separate multilayer flexible films into quality recyclate
+    statement: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+      of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+      or incineration.
+    suggested: false
+    confirmed: false
+  - card_id: cl0058
+    distance: 0.273
+    title: E-plastics recyclers cannot optically sort shredded black electronics plastics by polymer
+    statement: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+      and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+      resin, because optical sorters cannot detect black plastic.
+    suggested: false
+    confirmed: false
+  - card_id: cl0033
+    distance: 0.2902
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+- item_id: gt06
+  title: Pellet loss, and the new EU rules on it
+  statement: Companies that make, transport and process plastic pellets lose pellets to the environment
+    during handling, and the EU regulation on pellet losses now obliges them to prevent, contain and report
+    these losses.
+  statements:
+  - key: 526b8f64ecdb
+    distance: 0.1006
+    blind: true
+    term_hit: true
+    cluster_id: cl1138
+    source_url: https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4
+    statement: Pellet losses during transport and handling by producers across the supply chain release
+      plastic pellets into the environment, and these losses are hard to control.
+    suggested: true
+    confirmed: true
+  - key: f0ae3d2eb67a
+    distance: 0.1657
+    blind: false
+    term_hit: true
+    cluster_id: cl1138
+    source_url: https://plasticseurope.org/media/plastics-europes-reaction-to-pellet-loss-prevention-regulation/
+    statement: Plastics value chain players lose plastic pellets at any point of production, transport,
+      storage and conversion into final products.
+    suggested: true
+    confirmed: true
+  - key: fde858f884e6
+    distance: 0.2206
+    blind: false
+    term_hit: true
+    cluster_id: cl0979
+    source_url: https://plasticseurope.org/de/knowledge-hub/kunststoffgranulatverordnung-umsetzung/
+    statement: Plastics companies facing the pellet loss regulation would bear significant administrative
+      burden if Germany adds permit-based requirements on top of the regulation.
+    suggested: false
+    confirmed: false
+  - key: ba1a9fb76545
+    distance: 0.2224
+    blind: false
+    term_hit: true
+    cluster_id: cl1425
+    source_url: https://plasticseurope.org/de/knowledge-hub/kunststoffgranulatverordnung-umsetzung/
+    statement: Companies must submit pellet loss reports that may duplicate information already provided
+      under REACH, creating double reporting.
+    suggested: true
+    confirmed: true
+  - key: 6bdf38338bfc
+    distance: 0.2226
+    blind: false
+    term_hit: true
+    cluster_id: cl0980
+    source_url: https://plasticseurope.org/de/knowledge-hub/kunststoffgranulatverordnung-umsetzung/
+    statement: Small and medium enterprises face a compliance effort under the pellet loss regulation
+      that they cannot easily meet without financial, training and technical support.
+    suggested: true
+    confirmed: true
+  - key: f56da1a65268
+    distance: 0.2428
+    blind: true
+    term_hit: false
+    cluster_id: cl0054
+    source_url: https://plasticseurope.org/es/the-slowdown-of-circular-plastics-in-europe-threatens-the-green-transition/
+    statement: Europe exports valuable sorted plastic waste and imports recycled materials, so the recycling
+      industry loses the feedstock and industrial base it needs.
+    suggested: false
+    confirmed: false
+  - key: 0527fb0e6e37
+    distance: 0.2532
+    blind: true
+    term_hit: false
+    cluster_id: cl0013
+    source_url: https://resource-recycling.com/resource-recycling-magazine/2024/11/20/fossil-free-plastic-packaging-pipe-dream-or-realistic-scenario/
+    statement: Collectors and sorters of plastic waste lose material in collection and sorting, so less
+      plastic is recovered for recycling.
+    suggested: false
+    confirmed: false
+  - key: 6477e452e5cd
+    distance: 0.2672
+    blind: true
+    term_hit: false
+    cluster_id: cl0397
+    source_url: https://www.plasticsengineering.org/2026/05/why-recycled-polymers-still-cost-more-than-virgin-resin-011239/
+    statement: Recyclers face contamination and sorting failures in post-consumer feedstock, which is
+      the primary technical barrier to producing economical recycled resin at scale.
+    suggested: false
+    confirmed: false
+  - key: 207c545e5779
+    distance: 0.2673
+    blind: true
+    term_hit: false
+    cluster_id: cl0894
+    source_url: https://theconversation.com/12-reasons-why-plastic-recycling-is-failing-so-badly-276412
+    statement: Collection of plastic waste suffers losses and pollution at the source because bins, logistics
+      and incentives are poorly optimised.
+    suggested: false
+    confirmed: false
+  - key: e5f019e65d51
+    distance: 0.2689
+    blind: true
+    term_hit: false
+    cluster_id: cl0006
+    source_url: https://www.plasticsrecyclers.eu/news/wave-of-surging-plastic-recycling-plant-closures-hits-europe/
+    statement: European plastic recyclers lose sales of their output because low-priced imports of recycled
+      plastics reduce demand for EU-made recyclates, and this drives recycling plants to close.
+    suggested: false
+    confirmed: false
+  - key: f50ac9f30e98
+    distance: 0.2742
+    blind: false
+    term_hit: true
+    cluster_id: cl1050
+    source_url: https://www.plasticstoday.com/materials/recycled-plastics-markets-navigate-pricing-pressures-policy-delays
+    statement: Converters and flake-to-pellet producers of recycled PET face compressed margins because
+      stable pellet pricing and seasonally softer demand leave them unable to pass on rising input flake
+      costs.
+    suggested: false
+    confirmed: false
+  - key: dec8ce6b9669
+    distance: 0.2759
+    blind: false
+    term_hit: true
+    cluster_id: cl0287
+    source_url: https://www.plasticstoday.com/resin-pricing/feedstock-tightness-reshapes-recycled-resin-pricing-trends
+    statement: Recyclers and converters of recycled resin face squeezed margins because rising bale costs
+      cannot be matched by higher prices for finished pellets, as buyers resist paying more.
+    suggested: false
+    confirmed: false
+  - key: d4af8d5322cd
+    distance: 0.2763
+    blind: true
+    term_hit: true
+    cluster_id: cl0131
+    source_url: https://www.techniques-ingenieur.fr/actualite/articles/la-plasturgie-francaise-sous-pression-face-a-la-flambee-des-prix-du-plastique-158668/
+    statement: Plastics converters wait far longer for resin pellet deliveries, more than 20 weeks instead
+      of 6 to 8 weeks, and some suppliers cancel orders or invoke force majeure to suspend deliveries,
+      which disrupts their production.
+    suggested: false
+    confirmed: false
+  - key: faf09ac862d0
+    distance: 0.3007
+    blind: true
+    term_hit: true
+    cluster_id: cl1152
+    source_url: https://www.bpf.co.uk/article/innovative-interplay-zsk-filco-filtration-compounder-and-zs-b-m-3642.aspx
+    statement: Mechanical recyclers feeding low-bulk-density plastic waste into compounding extruders
+      must pelletize or compact it first, which is energy-intensive and raises process costs.
+    suggested: false
+    confirmed: false
+  - key: b3f03deec4aa
+    distance: 0.301
+    blind: false
+    term_hit: true
+    cluster_id: cl1330
+    source_url: https://www.ptonline.com/articles/processors-gear-up-to-handle-more-regrind
+    statement: Processors whose equipment is rated in lbs/hr for pellets lose throughput and capacity
+      when they switch to regrind, because lighter regrind occupies more volume and needs larger drying,
+      conveying and storage equipment.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0049
+    distance: 0.3461
+    title: Recyclers and manufacturers lack PCR feedstock as post-consumer plastic is lost in collection
+    statement: Plastics recyclers and manufacturers cannot secure enough PCR feedstock because post-consumer
+      plastic is lost during collection and handling, so brands fall short of PCR goals and mandates.
+    suggested: false
+    confirmed: false
+  - card_id: cl0058
+    distance: 0.348
+    title: E-plastics recyclers cannot optically sort shredded black electronics plastics by polymer
+    statement: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+      and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+      resin, because optical sorters cannot detect black plastic.
+    suggested: false
+    confirmed: false
+  - card_id: cl0033
+    distance: 0.3501
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+- item_id: gt07
+  title: PFAS processing aids are being phased out in film extrusion
+  statement: Film extruders have to replace fluoropolymer (PFAS) processing aids, and the PFAS-free replacements
+    bring melt fracture, die build-up and process adjustments.
+  statements:
+  - key: 21902d2126a1
+    distance: 0.1539
+    blind: true
+    term_hit: true
+    cluster_id: cl0799
+    source_url: https://www.ptonline.com/articles/replacing-pfas-a-transition-in-processing-lubricants
+    statement: Extrusion processors suffer die build-up and gel formation that reduce efficiency and force
+      downtime for removal, and PFAS-free processing aids need more time or higher dosing to clear melt
+      fracture than the incumbent fluoropolymer aids.
+    suggested: true
+    confirmed: true
+  - key: 93617cc7815a
+    distance: 0.1564
+    blind: true
+    term_hit: true
+    cluster_id: cl0050
+    source_url: https://www.ptonline.com/articles/cargill-polymer-processing-aid-offers-an-alternative-to-fluoropolymers
+    statement: Plastic film processors using polyethylene extrusion face a restriction on fluoropolymer
+      processing aids because of PFAS rules, which puts the future of these aids in doubt.
+    suggested: true
+    confirmed: true
+  - key: c3f89486d5d1
+    distance: 0.163
+    blind: true
+    term_hit: true
+    cluster_id: cl0453
+    source_url: https://www.ptonline.com/articles/pfas-free-ppas-are-advancing-but-processing-adjustments-still-critical
+    statement: Blown film converters switching from fluoropolymer to non-PFAS processing aids face screw
+      slippage that causes surging, frost line instability and film thickness variations during extrusion.
+    suggested: true
+    confirmed: true
+  - key: 5d00be42be62
+    distance: 0.1746
+    blind: true
+    term_hit: true
+    cluster_id: cl0453
+    source_url: https://www.ptonline.com/articles/pfas-free-ppas-are-advancing-but-processing-adjustments-still-critical
+    statement: Blown film processors using non-PFAS processing aids suffer die lip build-up that causes
+      surface defects, gauge non-uniformity and bubble instability, and the build-up is largely oxidized
+      polyethylene caused by the processing aid degrading polyolefins.
+    suggested: true
+    confirmed: true
+  - key: 397fd06ac4fb
+    distance: 0.1779
+    blind: true
+    term_hit: true
+    cluster_id: cl0050
+    source_url: https://www.safic-alcan.com/en-fr/industry-articles/processing-aids-polyolefins/
+    statement: Film converters face a hard regulatory timeline to qualify non-fluorinated polymer processing
+      aids because fluoropolymer PPAs are being restricted in the EU and supply is withdrawing.
+    suggested: true
+    confirmed: true
+  - key: 39d0455452b4
+    distance: 0.1888
+    blind: true
+    term_hit: true
+    cluster_id: cl0800
+    source_url: https://www.ptonline.com/articles/replacing-pfas-a-transition-in-processing-lubricants
+    statement: Converters and compounders must replace PFAS-based processing aids and mold release agents
+      under tightening regulation, and the PFAS-free alternatives are not drop-in replacements, so processors
+      must rework process settings and test performance.
+    suggested: true
+    confirmed: true
+  - key: aeb446892a9a
+    distance: 0.2089
+    blind: true
+    term_hit: false
+    cluster_id: cl1210
+    source_url: https://www.safic-alcan.com/en-fr/industry-articles/processing-aids-polyolefins/
+    statement: Polyolefin film and pipe processors face melt fracture at high throughput, which produces
+      surface defects that make film, pipe and molded parts commercially unacceptable.
+    suggested: false
+    confirmed: false
+  - key: 8e60958451d8
+    distance: 0.2136
+    blind: true
+    term_hit: true
+    cluster_id: cl0050
+    source_url: https://www.safic-alcan.com/en-fr/industry-articles/processing-aids-polyolefins/
+    statement: Processors must test up to 20 non-PFAS processing aid chemistries before finding one that
+      works for their film structure and resin, because qualification requires long die build-up and downstream
+      validation.
+    suggested: true
+    confirmed: true
+  - key: 754ea6b06d90
+    distance: 0.2244
+    blind: true
+    term_hit: false
+    cluster_id: cl1211
+    source_url: https://www.safic-alcan.com/en-fr/industry-articles/processing-aids-polyolefins/
+    statement: Polyolefin extruders suffer die build-up that forces costly production stoppages.
+    suggested: false
+    confirmed: false
+  - key: d7a6768194fb
+    distance: 0.233
+    blind: true
+    term_hit: true
+    cluster_id: cl0794
+    source_url: https://www.ptonline.com/articles/pfas-free-ppas-are-advancing-but-processing-adjustments-still-critical
+    statement: Film processors using non-PFAS processing aids get gels after startup because material
+      degrades during shutdowns, which requires purge runs when changing materials and additive packages.
+    suggested: true
+    confirmed: true
+  - key: 137fc4585236
+    distance: 0.2386
+    blind: true
+    term_hit: true
+    cluster_id: cl0793
+    source_url: https://www.ptonline.com/articles/pfas-free-ppas-are-advancing-but-processing-adjustments-still-critical
+    statement: Film processors using high concentrations of non-PFAS processing aids get ink adhesion
+      problems on printed films, which occur when dosing spikes on some shifts.
+    suggested: true
+    confirmed: true
+  - key: 49ce6f044b09
+    distance: 0.2465
+    blind: true
+    term_hit: true
+    cluster_id: cl0798
+    source_url: https://www.ptonline.com/articles/replacing-pfas-a-transition-in-processing-lubricants
+    statement: Film converters running metallocene-catalyzed LLDPE face melt fracture (sharkskin) in extrusion,
+      which must be countered with processing aids or slower, hotter running that costs output or energy
+      efficiency.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0065
+    distance: 0.3554
+    title: US MRFs and recyclers cannot economically sort and recover flexible packaging
+    statement: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+      processing and sorting it costs more than its commodity value and contamination and sortation challenges
+      limit what can be recovered from mixed streams.
+    suggested: false
+    confirmed: false
+  - card_id: cl0076
+    distance: 0.3605
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false
+  - card_id: cl0007
+    distance: 0.3656
+    title: Mixed PE/PP recyclers get brittle, low-value blends from immiscible polyolefins
+    statement: Recyclers of mixed polyolefin waste (PE and PP) face immiscible blends after melt-blending
+      that have poor interfacial adhesion, brittleness and reduced elongation, so the recycled resin has
+      diminished mechanical properties and low commercial value.
+    suggested: false
+    confirmed: false
+- item_id: gt08
+  title: Recyclate quality varies between batches
+  statement: Converters that process recycled plastic have to readjust machine settings and formulations
+    for every delivery, because melt flow, color and composition of recyclate vary from batch to batch.
+  statements:
+  - key: 27caacd97500
+    distance: 0.1019
+    blind: true
+    term_hit: true
+    cluster_id: cl0415
+    source_url: https://www.plasticstoday.com/advanced-recycling/greenmantra-carves-path-to-profitable-efficient-sustainability
+    statement: Converters extruding recycled plastic face variability in the materials they receive, which
+      makes processing harder.
+    suggested: true
+    confirmed: true
+  - key: ec5118f54780
+    distance: 0.1624
+    blind: true
+    term_hit: false
+    cluster_id: cl0418
+    source_url: https://www.bpf.co.uk/plastipedia/price-reports-december-2024.aspx
+    statement: Converters struggle to source recyclate and to make recyclate use economically viable,
+      while they are required to use more of it.
+    suggested: false
+    confirmed: false
+  - key: a4bb261e5281
+    distance: 0.1637
+    blind: true
+    term_hit: false
+    cluster_id: cl0415
+    source_url: https://www.ptonline.com/articles/achieving-sustainability-and-consistency-in-packaging-with-circular-plastics-
+    statement: Packaging converters struggle to reuse recycled plastics reliably because feedstock quality
+      varies, material degrades during earlier use and additives or multilayer blends contaminate the
+      recyclate.
+    suggested: true
+    confirmed: true
+  - key: 0ea82d602a8f
+    distance: 0.1824
+    blind: true
+    term_hit: false
+    cluster_id: cl0032
+    source_url: https://doi.org/10.3390/polym17243314
+    statement: Converters running recycled feedstock struggle with viscosity changes from degradation
+      during previous use cycles, which makes film blowing unstable and complicates processing settings.
+    suggested: false
+    confirmed: false
+  - key: 67ee18f1811f
+    distance: 0.1846
+    blind: true
+    term_hit: false
+    cluster_id: cl1202
+    source_url: https://www.ptonline.com/articles/solving-plastics-recycling-challenges
+    statement: Converters running mixed recycled feedstock lose energy and production speed because uneven
+      flow causes higher energy demand and uneven distribution in molds.
+    suggested: false
+    confirmed: false
+  - key: 0cc17e8be31e
+    distance: 0.1858
+    blind: true
+    term_hit: false
+    cluster_id: cl0290
+    source_url: https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4
+    statement: Converters and manufacturers must use growing volumes of recycled material that meet strict
+      virgin-equivalent specifications while keeping comparable costs, because reprocessed resins lose
+      structural integrity and market value and recycled supply is limited.
+    suggested: false
+    confirmed: false
+  - key: 4e999baf5fed
+    distance: 0.1883
+    blind: true
+    term_hit: true
+    cluster_id: cl0438
+    source_url: https://www.plasticstoday.com/materials/plastics-manufacturers-face-pivotal-materials-decisions-in-2027
+    statement: Processors using recycled feedstocks in compounds face inconsistent performance between
+      recycled batches, because contamination, additives and prior processing history vary.
+    suggested: true
+    confirmed: true
+  - key: 16cd52c2da71
+    distance: 0.1905
+    blind: true
+    term_hit: false
+    cluster_id: cl0438
+    source_url: https://www.ptonline.com/articles/solving-plastics-recycling-challenges
+    statement: Manufacturers using recycled plastic feedstock face unpredictable processing behavior and
+      compromised final product performance because postconsumer and postindustrial recyclates vary in
+      composition, degrade over repeated processing and contain impurities.
+    suggested: true
+    confirmed: true
+  - key: 51735132d809
+    distance: 0.192
+    blind: true
+    term_hit: true
+    cluster_id: cl0281
+    source_url: https://doi.org/10.3390/polym17243314
+    statement: Variability in material quality between batches of post-consumer recycled resin causes
+      poor extrusion and low-quality films, limiting the use of recycled content.
+    suggested: true
+    confirmed: true
+  - key: b1809bd90f06
+    distance: 0.2003
+    blind: false
+    term_hit: false
+    cluster_id: cl0397
+    source_url: https://www.petnology.com/online/news-detail/k-2025-starlinger-the-art-of-post-consumer-plastics-recycling
+    statement: Recyclers processing heavily contaminated post-consumer plastic waste with high moisture
+      content face difficulty in feeding and running recycling extruders, which limits throughput.
+    suggested: false
+    confirmed: false
+  - key: 9d7556556eec
+    distance: 0.201
+    blind: false
+    term_hit: true
+    cluster_id: cl1096
+    source_url: https://resource-recycling.com/plastics/2026/01/23/leveraging-materials-testing-for-procurement-efficiency/
+    statement: Converters running recycled HDPE in blow molding face unexpected softness or stiffness
+      and costly downtime because batch properties are not predictable before processing.
+    suggested: true
+    confirmed: true
+  - key: 35abe2a3ebc8
+    distance: 0.2086
+    blind: false
+    term_hit: true
+    cluster_id: cl1470
+    source_url: https://www.ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders
+    statement: Molders struggle to reach high production levels with consistent quality when processing
+      recycled materials, because of their variability.
+    suggested: true
+    confirmed: true
+  - key: 695924acfcbb
+    distance: 0.2112
+    blind: true
+    term_hit: true
+    cluster_id: cl0454
+    source_url: https://pubs.rsc.org/ra/article/15/48/40541/908544/Advanced-technologies-for-plastic-waste-recycling
+    statement: Manufacturers face recycled plastics with inconsistent color and reduced strength, which
+      makes them less appealing for new products and limits their use.
+    suggested: false
+    confirmed: false
+  - key: 10b970b4081c
+    distance: 0.2143
+    blind: true
+    term_hit: true
+    cluster_id: cl0441
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/
+    statement: Reprocessors of recycled plastic lack knowledge of the chemical additive composition of
+      purchased waste bales, so they must contend with unknown additives and contaminants that compromise
+      recyclate quality.
+    suggested: false
+    confirmed: false
+  - key: 62275b6ed4c4
+    distance: 0.2155
+    blind: true
+    term_hit: true
+    cluster_id: cl0004
+    source_url: https://www.sciencedirect.com/science/article/pii/S2213343726005336
+    statement: Mechanical recyclers lose recyclate quality because polymer degradation, radical formation,
+      immiscible polymer phases, gelation and contamination occur during reprocessing of plastic waste.
+    suggested: false
+    confirmed: false
+  - key: c01f12ed8eac
+    distance: 0.2167
+    blind: true
+    term_hit: true
+    cluster_id: cl0004
+    source_url: https://doi.org/10.1016/j.jece.2026.121559
+    statement: Mechanical recyclers of plastic waste lose recyclate quality because polymer degradation,
+      radical formation, immiscible polymer phases, gelation and contamination arise during reprocessing,
+      which makes high-performance recyclates difficult to produce.
+    suggested: false
+    confirmed: false
+  - key: 8053d167beeb
+    distance: 0.2257
+    blind: true
+    term_hit: true
+    cluster_id: cl0021
+    source_url: https://www.ellenmacarthurfoundation.org/circular-examples/holygrail-2-0-uniting-the-value-chain-to-advance-sorting-technology
+    statement: Recyclers and material recovery facilities struggle to accurately sort mixed post-consumer
+      plastic packaging because the packaging varies widely in formats and materials, which contaminates
+      recycling streams and keeps recyclate quality low.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0033
+    distance: 0.256
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+  - card_id: cl0058
+    distance: 0.2653
+    title: E-plastics recyclers cannot optically sort shredded black electronics plastics by polymer
+    statement: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+      and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+      resin, because optical sorters cannot detect black plastic.
+    suggested: false
+    confirmed: false
+  - card_id: cl0076
+    distance: 0.2697
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false
+- item_id: gt09
+  title: Recycled-content claims under mass balance cannot be checked
+  statement: Buyers of plastic with a recycled-content claim cannot check how much recycled material a
+    product physically holds, because the claim rests on mass-balance accounting that assigns recycled
+    input to products on paper.
+  statements:
+  - key: 760c68489fc4
+    distance: 0.1796
+    blind: false
+    term_hit: true
+    cluster_id: cl0035
+    source_url: https://plasticsrecycling.org/resources/apr-expands-pcr-certification-program-to-verify-recycled-content-in-plastic-products/
+    statement: Manufacturers and brand owners cannot visually distinguish recycled plastic content from
+      virgin plastic, so they must rely on third-party certification to verify recycled-content claims.
+    suggested: true
+    confirmed: true
+  - key: 0bb051cc93b1
+    distance: 0.1986
+    blind: false
+    term_hit: true
+    cluster_id: cl0035
+    source_url: https://plasticsrecycling.org/how-certification-builds-confidence-in-recycled-content/
+    statement: Brand owners and producers cannot tell recycled plastic from new virgin plastic by looking
+      at it, so they depend on third-party certification to back recycled content claims and avoid misleading
+      claims.
+    suggested: true
+    confirmed: true
+  - key: 9323e96d94c6
+    distance: 0.2003
+    blind: false
+    term_hit: true
+    cluster_id: cl0035
+    source_url: https://resource-recycling.com/plastics/2026/07/09/apr-adds-pcr-content-verification-to-cert-program/
+    statement: Companies claiming recycled plastic content in finished and semi-finished products cannot
+      readily substantiate those claims because recycled content cannot be visually distinguished from
+      virgin plastic, so independent verification is needed.
+    suggested: true
+    confirmed: true
+  - key: 5f9f89e419ce
+    distance: 0.2133
+    blind: false
+    term_hit: true
+    cluster_id: cl1090
+    source_url: https://doi.org/10.1016/j.aiepr.2026.100284
+    statement: Regulators and brand owners verifying recycled-content claims for mechanically recycled
+      polyolefin packaging face analytical methods that cannot substantiate newly emerging regulatory
+      thresholds, because recyclate is chemically indistinguishable from virgin material and carries processing
+      history confounds.
+    suggested: true
+    confirmed: true
+  - key: 54bc47063a73
+    distance: 0.2194
+    blind: false
+    term_hit: true
+    cluster_id: cl0430
+    source_url: https://www.wastetrade.com/news/recycled-plastic-demand-is-rising/
+    statement: Buyers facing recycled-content obligations may not find suitable, documented recycled plastic
+      supply in time, creating compliance and supply risk.
+    suggested: false
+    confirmed: false
+  - key: 6f3ea34b9858
+    distance: 0.2195
+    blind: false
+    term_hit: true
+    cluster_id: cl1436
+    source_url: https://www.packaginginsights.com/news/us-food-grade-pcr-plastics-shortage-recycling.html
+    statement: Packaging suppliers must explain mass-balance tracking of chemically recycled content to
+      customers, because buyers doubt that it is real recycled content and fear greenwashing accusations.
+    suggested: true
+    confirmed: true
+  - key: 66fe1e0a5a71
+    distance: 0.223
+    blind: false
+    term_hit: true
+    cluster_id: cl0275
+    source_url: https://resource-recycling.com/plastics/2026/07/10/pcr-procurement-grows-up/
+    statement: Buyers who procure post-consumer recycled (PCR) material cannot independently verify the
+      recycled content claims and documentation behind their purchases.
+    suggested: true
+    confirmed: true
+  - key: b3c1496459ae
+    distance: 0.2249
+    blind: false
+    term_hit: true
+    cluster_id: cl0035
+    source_url: https://www.umweltbundesamt.de/themen/zertifikate-fuer-recycling-kunststoffe-hohe
+    statement: Manufacturers of products made from recycled plastic cannot credibly show their recycled
+      content to customers, because neither appearance nor lab tests can distinguish recycled from virgin
+      plastic, so they need independent verification of the supply chain.
+    suggested: true
+    confirmed: true
+  - key: 31c723583b57
+    distance: 0.2275
+    blind: true
+    term_hit: true
+    cluster_id: cl0430
+    source_url: https://www.oecd.org/en/publications/plastics-recycled-content-requirements_b311ee60-en.html
+    statement: Companies lack sufficient volume of usable recycled material in the market to meet recycled
+      content targets, especially for food-contact packaging.
+    suggested: false
+    confirmed: false
+  - key: 683895e3154c
+    distance: 0.2275
+    blind: true
+    term_hit: true
+    cluster_id: cl0316
+    source_url: https://pieweb.plasteurope.com/Default.aspx?docid=259046&pageid=19990
+    statement: Buyers of imported material labelled as rPET cannot verify its recycled content, because
+      there is no clear methodology or tracking system for material from third countries.
+    suggested: true
+    confirmed: true
+  - key: 8bb12e3d7132
+    distance: 0.2296
+    blind: true
+    term_hit: true
+    cluster_id: cl0639
+    source_url: https://www.bpf.co.uk/press/uk-plastic-packaging-tax-escalator.aspx
+    statement: Companies cannot use chemically recycled material to meet their Plastic Packaging Tax obligations
+      because mass balance accounting is not accepted, which blocks growth of chemical recycling.
+    suggested: false
+    confirmed: false
+  - key: 5972e104fb66
+    distance: 0.2364
+    blind: true
+    term_hit: true
+    cluster_id: cl0275
+    source_url: https://www.plasticstoday.com/packaging/us-recycling-crisis-only-21-recovery-rate
+    statement: Plastics manufacturers face a gap between recycled-content commitments and actual PCR use
+      because recycling infrastructure cannot yet deliver the volumes and quality needed at scale.
+    suggested: false
+    confirmed: false
+  - key: 5b784b3b6989
+    distance: 0.2383
+    blind: true
+    term_hit: true
+    cluster_id: cl0155
+    source_url: https://www.bpf.co.uk/press/uk-plastic-packaging-tax-escalator.aspx
+    statement: Plastic packaging converters and brand owners face a blunt recycled-content tax that ignores
+      technical feasibility of recycled content in each application, which encourages fraudulent 30% recycled
+      content claims in some products while discouraging higher recycled use where it is achievable.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0035
+    distance: 0.1825
+    title: Brand owners and converters cannot prove recycled plastic content without costly audits
+    statement: Manufacturers and brand owners of plastic products cannot visually or by lab test distinguish
+      recycled from virgin plastic, so they cannot credibly substantiate recycled-content claims without
+      independent third-party verification of the supply chain, and many self-certify instead, which risks
+      misleading claims.
+    suggested: true
+    confirmed: true
+  - card_id: cl0029
+    distance: 0.2854
+    title: Packaging converters lack recycled polymer feedstock to meet PPWR recycled-content targets
+    statement: Plastic packaging manufacturers and converters face insufficient supply of recycled polymer
+      feedstock to meet PPWR minimum recycled-content targets for 2030 and 2040, because EU recycling
+      input capacity must roughly triple by 2030 and they need consistent, quality-assured feedstock with
+      reliable recycled-content evidence.
+    suggested: false
+    confirmed: false
+  - card_id: cl0033
+    distance: 0.3042
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+- item_id: gt10
+  title: Color and material changeovers cost machine time and purge scrap
+  statement: Injection molders and extruders lose machine time and material at every color or material
+    changeover, because the old material has to be purged from the screw, barrel and hot runner.
+  statements:
+  - key: 6e2aa46f93b5
+    distance: 0.1236
+    blind: false
+    term_hit: true
+    cluster_id: cl0085
+    source_url: https://oeelab.com/oee-downtime-plastics
+    statement: Injection moulders lose machine time during long mould and colour or material changeovers,
+      which cuts availability on each shift.
+    suggested: true
+    confirmed: true
+  - key: 290a185f82b8
+    distance: 0.1564
+    blind: false
+    term_hit: true
+    cluster_id: cl0085
+    source_url: https://doi.org/10.47398/justme.v6i01.95
+    statement: Injection molding plants lose time during color changes because poorly stored and over-dried
+      material becomes moist, recycled content and dyes vary, and purging is imperfect when switching
+      from dark to light colors.
+    suggested: true
+    confirmed: true
+  - key: d60ffca149cb
+    distance: 0.1708
+    blind: true
+    term_hit: true
+    cluster_id: cl0399
+    source_url: https://www.ptonline.com/articles/multilayer-solutions-to-challenges-in-blow-molding-with-pcr
+    statement: Converters lose material at each color or material changeover on blow molding heads that
+      have long changeover times.
+    suggested: true
+    confirmed: true
+  - key: ba759f6ab77a
+    distance: 0.1814
+    blind: false
+    term_hit: true
+    cluster_id: cl1277
+    source_url: https://www.plasticstoday.com/industry-trends/trust-the-process-how-lean-six-sigma-optimizes-plastics-manufacturing
+    statement: Medical device manufacturers injection molding with a hopper color change lose material
+      in purge runs when color scheduling is arbitrary, with repeat purge waste accepted as normal.
+    suggested: true
+    confirmed: true
+  - key: 6e9b0e6ef991
+    distance: 0.1921
+    blind: false
+    term_hit: true
+    cluster_id: cl0483
+    source_url: https://www.plasticstoday.com/injection-molding/the-troubleshooter-how-to-interpret-plastic-injection-molding-data
+    statement: Injection molding plants waste material because of poor material changeover practices,
+      purging and cleaning of material-handling equipment.
+    suggested: true
+    confirmed: true
+  - key: 86c8ae22e9c7
+    distance: 0.1925
+    blind: false
+    term_hit: true
+    cluster_id: cl0040
+    source_url: https://www.guidewheel.com/blog/2026-machine-monitoring-system-benchmarks-injection-molding
+    statement: Injection molding plants lose machine time because changeover durations vary widely between
+      shifts, which makes production planning and on-time delivery unpredictable.
+    suggested: false
+    confirmed: false
+  - key: 0dd85bc03698
+    distance: 0.1977
+    blind: false
+    term_hit: false
+    cluster_id: cl0043
+    source_url: https://customplasticmoldings.com/blog-plastic-injection-molding/quality-control-in-plastic-injection-molding-the-complete-process-guide-12015998.html
+    statement: Injection molders lose material, machine time, energy and labor to scrap and rework on
+      defective parts.
+    suggested: false
+    confirmed: false
+  - key: 26e3e41232be
+    distance: 0.1989
+    blind: false
+    term_hit: false
+    cluster_id: cl0040
+    source_url: https://doi.org/10.47398/justme.v6i01.95
+    statement: Injection molding machines lose time because liquid material drools into the nozzle, caused
+      by high temperatures, loose nozzles, moist material and high injection speeds, which can also damage
+      other machine components.
+    suggested: false
+    confirmed: false
+  - key: 95cde44d714a
+    distance: 0.2028
+    blind: false
+    term_hit: true
+    cluster_id: cl1145
+    source_url: https://www.log-imm.com/reducing-scrap-rate-in-injection-molding-where-the-money-goes/
+    statement: Injection molding shops lose material, machine time, labor and energy on scrapped parts
+      produced while the process stabilizes during startups and changeovers.
+    suggested: false
+    confirmed: false
+  - key: 0e9e20332936
+    distance: 0.2072
+    blind: false
+    term_hit: false
+    cluster_id: cl0043
+    source_url: https://www.plasticstoday.com/injection-molding/the-troubleshooter-a-primer-on-plastics-processing-fundamentals
+    statement: Injection molders lose machine time and revenue when scrap has to be reworked or re-produced,
+      because scrapped parts tie up presses and labor.
+    suggested: false
+    confirmed: false
+  - key: 5ddd69bf4b91
+    distance: 0.2315
+    blind: true
+    term_hit: true
+    cluster_id: cl0117
+    source_url: https://www.ptonline.com/articles/california-molding-how-to-make-it-work
+    statement: Molders running high-priced engineering resins lose material and time in startups because
+      resin is not dried and ready before the machine starts, forcing purges of the whole barrel.
+    suggested: false
+    confirmed: false
+  - key: 1ea9f464beba
+    distance: 0.235
+    blind: true
+    term_hit: false
+    cluster_id: cl0823
+    source_url: https://www.ptonline.com/articles/drop-in-materials-a-strategic-approach-part-3-processing-considerations
+    statement: Molders replacing a resin with a supposed drop-in material find that datasheet-matching
+      materials need different processing conditions, so the existing mold and process cannot be reused
+      unchanged.
+    suggested: false
+    confirmed: false
+  - key: 6f145a6771a0
+    distance: 0.24
+    blind: false
+    term_hit: true
+    cluster_id: cl0483
+    source_url: https://www.plasticstoday.com/injection-molding/the-troubleshooter-how-to-interpret-plastic-injection-molding-data
+    statement: Injection molding plants lose profitability from startup scrap caused by poor changeover
+      procedures and improper mold changes.
+    suggested: false
+    confirmed: false
+  - key: 895bd3899f30
+    distance: 0.2438
+    blind: true
+    term_hit: false
+    cluster_id: cl0399
+    source_url: https://www.plasticstoday.com/blow-molding/debunking-the-drop-in-resin-myth-what-the-blow-molding-industry-needs-to-know
+    statement: Blow molding converters experience inconsistent melt flow and defects in final products
+      when poorly controlled blending of regrind or materials creates pockets of different bulk density
+      material.
+    suggested: false
+    confirmed: false
+  - key: 14de1107e551
+    distance: 0.246
+    blind: false
+    term_hit: true
+    cluster_id: cl1160
+    source_url: https://www.asaclean.com/blog/how-to-reduce-gels-black-specks-and-scrap-in-blown-film-extrusion
+    statement: Blown film processors lose time and material during color changes and material transitions
+      because contamination from the previous run remains in the system, causing long startups and scrap.
+    suggested: true
+    confirmed: true
+  - key: 4e0db44fc36f
+    distance: 0.2531
+    blind: true
+    term_hit: false
+    cluster_id: cl0341
+    source_url: https://www.bpf.co.uk/article/shapers-reduces-monthly-overtime-costs-from-24000-to-2000-wi-4056.aspx
+    statement: Injection moulders such as Shapers lose production because machine stoppages, scrap and
+      losses are recorded manually, so they do not know when a machine stopped, how long it was idle or
+      why, and overtime costs rise as lost output must be recovered.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0043
+    distance: 0.2466
+    title: Injection molding plants scrap parts because molding defects are detected too late
+    statement: Injection molding plants lose material, press time, labor and revenue on scrapped parts
+      because molding defects such as flash, sink marks, warpage, short shots and burn marks are not diagnosed
+      or detected quickly during production and inspection.
+    suggested: false
+    confirmed: false
+  - card_id: cl0033
+    distance: 0.3745
+    title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+    statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+      waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+      items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+    suggested: false
+    confirmed: false
+  - card_id: cl0002
+    distance: 0.3787
+    title: Mechanical recyclers cannot separate multilayer flexible films into quality recyclate
+    statement: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+      of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+      or incineration.
+    suggested: false
+    confirmed: false
+- item_id: gt11
+  title: Injection molders cannot find skilled process technicians
+  statement: Injection molders cannot find enough skilled process technicians, because experienced staff
+    retire and few trained people enter the trade.
+  statements:
+  - key: bc9b734a52aa
+    distance: 0.1392
+    blind: false
+    term_hit: true
+    cluster_id: cl0014
+    source_url: https://www.ptonline.com/news/bridging-the-skills-gap
+    statement: Injection molding and moldmaking manufacturers struggle to recruit skilled staff because
+      few candidates apply for jobs.
+    suggested: true
+    confirmed: true
+  - key: a282579cdc9b
+    distance: 0.1596
+    blind: false
+    term_hit: true
+    cluster_id: cl0422
+    source_url: https://en.kunststoffe.de/a/specialistarticle/how-the-plastics-industry-can-finally-ta-8140397
+    statement: Injection molding processors face a skilled-labor shortage that is expected to worsen scrap
+      problems because experienced staff who hold process knowledge are leaving.
+    suggested: true
+    confirmed: true
+  - key: f79cc5718705
+    distance: 0.1649
+    blind: false
+    term_hit: false
+    cluster_id: cl1469
+    source_url: https://www.ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders
+    statement: Molders find it difficult to have enough personnel for preventive and emergency maintenance
+      work because of human resource and cost constraints.
+    suggested: false
+    confirmed: false
+  - key: 243f00030087
+    distance: 0.1661
+    blind: false
+    term_hit: true
+    cluster_id: cl1467
+    source_url: https://www.ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders
+    statement: Injection molders face a complex and slow machine setup process that is made harder by
+      time pressure, tight quality requirements and a shortage of skilled workers.
+    suggested: false
+    confirmed: false
+  - key: 9b33ee1a551d
+    distance: 0.1799
+    blind: false
+    term_hit: true
+    cluster_id: cl1407
+    source_url: https://www.plasticstoday.com/workforce-training/bridging-the-skills-gap-how-one-molder-invests-in-engineering-talent
+    statement: Injection molders such as PEP struggle to find engineers who understand both engineering
+      fundamentals and the realities of plastics manufacturing.
+    suggested: false
+    confirmed: false
+  - key: 9b9c973c5909
+    distance: 0.1909
+    blind: false
+    term_hit: true
+    cluster_id: cl1408
+    source_url: https://www.ptonline.com/news/bridging-the-skills-gap
+    statement: Injection molding and moldmaking manufacturers struggle to retain the valuable talent they
+      already employ.
+    suggested: false
+    confirmed: false
+  - key: 0f8bb8bd4367
+    distance: 0.1993
+    blind: true
+    term_hit: true
+    cluster_id: cl0409
+    source_url: https://www.ptonline.com/articles/top-shops-at-10-years
+    statement: Injection molders face production delays from difficulty sourcing spare parts, which disrupts
+      their output and customer commitments.
+    suggested: false
+    confirmed: false
+  - key: 35abe2a3ebc8
+    distance: 0.2015
+    blind: false
+    term_hit: false
+    cluster_id: cl1470
+    source_url: https://www.ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders
+    statement: Molders struggle to reach high production levels with consistent quality when processing
+      recycled materials, because of their variability.
+    suggested: false
+    confirmed: false
+  - key: 5ef4d55a74f6
+    distance: 0.2109
+    blind: false
+    term_hit: true
+    cluster_id: cl0079
+    source_url: https://www.plasticstoday.com/workforce-training/plastics-industry-faces-critical-worker-shortage-as-experienced-employees-retire-and-fewer-enter
+    statement: Plastics manufacturers face a shrinking pool of experienced technicians as the industry's
+      most experienced workers retire and too few younger workers enter the field to replace them.
+    suggested: true
+    confirmed: true
+  - key: 0ebcc5630b60
+    distance: 0.2116
+    blind: false
+    term_hit: true
+    cluster_id: cl0406
+    source_url: https://www.plasticstoday.com/workforce-training/plastics-industry-faces-critical-worker-shortage-as-experienced-employees-retire-and-fewer-enter
+    statement: Plastics employers struggle to recruit technicians who have the mix of automation, data
+      and troubleshooting skills that modern plastics jobs now require.
+    suggested: true
+    confirmed: true
+  - key: 0dd85bc03698
+    distance: 0.2119
+    blind: false
+    term_hit: true
+    cluster_id: cl0043
+    source_url: https://customplasticmoldings.com/blog-plastic-injection-molding/quality-control-in-plastic-injection-molding-the-complete-process-guide-12015998.html
+    statement: Injection molders lose material, machine time, energy and labor to scrap and rework on
+      defective parts.
+    suggested: false
+    confirmed: false
+  - key: e6ff8aa7502d
+    distance: 0.2137
+    blind: true
+    term_hit: false
+    cluster_id: cl0422
+    source_url: https://plasticsbusinessmag.com/articles/2025/plastics-manufacturing-in-2026-what-industry-leaders-are-expecting/
+    statement: Plastics processors struggle to find skilled labor, which limits their ability to add a
+      third production shift and expand capacity.
+    suggested: true
+    confirmed: true
+  - key: a58ec20e547f
+    distance: 0.2195
+    blind: false
+    term_hit: true
+    cluster_id: cl0914
+    source_url: https://www.plasticsmachinerymanufacturing.com/manufacturing/article/55338468/plastics-manufacturers-answer-labor-challenges-with-automation
+    statement: Plastics processors lack staff who can operate complex injection molding and blow molding
+      machines, so skill gaps slow production and require heavy operator training.
+    suggested: true
+    confirmed: true
+  - key: 8d18116d146a
+    distance: 0.2293
+    blind: true
+    term_hit: true
+    cluster_id: cl0118
+    source_url: https://www.ptonline.com/articles/california-molding-how-to-make-it-work
+    statement: Molders lose time at startup because technicians wait for quality to approve first-part
+      samples, with production and quality not connected.
+    suggested: false
+    confirmed: false
+  - key: 2923bb2a08ca
+    distance: 0.241
+    blind: true
+    term_hit: false
+    cluster_id: cl1181
+    source_url: https://www.ptonline.com/articles/controlling-costs-without-compromising-quality-how-process-visibility-drives-profit-in-uncertain-times
+    statement: Molders compensate for not seeing what happens in the mold by running longer cycles, using
+      higher clamp tonnage and performing excessive quality checks, which adds energy use and cost per
+      part.
+    suggested: false
+    confirmed: false
+  - key: 1ea9f464beba
+    distance: 0.2514
+    blind: true
+    term_hit: false
+    cluster_id: cl0823
+    source_url: https://www.ptonline.com/articles/drop-in-materials-a-strategic-approach-part-3-processing-considerations
+    statement: Molders replacing a resin with a supposed drop-in material find that datasheet-matching
+      materials need different processing conditions, so the existing mold and process cannot be reused
+      unchanged.
+    suggested: false
+    confirmed: false
+  cards:
+  - card_id: cl0043
+    distance: 0.2969
+    title: Injection molding plants scrap parts because molding defects are detected too late
+    statement: Injection molding plants lose material, press time, labor and revenue on scrapped parts
+      because molding defects such as flash, sink marks, warpage, short shots and burn marks are not diagnosed
+      or detected quickly during production and inspection.
+    suggested: false
+    confirmed: false
+  - card_id: cl0049
+    distance: 0.4071
+    title: Recyclers and manufacturers lack PCR feedstock as post-consumer plastic is lost in collection
+    statement: Plastics recyclers and manufacturers cannot secure enough PCR feedstock because post-consumer
+      plastic is lost during collection and handling, so brands fall short of PCR goals and mandates.
+    suggested: false
+    confirmed: false
+  - card_id: cl0076
+    distance: 0.4123
+    title: Mixed polyolefin recyclers cannot afford compatibilizers at viable loadings
+    statement: Recyclers of mixed postconsumer polyolefin plastics cannot afford expensive compatibilizers
+      at useful loadings, because the cheap mixed feedstock cannot absorb compatibilizer costs and the
+      feedstock lacks single-grade resins that would allow simpler, matched compatibilizer selection.
+    suggested: false
+    confirmed: false

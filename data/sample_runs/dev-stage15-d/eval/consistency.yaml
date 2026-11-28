@@ -1,0 +1,657 @@
+runs:
+- dev-stage15-d
+- dev-stage15-d-r2
+- dev-stage15-d-r3
+top_n: 10
+pairs:
+- run_a: dev-stage15-d
+  card_a: cl0031
+  statement_a: Material recovery facilities cannot efficiently sort post-use plastic film and flexible
+    packaging in single-stream systems because it tangles, wraps and jams sorting equipment, causing downtime,
+    safety risks and contamination of paper and other commodity streams.
+  run_b: dev-stage15-d-r2
+  card_b: cl0005
+  statement_b: Material recovery facilities struggle to sort post-use plastic film and flexible packaging
+    because it wraps around and jams sorting equipment, causing downtime, worker safety risk and contamination
+    of other streams.
+  distance: 0.0433
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r2
+  card_b: cl0001
+  statement_b: Mechanical recyclers cannot economically separate or process multilayer flexible films
+    and multi-material packaging, so the recycled output is inferior and can only be sold for low-grade
+    uses or is lost from recycling.
+  distance: 0.0545
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0007
+  statement_a: Recyclers of mixed polyolefin waste (PE and PP) face immiscible blends after melt-blending
+    that have poor interfacial adhesion, brittleness and reduced elongation, so the recycled resin has
+    diminished mechanical properties and low commercial value.
+  run_b: dev-stage15-d-r2
+  card_b: cl0008
+  statement_b: Recyclers of mixed polyolefin waste face immiscible PE and iPP that cannot be cleanly separated
+    or blended, so recycled blends become brittle with reduced toughness, impact strength and tensile
+    properties and lower commercial value.
+  distance: 0.0627
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0065
+  statement_a: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+    processing and sorting it costs more than its commodity value and contamination and sortation challenges
+    limit what can be recovered from mixed streams.
+  run_b: dev-stage15-d-r2
+  card_b: cl0005
+  statement_b: Material recovery facilities struggle to sort post-use plastic film and flexible packaging
+    because it wraps around and jams sorting equipment, causing downtime, worker safety risk and contamination
+    of other streams.
+  distance: 0.1473
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r2
+  card_b: cl0006
+  statement_b: Mechanical recyclers of plastic waste lose polymer quality with each reprocessing cycle,
+    because degradation, radical formation, immiscible phases, gelation and contamination occur during
+    recycling, which limits the number of recycling loops and makes high-performance recyclates hard to
+    produce.
+  distance: 0.1604
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0033
+  statement_a: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  run_b: dev-stage15-d-r2
+  card_b: cl0015
+  statement_b: Recyclers cannot reliably identify carbon-black-pigmented plastics with NIR, VNIR or SWIR
+    optical sensors during automated sorting, so black plastics are misidentified, ejected from the stream
+    and lost to incineration or landfill.
+  distance: 0.1687
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0033
+  statement_a: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.1737
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0033
+  statement_a: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  run_b: dev-stage15-d-r2
+  card_b: cl0037
+  statement_b: Sorting operators using near-infrared sensors cannot reliably identify black, multilayer,
+    moist, labelled or flexible plastic packaging during post-consumer sorting, so these fractions go
+    unsorted and food-grade polyolefin recovery and recyclate purity suffer.
+  distance: 0.2015
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0058
+  statement_a: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+    and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+    resin, because optical sorters cannot detect black plastic.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.2108
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r2
+  card_b: cl0048
+  statement_b: Mechanical recyclers cannot remove or neutralize plastic additives such as colorants and
+    other inorganic compounds during mechanical recycling, so these substances remain in the recycled
+    material, accumulate over time, and limit recycled content through dilution with virgin polymer.
+  distance: 0.2111
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0049
+  statement_a: Plastics recyclers and manufacturers cannot secure enough PCR feedstock because post-consumer
+    plastic is lost during collection and handling, so brands fall short of PCR goals and mandates.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.2594
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0035
+  statement_a: Manufacturers and brand owners of plastic products cannot visually or by lab test distinguish
+    recycled from virgin plastic, so they cannot credibly substantiate recycled-content claims without
+    independent third-party verification of the supply chain, and many self-certify instead, which risks
+    misleading claims.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.2684
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0072
+  statement_a: Pyrolysis and gasification plant operators converting plastic waste into new plastic recover
+    only a small share of the waste as new plastic and suffer economic and environmental metrics far worse
+    than virgin polymers.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.3086
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0065
+  statement_a: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+    processing and sorting it costs more than its commodity value and contamination and sortation challenges
+    limit what can be recovered from mixed streams.
+  run_b: dev-stage15-d-r2
+  card_b: cl0079
+  statement_b: Brand owners switching flexible packaging from plastic to paper-based structures face higher
+    material costs and slower filling line throughput, because paper and paper-plastic laminates cost
+    more and run more slowly on existing machines.
+  distance: 0.3096
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0078
+  statement_a: Developers of enzymatic PET recycling face high enzyme production costs and added operating
+    expenses when scaling depolymerization from pilot to industrial bioreactors, which limits scalability.
+  run_b: dev-stage15-d-r2
+  card_b: cl0042
+  statement_b: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  distance: 0.3386
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0065
+  statement_a: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+    processing and sorting it costs more than its commodity value and contamination and sortation challenges
+    limit what can be recovered from mixed streams.
+  run_b: dev-stage15-d-r2
+  card_b: cl0054
+  statement_b: Municipal and informal waste collection systems in lower-income ASEAN countries, especially
+    rural and underserved areas, leave large parts of the population without collection, so plastic waste
+    is littered, dumped or burned and leaks into the environment.
+  distance: 0.3475
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0078
+  statement_a: Developers of enzymatic PET recycling face high enzyme production costs and added operating
+    expenses when scaling depolymerization from pilot to industrial bioreactors, which limits scalability.
+  run_b: dev-stage15-d-r3
+  card_b: cl0080
+  statement_b: Enzymatic plastic recycling developers face high enzyme and operating costs when producing
+    and using enzymes in depolymerization and scaling up PET recycling, which limits the economics of
+    the process.
+  distance: 0.0488
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0033
+  statement_a: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1543
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1656
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0007
+  statement_a: Recyclers of mixed polyolefin waste (PE and PP) face immiscible blends after melt-blending
+    that have poor interfacial adhesion, brittleness and reduced elongation, so the recycled resin has
+    diminished mechanical properties and low commercial value.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1992
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0058
+  statement_a: E-plastics recyclers must run multiple specialized separation steps, such as sink-float
+    and electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+    resin, because optical sorters cannot detect black plastic.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.2029
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0031
+  statement_a: Material recovery facilities cannot efficiently sort post-use plastic film and flexible
+    packaging in single-stream systems because it tangles, wraps and jams sorting equipment, causing downtime,
+    safety risks and contamination of paper and other commodity streams.
+  run_b: dev-stage15-d-r3
+  card_b: cl0094
+  statement_b: Operators of sorting and recycling plants handling low-volume plastic fractions carry high
+    cost per tonne, because fixed sorting and processing costs are spread over little output and redundant
+    baling/debaling steps plus complex waste composition add steps between initial sorting and mechanical
+    recycling.
+  distance: 0.2092
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r3
+  card_b: cl0093
+  statement_b: Mechanical recyclers of post-consumer flexible plastics face high, hard-to-predict processing
+    costs per tonne because sorting, washing and extrusion lose output mass and their true chain costs
+    are not captured by standard cost accounting.
+  distance: 0.2224
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0065
+  statement_a: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because
+    processing and sorting it costs more than its commodity value and contamination and sortation challenges
+    limit what can be recovered from mixed streams.
+  run_b: dev-stage15-d-r3
+  card_b: cl0094
+  statement_b: Operators of sorting and recycling plants handling low-volume plastic fractions carry high
+    cost per tonne, because fixed sorting and processing costs are spread over little output and redundant
+    baling/debaling steps plus complex waste composition add steps between initial sorting and mechanical
+    recycling.
+  distance: 0.2393
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0049
+  statement_a: Plastics recyclers and manufacturers cannot secure enough PCR feedstock because post-consumer
+    plastic is lost during collection and handling, so brands fall short of PCR goals and mandates.
+  run_b: dev-stage15-d-r3
+  card_b: cl0048
+  statement_b: Automotive OEMs and their suppliers struggle to source enough high-quality post-consumer
+    PP recyclate, and their collection, sorting and recycling capacity has not expanded enough, so they
+    cannot meet EU end-of-life vehicle recycled-content quotas for new models.
+  distance: 0.2664
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0035
+  statement_a: Manufacturers and brand owners of plastic products cannot visually or by lab test distinguish
+    recycled from virgin plastic, so they cannot credibly substantiate recycled-content claims without
+    independent third-party verification of the supply chain, and many self-certify instead, which risks
+    misleading claims.
+  run_b: dev-stage15-d-r3
+  card_b: cl0048
+  statement_b: Automotive OEMs and their suppliers struggle to source enough high-quality post-consumer
+    PP recyclate, and their collection, sorting and recycling capacity has not expanded enough, so they
+    cannot meet EU end-of-life vehicle recycled-content quotas for new models.
+  distance: 0.3033
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0072
+  statement_a: Pyrolysis and gasification plant operators converting plastic waste into new plastic recover
+    only a small share of the waste as new plastic and suffer economic and environmental metrics far worse
+    than virgin polymers.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.3187
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0002
+  statement_a: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  run_b: dev-stage15-d-r3
+  card_b: cl0086
+  statement_b: Injection molding plants lose machine time and material during color changes, because purging
+    is incomplete or follows arbitrary schedules, material handling is poor, and recycled material is
+    over-used, leading to rejected startup parts and purge waste.
+  distance: 0.3446
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0072
+  statement_a: Pyrolysis and gasification plant operators converting plastic waste into new plastic recover
+    only a small share of the waste as new plastic and suffer economic and environmental metrics far worse
+    than virgin polymers.
+  run_b: dev-stage15-d-r3
+  card_b: cl0052
+  statement_b: Injection and blow molding plants lose output to scrap, rework and flash because process
+    parameters and resin mixing are not held consistently at quality targets during molding.
+  distance: 0.3641
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0072
+  statement_a: Pyrolysis and gasification plant operators converting plastic waste into new plastic recover
+    only a small share of the waste as new plastic and suffer economic and environmental metrics far worse
+    than virgin polymers.
+  run_b: dev-stage15-d-r3
+  card_b: cl0118
+  statement_b: Chemical plants that make polymers and resins such as neoprene emit ethylene oxide and
+    chloroprene from covered processes and equipment, exposing nearby communities to elevated cancer risk.
+  distance: 0.366
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0078
+  statement_a: Developers of enzymatic PET recycling face high enzyme production costs and added operating
+    expenses when scaling depolymerization from pilot to industrial bioreactors, which limits scalability.
+  run_b: dev-stage15-d-r3
+  card_b: cl0114
+  statement_b: Low-carbon ethylene producers face a competitiveness gap of about 15-20% from adding CO2
+    capture to steam crackers, with energy and capture CAPEX as the main drivers, and CO2 transport and
+    storage costs would widen the gap by 70-80% if borne by the producer.
+  distance: 0.4433
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d
+  card_a: cl0033
+  statement_a: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  run_b: dev-stage15-d-r3
+  card_b: cl0083
+  statement_b: Korean mold manufacturers struggle to recruit and retain skilled mold technicians as their
+    workforce ages and shrinks, so know-how needed to run automated equipment is not passed on to new
+    hires.
+  distance: 0.4464
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0042
+  statement_a: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.0826
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0006
+  statement_a: Mechanical recyclers of plastic waste lose polymer quality with each reprocessing cycle,
+    because degradation, radical formation, immiscible phases, gelation and contamination occur during
+    recycling, which limits the number of recycling loops and makes high-performance recyclates hard to
+    produce.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1626
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0001
+  statement_a: Mechanical recyclers cannot economically separate or process multilayer flexible films
+    and multi-material packaging, so the recycled output is inferior and can only be sold for low-grade
+    uses or is lost from recycling.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1725
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0048
+  statement_a: Mechanical recyclers cannot remove or neutralize plastic additives such as colorants and
+    other inorganic compounds during mechanical recycling, so these substances remain in the recycled
+    material, accumulate over time, and limit recycled content through dilution with virgin polymer.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.1842
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0042
+  statement_a: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  run_b: dev-stage15-d-r3
+  card_b: cl0093
+  statement_b: Mechanical recyclers of post-consumer flexible plastics face high, hard-to-predict processing
+    costs per tonne because sorting, washing and extrusion lose output mass and their true chain costs
+    are not captured by standard cost accounting.
+  distance: 0.1879
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0005
+  statement_a: Material recovery facilities struggle to sort post-use plastic film and flexible packaging
+    because it wraps around and jams sorting equipment, causing downtime, worker safety risk and contamination
+    of other streams.
+  run_b: dev-stage15-d-r3
+  card_b: cl0094
+  statement_b: Operators of sorting and recycling plants handling low-volume plastic fractions carry high
+    cost per tonne, because fixed sorting and processing costs are spread over little output and redundant
+    baling/debaling steps plus complex waste composition add steps between initial sorting and mechanical
+    recycling.
+  distance: 0.2252
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0015
+  statement_a: Recyclers cannot reliably identify carbon-black-pigmented plastics with NIR, VNIR or SWIR
+    optical sensors during automated sorting, so black plastics are misidentified, ejected from the stream
+    and lost to incineration or landfill.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.2334
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0042
+  statement_a: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  run_b: dev-stage15-d-r3
+  card_b: cl0048
+  statement_b: Automotive OEMs and their suppliers struggle to source enough high-quality post-consumer
+    PP recyclate, and their collection, sorting and recycling capacity has not expanded enough, so they
+    cannot meet EU end-of-life vehicle recycled-content quotas for new models.
+  distance: 0.2351
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0008
+  statement_a: Recyclers of mixed polyolefin waste face immiscible PE and iPP that cannot be cleanly separated
+    or blended, so recycled blends become brittle with reduced toughness, impact strength and tensile
+    properties and lower commercial value.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.239
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0006
+  statement_a: Mechanical recyclers of plastic waste lose polymer quality with each reprocessing cycle,
+    because degradation, radical formation, immiscible phases, gelation and contamination occur during
+    recycling, which limits the number of recycling loops and makes high-performance recyclates hard to
+    produce.
+  run_b: dev-stage15-d-r3
+  card_b: cl0086
+  statement_b: Injection molding plants lose machine time and material during color changes, because purging
+    is incomplete or follows arbitrary schedules, material handling is poor, and recycled material is
+    over-used, leading to rejected startup parts and purge waste.
+  distance: 0.2635
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0037
+  statement_a: Sorting operators using near-infrared sensors cannot reliably identify black, multilayer,
+    moist, labelled or flexible plastic packaging during post-consumer sorting, so these fractions go
+    unsorted and food-grade polyolefin recovery and recyclate purity suffer.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.2808
+  suggested: true
+  confirmed: true
+- run_a: dev-stage15-d-r2
+  card_a: cl0079
+  statement_a: Brand owners switching flexible packaging from plastic to paper-based structures face higher
+    material costs and slower filling line throughput, because paper and paper-plastic laminates cost
+    more and run more slowly on existing machines.
+  run_b: dev-stage15-d-r3
+  card_b: cl0093
+  statement_b: Mechanical recyclers of post-consumer flexible plastics face high, hard-to-predict processing
+    costs per tonne because sorting, washing and extrusion lose output mass and their true chain costs
+    are not captured by standard cost accounting.
+  distance: 0.3043
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0042
+  statement_a: Recyclers of post-consumer plastic packaging cannot reliably sort the wide variety of mixed
+    formats, polymers and multi-resin objects, so contaminated and incompatible blends reach reprocessing
+    and degrade recyclate quality, sometimes making it unusable.
+  run_b: dev-stage15-d-r3
+  card_b: cl0080
+  statement_b: Enzymatic plastic recycling developers face high enzyme and operating costs when producing
+    and using enzymes in depolymerization and scaling up PET recycling, which limits the economics of
+    the process.
+  distance: 0.3129
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0006
+  statement_a: Mechanical recyclers of plastic waste lose polymer quality with each reprocessing cycle,
+    because degradation, radical formation, immiscible phases, gelation and contamination occur during
+    recycling, which limits the number of recycling loops and makes high-performance recyclates hard to
+    produce.
+  run_b: dev-stage15-d-r3
+  card_b: cl0052
+  statement_b: Injection and blow molding plants lose output to scrap, rework and flash because process
+    parameters and resin mixing are not held consistently at quality targets during molding.
+  distance: 0.3299
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0054
+  statement_a: Municipal and informal waste collection systems in lower-income ASEAN countries, especially
+    rural and underserved areas, leave large parts of the population without collection, so plastic waste
+    is littered, dumped or burned and leaks into the environment.
+  run_b: dev-stage15-d-r3
+  card_b: cl0041
+  statement_b: Mechanical recyclers struggle to sort post-consumer plastic waste by resin type, because
+    films, dark plastics and multi-material or multi-polymer objects mix incompatible polymers, which
+    degrades recycled quality and forces extra preprocessing.
+  distance: 0.3386
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0048
+  statement_a: Mechanical recyclers cannot remove or neutralize plastic additives such as colorants and
+    other inorganic compounds during mechanical recycling, so these substances remain in the recycled
+    material, accumulate over time, and limit recycled content through dilution with virgin polymer.
+  run_b: dev-stage15-d-r3
+  card_b: cl0118
+  statement_b: Chemical plants that make polymers and resins such as neoprene emit ethylene oxide and
+    chloroprene from covered processes and equipment, exposing nearby communities to elevated cancer risk.
+  distance: 0.3911
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0006
+  statement_a: Mechanical recyclers of plastic waste lose polymer quality with each reprocessing cycle,
+    because degradation, radical formation, immiscible phases, gelation and contamination occur during
+    recycling, which limits the number of recycling loops and makes high-performance recyclates hard to
+    produce.
+  run_b: dev-stage15-d-r3
+  card_b: cl0083
+  statement_b: Korean mold manufacturers struggle to recruit and retain skilled mold technicians as their
+    workforce ages and shrinks, so know-how needed to run automated equipment is not passed on to new
+    hires.
+  distance: 0.435
+  suggested: false
+  confirmed: false
+- run_a: dev-stage15-d-r2
+  card_a: cl0037
+  statement_a: Sorting operators using near-infrared sensors cannot reliably identify black, multilayer,
+    moist, labelled or flexible plastic packaging during post-consumer sorting, so these fractions go
+    unsorted and food-grade polyolefin recovery and recyclate purity suffer.
+  run_b: dev-stage15-d-r3
+  card_b: cl0114
+  statement_b: Low-carbon ethylene producers face a competitiveness gap of about 15-20% from adding CO2
+    capture to steam crackers, with energy and capture CAPEX as the main drivers, and CO2 transport and
+    storage costs would widen the gap by 70-80% if borne by the producer.
+  distance: 0.4412
+  suggested: false
+  confirmed: false

@@ -1,0 +1,128 @@
+run_id: dev-stage15-d
+cards:
+- card_id: cl0072
+  rank: 1
+  title: Pyrolysis and gasification operators turn little plastic waste into new plastic
+  statement: Pyrolysis and gasification plant operators converting plastic waste into new plastic recover
+    only a small share of the waste as new plastic and suffer economic and environmental metrics far worse
+    than virgin polymers.
+  problem_is_real: true
+  granularity_is_right: false
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: false
+  note: Broad. The 0.1 to 6 percent figure comes from an advocacy blog quoted in the press, and another
+    report of the same NREL study gives 1 to 14 percent.
+- card_id: cl0049
+  rank: 2
+  title: Recyclers and manufacturers lack PCR feedstock as post-consumer plastic is lost in collection
+  statement: Plastics recyclers and manufacturers cannot secure enough PCR feedstock because post-consumer
+    plastic is lost during collection and handling, so brands fall short of PCR goals and mandates.
+  problem_is_real: true
+  granularity_is_right: false
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: false
+  note: Broad. The cost figure counts PET bottles that are never collected, not plastic lost in handling.
+- card_id: cl0065
+  rank: 3
+  title: US MRFs and recyclers cannot economically sort and recover flexible packaging
+  statement: US MRFs and FFP recyclers leave film and flexible packaging largely unrecovered because processing
+    and sorting it costs more than its commodity value and contamination and sortation challenges limit
+    what can be recovered from mixed streams.
+  problem_is_real: true
+  granularity_is_right: false
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: false
+  note: Broad, and it overlaps with card 4. The figure is a recycling rate, not a cost. I could not confirm
+    'less than 1%' elsewhere; The Recycling Partnership states 2% household access.
+- card_id: cl0031
+  rank: 4
+  title: 'MRFs: plastic film and flexible packaging jam single-stream sorting equipment'
+  statement: Material recovery facilities cannot efficiently sort post-use plastic film and flexible packaging
+    in single-stream systems because it tangles, wraps and jams sorting equipment, causing downtime, safety
+    risks and contamination of paper and other commodity streams.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: true
+  note: The cost figure (two stops a day of 20 minutes) is from one MRF in Puerto Rico and speaks of jams
+    by unsuitable materials in general, not of film.
+- card_id: cl0007
+  rank: 5
+  title: Mixed PE/PP recyclers get brittle, low-value blends from immiscible polyolefins
+  statement: Recyclers of mixed polyolefin waste (PE and PP) face immiscible blends after melt-blending
+    that have poor interfacial adhesion, brittleness and reduced elongation, so the recycled resin has
+    diminished mechanical properties and low commercial value.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: false
+  worth_interview: false
+  note: Technically solved by commercial compatibilizers. The cost figure is a material property (elongation
+    below 20%), not money.
+- card_id: cl0035
+  rank: 6
+  title: Brand owners and converters cannot prove recycled plastic content without costly audits
+  statement: Manufacturers and brand owners of plastic products cannot visually or by lab test distinguish
+    recycled from virgin plastic, so they cannot credibly substantiate recycled-content claims without
+    independent third-party verification of the supply chain, and many self-certify instead, which risks
+    misleading claims.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: true
+  note: The cost figure is a finding of mislabeled packaging (30 to 100% claimed, about 5% found), not
+    an audit cost.
+- card_id: cl0033
+  rank: 7
+  title: MRFs and recyclers cannot optically identify film, black and multilayer plastics
+  statement: Material recovery facilities and recyclers running automated optical sorting of mixed plastic
+    waste by polymer type cannot reliably identify certain plastics, such as film, dark plastics, multi-polymer
+    items and additive-loaded plastics, so sorting accuracy stays limited on real-world feedstock.
+  problem_is_real: true
+  granularity_is_right: false
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: false
+  note: A list of four sorting problems. The cost figure covers black plastic only.
+- card_id: cl0058
+  rank: 8
+  title: E-plastics recyclers cannot optically sort shredded black electronics plastics by polymer
+  statement: E-plastics recyclers must run multiple specialized separation steps, such as sink-float and
+    electrostatic separation, to sort shredded electronics plastics by polymer and produce consistent
+    resin, because optical sorters cannot detect black plastic.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: true
+  note: The $20 million is one company's whole investment in processing and compounding, not the cost
+    of the missing optical sorting.
+- card_id: cl0078
+  rank: 9
+  title: Enzymatic PET recyclers face high enzyme costs scaling to industrial bioreactors
+  statement: Developers of enzymatic PET recycling face high enzyme production costs and added operating
+    expenses when scaling depolymerization from pilot to industrial bioreactors, which limits scalability.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: false
+  note: Research-stage problem with few possible customers. The cost figure is from one review paper.
+- card_id: cl0002
+  rank: 10
+  title: Mechanical recyclers cannot separate multilayer flexible films into quality recyclate
+  statement: Mechanical recyclers cannot cleanly separate or reprocess multilayer flexible films made
+    of incompatible polymers, so the recycled output is inferior in quality and often ends up in landfill
+    or incineration.
+  problem_is_real: true
+  granularity_is_right: true
+  evidence_supports: true
+  not_already_solved: true
+  worth_interview: true
+  note: 'The 150 Euro per ton fee is from a reviewer comment published with the paper, not from the paper
+    body. The saperatec entry is outdated: its plant in Dessau was built.'

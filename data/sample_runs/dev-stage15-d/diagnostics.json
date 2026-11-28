@@ -1,0 +1,1252 @@
+{
+  "search_pass1": {
+    "failed": [],
+    "dropped_short": 5
+  },
+  "extraction": {
+    "rejected": [
+      {
+        "url": "https://www.bpf.co.uk/plastipedia/price-reports-july-2025.aspx",
+        "statement": "Glass fibre processors and importers face uncertainty and retroactive duty payments because of pending EU anti-dumping investigations into low-cost imports.",
+        "quote": "Significant uncertainty among processors and importers is being caused by two ongoing EU anti-dumping investigations. The potential retroactive payments due on volumes imported since May 2025, which are now being registered, are a cause of concern.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://ecoplasticsinpackaging.com/resins-raw-materials/uk-plastics-industry-hit-by-shortages-and-rising-costs/",
+        "statement": "Plastics companies in the UK face rising raw material and operational costs as supply disruption pushes prices up.",
+        "quote": "Companies reporting shortages of raw materials and sharp cost increases.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://resource-recycling.com/e-scrap/2026/09/30/domestic-e-plastics-recovery-picks-up-pace/",
+        "statement": "Recyclers of e-plastics in the US face difficulty exporting mixed plastic e-scrap to Asia because of Basel Convention requirements, which pushed Fukutomi Recycling to set up processing in the US.",
+        "quote": "Wong said the company was pushed to establish processing operations in the US by issues exporting e-scrap to Asia.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.plasticsrecyclers.eu/strategic-recommendations-for-a-resilient-and-circular-plastic-value-chain-in-europe/",
+        "statement": "Plastics recyclers face inconsistent implementation of EU law across Member States, including differing recycled content enforcement, audits and End-of-Waste criteria, which blocks investment confidence and scaling across the Single Market.",
+        "quote": "Consistent and harmonised implementation and enforcement of EU law across Member States is essential. Legal clarity and coherent rules interpretation are needed to boost investment confidence, as well as reducing red tape via streamlining permitting and reporting processes.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.plasticsrecyclers.eu/strategic-recommendations-for-a-resilient-and-circular-plastic-value-chain-in-europe/",
+        "statement": "Plastic waste producers and recyclers face EPR fee structures that are fragmented across countries and allow fee-based competition that encourages minimal compliance, distorting fair competition in the circular market.",
+        "quote": "Increased harmonisation of EU-wide EPR rules, definitions, and eco-modulated fees are essential to avoid market fragmentation and ensure fair competition. Fee-based competition that could incentivize minimal compliance should be prevented.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://resource-recycling.com/plastics/2025/01/29/pcr-procurement-shifts-as-needed-volumes-grow/",
+        "statement": "Recycled resin suppliers lack the long-term contracts and indexed pricing needed to justify investment in producing higher-quality PCR grades, which leaves brands without the supply they need.",
+        "quote": "“We’re starting to see those shifts happen, not all the way there to justify the investment that’s needed to be able to get to where PCR content goals are, but we are definitely headed in that direction,” Bayliss said.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/press-release-businesses-back-2030-agenda-to-drive-change-in-plastics-system",
+        "statement": "Businesses in the plastics packaging market face systemic barriers they cannot overcome alone, including scaling reuse models, tackling flexible packaging waste, and building effective collection and recycling infrastructure.",
+        "quote": "In addition, even the most ambitious businesses face systemic barriers they cannot overcome alone, such as scaling reuse reuse models, tackling flexible packaging waste, and building effective collection and recycling infrastructure.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11148140/",
+        "statement": "Enzymatic PET depolymerization operators face low enzyme activity, costly pretreatments for highly crystalline PET, and limited activity at low pH, which raise process cost.",
+        "quote": "They are still hindered by low enzymatic activity (including to degrade the MHET into TPA and EG), costly pretreatments needed to enable degradation of highly crystalline PET starting materials, and limited activity at lower pH levels (which impact cost of downstream separations as well as bioprocess cost due to high base addition during the overall biodegradation process).",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://arxiv.org/abs/2610.12475",
+        "statement": "Industrial PET glycolysis in one-pot reactors loses conversion because macroscopic PET particles and dense crystalline zones slow solvent diffusion when the EG:PET ratio falls below a critical threshold, causing a cliff-like collapse in conversion.",
+        "quote": "When the EG/PET ratio drops below critical thresholds, molecular diffusion fails to match surface dissolution rates. This mass transfer resistance forces catalyst contact starvation and stretches chemical kinetics into a protracted multi-hour \"waiting effect.\"",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://arxiv.org/abs/2610.12475",
+        "statement": "In one-pot PET glycolysis, accumulating oligomers and monomers raise the viscosity of the reaction interface, which blocks mass transfer and drives side reactions such as DEG formation that erode yield.",
+        "quote": "Deep depolymerization products accumulate locally, causing an exponential surge in interfacial rheological viscosity. This creates a fatal negative-feedback loop that seals off downstream-to-upstream mass transfer channels while fueling prolonged side-reactions (e.g., DEG formation) that erode yield.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://arxiv.org/abs/2610.12475",
+        "statement": "Traditional one-pot PET glycolysis requires prolonged reaction times, so side reactions consume the target BHET product and lose about 15% of yield.",
+        "quote": "Why is there a persistent $15\\%$ yield loss? Because in the absence of spatial or temporal truncation, prolonged thermal residence allows side reactions and competitive pathways to wildly devour the target product, ultimately collapsing selectivity.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://pubs.acs.org/chreay/article/124/16/9609/154643/Advances-in-Nonreactive-Polymer-Compatibilizers",
+        "statement": "Mechanical recyclers of postconsumer polyolefins (PE and PP) face economic losses because virgin resin is very cheap, so recycled material is often not cheaper and the budget left for compatibilizer additives is small.",
+        "quote": "In addition, mechanical recycling of PE and PP is also economically challenging due to the low price of virgin resins (typically <1 $/kg).",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/",
+        "statement": "Hazard data on plastic chemicals are spread across many formats and databases that are hard to combine, so manufacturers and regulators struggle to identify and rank chemical hazards in plastics.",
+        "quote": "Hazard data exist in a variety of different formats and databases. Hazard data are often classified according to the Globally Harmonized System of Classification and Labeling of Chemicals (GHS) 83, which has been adopted by individual countries to serve their regulatory needs 84. A major challenge is how best to interrogate and integrate these data.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://link.springer.com/article/10.1111/jiec.13534",
+        "statement": "LCA practitioners modelling plastic recycling cannot account for additive losses, degradation or unintended additives, because the Ecoinvent recycling datasets exclude additives.",
+        "quote": "The omission of additives from these datasets is a substantial gap in assessing the impacts of plastic recycling as both virgin inputs and effects from additive losses, degradation, and unintended additives are not accounted for.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/regional-plastics-outlook-for-southeast-and-east-asia_5a8ff43c-en/full-report/the-current-situation-for-plastics-use-waste-and-end-of-life-fates_795c5aff.html",
+        "statement": "Archipelagic states such as Indonesia face logistical and cost barriers to building waste management systems across remote islands and coastal communities, so most plastic waste is mismanaged.",
+        "quote": "Archipelagic countries like Indonesia and the Philippines need to manage collection across thousands of islands, often in areas with limited transport infrastructure, while remote, mountainous or flood-prone regions in the APT face challenges to year-round service provision.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/regional-plastics-outlook-for-southeast-and-east-asia_5a8ff43c-en/full-report/the-current-situation-for-plastics-use-waste-and-end-of-life-fates_795c5aff.html",
+        "statement": "Recycling in ASEAN LMIC countries depends on an informal waste sector that collects and separates plastic waste, so recycling systems are not formalised and remain unreliable.",
+        "quote": "The average APT recycling rate... 19% collected for recycling, and 12% effectively recycled.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.mdpi.com/2073-4360/17/24/3314",
+        "statement": "Recycled plastic feedstock with polar contaminants absorbs moisture, which causes instabilities and surface stickiness during film extrusion.",
+        "quote": "In addition, the presence of polar contaminants can make films hygroscopic, increasing moisture content to above 0.1–0.3 wt% and complicating processing [22, 114]. Recycled streams may also cause higher moisture levels, which can introduce further instabilities during extrusion [22, 114].",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.mdpi.com/2073-4360/17/24/3314",
+        "statement": "Film makers blending immiscible polymers, including recycled or bio-based materials, get poorly bonded phases that reduce mechanical strength and barrier performance and cause agglomerates that reduce transparency.",
+        "quote": "One common issue is poor interfacial adhesion or polymer incompatibility, stemming from the thermodynamic immiscibility of the components and substantial differences in molecular properties [108, 140, 141, 142]. As a result, the phases remain poorly bonded, leading to diminished mechanical strength and barrier performance in the final film [108, 140].",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www2.oceanvisions.org/roadmaps/reduce/seaweed-based-products-for-decarbonization/biomaterials/bioplastics/development-gaps-and-needs/",
+        "statement": "Alginate extraction for seaweed bioplastics relies on harsh chemicals such as sodium carbonate and hydrochloric acid, while gentler extraction technologies raise cost.",
+        "quote": "Traditional biopolymer extraction methods often involve harsh chemicals (for example, sodium carbonate and hydrochloric acid are often used in the alginate isolation process). Less impactful extraction technologies have been found to improve alginate extraction yield and quality, but at a higher cost (Saji et al., 2022).",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www2.oceanvisions.org/roadmaps/reduce/seaweed-based-products-for-decarbonization/biomaterials/bioplastics/development-gaps-and-needs/",
+        "statement": "Seaweed-based bioplastic producers remain confined to premium niches in low-price, high-volume film and packaging markets because of limited raw materials and high development costs.",
+        "quote": "Seaweed-based bioplastic producers are in an early stage of development, with limited raw materials and high development costs. Scaling up the raw material pipeline and product development will be key to moving out of the premium niche. (World Bank, 2023)",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.plasticstoday.com/blow-molding/debunking-the-drop-in-resin-myth-what-the-blow-molding-industry-needs-to-know",
+        "statement": "Converters running blow molding and extrusion lines face unexpected production challenges, inefficiencies and product defects when switching to a different resin that is assumed to be a drop-in replacement, because differences in molecular weight distribution and melt flow change processing behavior.",
+        "quote": "This assumption can be misleading and can lead to unexpected production challenges.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://doi.org/10.3390/polym17243314",
+        "statement": "Makers of multilayer films face curling, interfacial instability and delamination because differing shrinkage and melt viscosity between incompatible polymer layers cause distorted interfaces and poor adhesion.",
+        "quote": "Poor adhesion between layers is another major processing issue, often leading to delamination, especially if the film is subjected to mechanical stress or thermal cycling [148].",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://doi.org/10.3390/polym17243314",
+        "statement": "Multilayer packaging film makers cannot recycle their products because chemically incompatible layers are technically difficult and economically unfeasible to separate, so these films end up in landfill or incineration.",
+        "quote": "Finally, the complex multilayer structure poses serious challenges for recycling. Because multilayer films typically consist of different polymers that are chemically incompatible, separating them for recycling is technically difficult and often economically unfeasible. Therefore, many multilayer films are classified as non-recyclable and end up in landfills or incineration facilities [22,122].",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://doi.org/10.3390/polym17243314",
+        "statement": "Blend film producers face poor interfacial adhesion and phase separation because polymer immiscibility weakens interfaces, reducing mechanical strength, barrier performance and transparency of the film.",
+        "quote": "One common issue is poor interfacial adhesion or polymer incompatibility, stemming from the thermodynamic immiscibility of the components and substantial differences in molecular properties [108,140–142]. As a result, the phases remain poorly bonded, leading to diminished mechanical strength and barrier performance in the final film [108,140].",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/microsofts-packaging-transformation-the-role-of-individual-business-action",
+        "statement": "Scaling recycled content in packaging without compromising strength, durability and cushioning is a central engineering challenge for brand owners replacing foam and plastic with fibre-based materials.",
+        "quote": "Scaling recycled content without compromising strength, durability, and cushioning was one of the central engineering challenges. In one instance, Microsoft developed a corrugated paper cushion to replace the foam previously used to protect the Surface Studio 2+, a product weighing over 9.5 kg.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/articles/tackling-small-format-flexible-packaging-the-paperflex-consortium",
+        "statement": "Brand owners using small-format flexible plastic packaging face a fast-growing packaging type with no widely available scaled recycling solution, so the packaging is likely to end up in the environment where collection and recycling systems are lacking.",
+        "quote": "It's the fastest-growing type of plastic packaging worldwide, and scaled solutions to recycle the material are currently not widely available.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/podcasts/ep-218-can-paper-fix-the-flexibles-problem",
+        "statement": "Flexible plastic packaging is very difficult and expensive to recycle and has low material value, so it is hard to manage once used.",
+        "quote": "It's also one of the hardest materials to manage once it's been used. It's really, really expensive and tricky to recycle. It's also really low value.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/fit-for-future-manufacturing-smes_19e33bb9-en/full-report/country-profiles_59454c52.html",
+        "statement": "French manufacturing SMEs see decarbonisation investments as a short-term competitive disadvantage because of unstable public funding for industry decarbonisation, which deters their investment.",
+        "quote": "A lack of certainty and predictability in financial support frameworks can deter decarbonisation investments by French SMEs. When the France 2030 programme was initially launched in October 2021, EUR 5.6 billion were earmarked for the decarbonation of industry. However, during a reprogramming exercise of the investment plan in October 2023, the budget for industry decarbonisation was reduced by over EUR 1 billion resulting in EUR 4 billion being allocated to this purpose (Sénat, 2024[20]). This instability can deter decarbonisation investments by SMEs. In fact, the Bpifrance Le Lab survey revealed that 70% of surveyed SMEs perceived decarbonisation investments as a short-term competitive disadvantage.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.packaginginsights.com/special-reports/packaging-regulations-circularity-compliance-challenges.html",
+        "statement": "Packaging brands and converters face unclear and changing regulatory requirements that delay redesign and innovation investment decisions for circular packaging.",
+        "quote": "Regulatory uncertainty can “slow qualification, complicate investment decisions, and make scale-up more difficult.”",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.packaginginsights.com/special-reports/packaging-regulations-circularity-compliance-challenges.html",
+        "statement": "Companies serving global markets must meet fragmented, differing packaging requirements across countries, adding complexity to packaging design and investment.",
+        "quote": "Pizzuti explains that regulatory uncertainty can add “another variable” to packaging design technical qualifications, such as barrier and sealing innovations, or demonstrable compatibility with existing equipment — particularly if assessment methods differ among markets.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.packworld.com/sustainable-packaging/article/22978523/ppwr-is-here-what-europes-new-packaging-regulation-means-for-flexible-packaging",
+        "statement": "Converters of flexible packaging lack the final PFAS measurement details, since unintentionally added PFAS are hard to measure and verify under the PPWR.",
+        "quote": "\"It's easy to say, 'I don't use it,' Colotta said, \"but it's very difficult to also take into account, for example, the unintentionally added PFAS and try to measure those.\"",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/reinforcing-regulatory-frameworks-through-standards-measurements-and-assurance_f398be90-en/full-report/integrating-the-standards-and-quality-assurance-qi-system-in-the-regulatory-policy-cycle_056b9f92.html",
+        "statement": "Private sustainable forestry standards such as PEFC and FSC use different governance and accreditation pathways, producing fragmentation and misalignment across policies that complicates compliance for businesses.",
+        "quote": "However, despite convergence on best practice on forestry through alignment across policy to dominant private standards, the multiplicity of scaling pathways for sustainable forestry governance could also be seen as a fragmented approach to tackling an inherently global issue. However, co-ordinated action is required to overcome the fragmentation and proliferation of standards and guidance in certain policy areas to overcome issues of misalignment and foster interoperability.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://repositorio.uniajc.edu.co/handle/uniajc/2881",
+        "statement": "Variable fluidity of recycled and virgin resin and errors in the mixing of materials cause defects in molded parts at the compounding and mixing stage.",
+        "quote": "La mezcla inadecuada de materiales recuperados y vírgenes, sin control técnico preciso, puede alterar la fluidez del material y afectar la formación de piezas.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://repositorio.uniajc.edu.co/handle/uniajc/2881",
+        "statement": "Injection molding operators lose product because machine parameters such as injection pressure and speed are not verified, causing nonconforming parts.",
+        "quote": "Los errores en parámetros de máquina y mal ajuste de inyectoras son causas recurrentes de defectos",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://repositorio.uniajc.edu.co/handle/uniajc/2881",
+        "statement": "The injection molding company produces defective parts because resin is mixed incorrectly and the mixing step is not standardized, causing variability in the product.",
+        "quote": "Se ha evidenciado mezcla de resinas y piezas inyectadas lotes sin trazabilidad clara",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://repositorio.uniajc.edu.co/handle/uniajc/2881",
+        "statement": "Defects in the injection molding company are detected late, so nonconforming products accumulate before they are caught.",
+        "quote": "Actualmente los defectos son detectados tarde, generando productos no conformes",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://repositorio.uniajc.edu.co/handle/uniajc/2881",
+        "statement": "Defects in the injection molding company are detected late, so nonconforming products accumulate before they are caught.",
+        "quote": "Establecer puntos de control de calidad entre etapas (después de inyección y antes de impresión)",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.mdpi.com/2071-1050/17/16/7445",
+        "statement": "Injection molding plants in the studied plastic manufacturing company lose production time to unplanned machine downtime and maintenance-related stoppages, with a current-situation OEE of 61.87% and mechanical availability of 84.64%.",
+        "quote": "| OEE | 61.87% | 66.11% |",
+        "reason": "too_short",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.integratedcontroltech.com/blog/the-real-cost-of-extrusion-line-downtime-and-how-to-calculate-it",
+        "statement": "Extrusion operations pay much more for repairs made after an unplanned failure than for planned maintenance of the same component.",
+        "quote": "The same repair that costs $500 planned can cost $2,000 or more unplanned.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.ptonline.com/articles/how-small-and-midsized-injection-molders-can-increase-efficiency-and-protect-margins",
+        "statement": "Injection molders lose production hours because many small, recurring machine interruptions, such as waiting for material to dry or hot runner temperature recovery, go unmeasured and consume machine time every day.",
+        "quote": "In reality, most lost capacity comes from smaller, recurring interruptions that quietly consume machine hours every day. Individually, these events seem insignificant. Collectively, they represent hundreds of hours of lost production each year.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/oecd-economic-surveys-slovak-republic-2026_ada964c8-en/full-report/reaping-the-economic-benefits-from-ai_728bb5d0.html",
+        "statement": "SMEs face a high compliance burden under the EU AI Act, with compliance costs that could slow their AI innovation, since they often lack financial resources and dedicated compliance staff.",
+        "quote": "Compliance costs could be substantial, posing particular challenges for SMEs and startups that often lack financial resources and dedicated compliance staff. Without targeted support, small companies are likely to face a high compliance burden that could further slow innovation.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://matium.com/news/find-verified-recycled-pcr-plastics-suppliers",
+        "statement": "Buyers of PCR plastics rely on the same handful of suppliers, so they miss better options and pricing when sourcing recycled resin.",
+        "quote": "Missing better pricing",
+        "reason": "too_short",
+        "statement_kept": true
+      },
+      {
+        "url": "https://matium.com/news/find-verified-recycled-pcr-plastics-suppliers",
+        "statement": "Buyers of PCR plastics cannot tell whether a supplier's quote reflects the actual market price, which raises their sourcing costs.",
+        "quote": "No pricing transparency",
+        "reason": "too_short",
+        "statement_kept": true
+      },
+      {
+        "url": "https://matium.com/news/find-verified-recycled-pcr-plastics-suppliers",
+        "statement": "Buyers of PCR plastics take on credit and payment risk when they work with new suppliers.",
+        "quote": "Taking on avoidable risk",
+        "reason": "too_short",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.plasticstoday.com/legislation-regulations/asia-s-recycling-gap-threatens-access-to-eu-markets",
+        "statement": "Advanced chemical recycling plants struggle to secure enough clean recovered plastic and to get their polymer outputs recognized as recycled content, which deters long-term investment in them.",
+        "quote": "these are multimillion-dollar investments that require an immense, steady stream of highly specific, clean, recovered plastic to run efficiently.",
+        "reason": "not_found",
+        "statement_kept": true
+      },
+      {
+        "url": "https://www.plasticstoday.com/industry-trends/the-new-rules-of-resin-sourcing-for-an-unpredictable-supply-chain",
+        "statement": "Converters sourcing resin from distant producers face delivery delays outside their control, which can disrupt production.",
+        "quote": "A material that travels halfway around the world carries different risks than one available closer to production. Long-distance supply chains also create more opportunities for delays outside a converter's control.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://doi.org/10.1016/j.wasman.2024.08.017",
+        "statement": "Recyclers of post-consumer flexible plastics lose money on unused capacity because the improved recycling lines cannot be kept at their required occupancy without enough sorted input material.",
+        "quote": "The total cost to operate under the scenario of no external material sourcing would then be 27.141.310 EUR per year, i.e. an unused capacity cost of 8,7 million EUR.",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://link.springer.com/article/10.1007/s40243-025-00328-4",
+        "statement": "Incineration of plastic waste releases toxic pollutants such as dioxins, furans and particulates, and needs high maintenance and skilled personnel, which restricts its use by waste-to-energy operators.",
+        "quote": "A key environmental challenge associated with incineration is the emission of pollutants, including dioxins, furans, and particulates. Incineration leads to the emission of NOx, CO 2, particulate matter (PM) and sulphur [76, 77]. Moreover, the requirement of high maintenance, high operation costs, and skilled personnel makes incineration restricted [78].",
+        "reason": "not_found",
+        "statement_kept": false
+      },
+      {
+        "url": "https://link.springer.com/article/10.1007/s40243-025-00328-4",
+        "statement": "Pyrolysis oil from mixed plastic waste has low octane and high solid residue, so it does not deliver gasoline-range fuels and gas products cannot be used as fuel without refining.",
+        "quote": "The liquid oil produced from pyrolysis contains higher solid residue and a low octane index and thus does not deliver gasoline-range fuels. Gas products obtained from pyrolysis cannot be used as fuel because of refining requirements [162].",
+        "reason": "not_found",
+        "statement_kept": false
+      }
+    ],
+    "trimmed": [
+      {
+        "url": "https://www.ptonline.com/articles/top-shops-at-10-years",
+        "original": "“Plastikos was forced to absorb the additional costs that related to the capital equipment purchases, which in some cases either delayed or at least forced us to re-evaluate some purchases and proposed investments,” Katen says, adding that in most cases, its customers were willing to reimburse the company for the additional tariff costs that applied to the impacted raw material purchase. “However, that reimbursement approach added an additional layer of administrative work to track, invoice and ultimately follow-up on the corresponding reimbursement payments,”",
+        "kept": "“Plastikos was forced to absorb the additional costs that related to the capital equipment purchases, which in some cases either delayed or at least forced us to re-evaluate some purchases and proposed investments,” Katen says, adding that in most cases, its customers were willing to reimburse the company for the additional tariff costs that applied to the impacted raw material purchase."
+      },
+      {
+        "url": "https://www.bpf.co.uk/plastipedia/price-reports-december-2024.aspx",
+        "original": "Imports are proving to be an increasing problem for domestic producers and processors. The material, which is often offered at astonishingly low rates, is putting massive pressure on prices in Europe. At the same time, for reasons of competitiveness, many processors have little choice but to resort to imported goods. Of course, this bears certain risks – if, contrary to expectations, imports fail to materialise (due to the various uncertainties on the logistics market), a shortage of supplies can quickly arise.",
+        "kept": "Imports are proving to be an increasing problem for domestic producers and processors. The material, which is often offered at astonishingly low rates, is putting massive pressure on prices in Europe. At the same time, for reasons of competitiveness, many processors have little choice but to resort to imported goods."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/the-green-transition-of-smes-and-entrepreneurship-in-portugal_36e668f2-en/full-report/green-skills-development-and-green-technology-adoption-in-portuguese-smes_cb787c64.html",
+        "original": "For example, under the National Waste Directive, currently under revision, there is an obligation for companies to ensure that the reintroduction of waste materials into the production cycle does not adversely affect the quality of new end products (Diário da República,Portugal, 2020[42]). Businesses have expressed concerns that demonstrating compliance with this requirement is difficult, suggesting the need for clearer guidelines and more accessible tests to prove the overall quality of the recycled material.",
+        "kept": "For example, under the National Waste Directive, currently under revision, there is an obligation for companies to ensure that the reintroduction of waste materials into the production cycle does not adversely affect the quality of new end products (Diário da República,Portugal, 2020[42])."
+      },
+      {
+        "url": "https://economictimes.indiatimes.com/industry/cons-products/fashion-/-cosmetics-/-jewellery/plastic-price-surge-hits-msmes-disrupts-supply-chains-for-fmcg-and-footwear-firms/articleshow/129624088.cms",
+        "original": "\"Our current stock will last for about two weeks, but what happens after that?\" said VKC Razak, managing director of VKC Group. \"We may have no option but to increase prices. Many MSMEs(micro, small and medium enterprises) supplying raw materials are already under huge stress.\"Most footwear soles are made using polyethylene, a plastic derivative, making the sector highly dependent on polymer supplies, he said. If the situation persists, VKC Group may increase product prices by 30–40%, Razak said.",
+        "kept": "“Our current stock will last for about two weeks, but what happens after that?” said VKC Razak, managing director of VKC Group. “We may have no option but to increase prices. Many MSMEs(micro, small and medium enterprises) supplying raw materials are already under huge stress.”Most footwear soles are made using polyethylene, a plastic derivative, making the sector highly dependent on polymer supplies, he said."
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/circular-examples/reducing-plastic-waste-in-cosmetics-through-tech-innovation-yan-an-tang",
+        "original": "In China, approximately 3 billion empty cosmetic bottles were produced in 2021, with 70% being incinerated or landfilled as general waste. Several makeup and personal care brands — such as L'Oréal, Procter & Gamble, Coty, L'Occitane, Shu Uemura, and Herborist — have initiated recycling schemes in China for empty packaging. But recycling cosmetic packaging remains complex as the materials used are often compound plastics and are hard to process due to wide variations in shape, size, and colour (including the use of dyes and pigments that can prove challenging for sorting and recycling infrastructure). Added to this, used packaging often retains a lot of residue from the cosmetic product which requires more intensive cleaning and processing before it can be recycled.",
+        "kept": "In China, approximately 3 billion empty cosmetic bottles were produced in 2021, with 70% being incinerated or landfilled as general waste. Several makeup and personal care brands — such as L'Oréal, Procter & Gamble, Coty, L'Occitane, Shu Uemura, and Herborist — have initiated recycling schemes in China for empty packaging."
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/mission-spotlight-articles/plastics",
+        "original": "Three systemic barriers stand between the current state and a circular economy circular economy A systems solution framework that tackles global challenges like climate change, biodiversity loss, waste, and pollution. It is based on three principles, driven by design: eliminate waste and pollution, circulate products and materials (at their highest value), and regenerate nature. for plastic packaging. The first is scaling reuse reuse The repeated use of a product or component for its intended purpose without significant modification.: reuse models have been demonstrated, but the economics, logistics, and policy conditions to bring them to scale don't yet exist.",
+        "kept": "Three systemic barriers stand between the current state and a circular economy circular economy A systems solution framework that tackles global challenges like climate change, biodiversity loss, waste, and pollution. It is based on three principles, driven by design: eliminate waste and pollution, circulate products and materials (at their highest value), and regenerate nature. for plastic packaging."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/policy-scenarios-for-eliminating-plastic-pollution-by-2040_76400890-en/full-report/component-12.html",
+        "original": "Many low- and middle-income countries tend to have lower use and waste generation levels, in per capita terms, compared to high-income countries. However, they tend to have less-developed waste collection and management services, often with the persistence of practices such as open dumping and burning that exacerbate environmental and human health concerns. Governance challenges as well as limited financial resources currently hinder the rapid development of effective waste management infrastructure in these contexts.",
+        "kept": "Many low- and middle-income countries tend to have lower use and waste generation levels, in per capita terms, compared to high-income countries. However, they tend to have less-developed waste collection and management services, often with the persistence of practices such as open dumping and burning that exacerbate environmental and human health concerns."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/policy-scenarios-for-eliminating-plastic-pollution-by-2040_76400890-en/full-report/component-12.html",
+        "original": "Currently, both available recycling technologies and the availability of scrap limit the expansion of the transition to secondary plastics. The challenges of mechanical recycling of post-consumer plastic waste vary across waste streams. They include the availability of recycling infrastructure for certain types of plastics (such as for PET), the possible presence of hazardous additives, as well as the need for dismantling operations for complex waste streams (such as those treating electronic and electric equipment)",
+        "kept": "Currently, both available recycling technologies and the availability of scrap limit the expansion of the transition to secondary plastics. The challenges of mechanical recycling of post-consumer plastic waste vary across waste streams."
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/",
+        "original": "They sort using automated sorting technologies (such as infrared signature, image recognition, or embedded tags) or through manual labor based on product type (for example, PET drink bottles, HDPE milk jugs, PP yogurt pots), but cannot typically distinguish additive composition beyond, in some instances, an item’s color (for example, natural (uncolored) vs. colored HDPE containers). In some cases, additives such as carbon black 50 may even obscure the infrared signatures used in automated sorting.",
+        "kept": "They sort using automated sorting technologies (such as infrared signature, image recognition, or embedded tags) or through manual labor based on product type (for example, PET drink bottles, HDPE milk jugs, PP yogurt pots), but cannot typically distinguish additive composition beyond, in some instances, an item’s color (for example, natural (uncolored) vs. colored HDPE containers)."
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11483869/",
+        "original": "These chemically-enhanced plastic materials are marketed according to their beneficial properties, without disclosing ingredient lists to protect perceived confidential business information or trade secrets. Thus, little to no information about chemical composition of a material is shared down the supply chain, resulting in potentially unnecessary duplicative additions (for example, see oxidative stabilizers or plasticizers in FIG. 1) and immense variation in both the type and amount of chemical compounds in final product formulations.",
+        "kept": "These chemically-enhanced plastic materials are marketed according to their beneficial properties, without disclosing ingredient lists to protect perceived confidential business information or trade secrets. Thus, little to no information about chemical composition of a material is shared down the supply chain, resulting in potentially unnecessary duplicative additions (for example, see oxidative stabilizers or plasticizers in FIG."
+      },
+      {
+        "url": "https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4",
+        "original": "Although enhanced recycling strategies are necessary under current design practices, significant limitations arise from the widespread use of prints, pigments and tie layers, which contribute to the formation of non-intentionally added substances during reprocessing. Replacing direct printing with removable labels could enable more efficient sorting and yield higher-quality recycled materials. However, the adoption of such designs is often hindered by the higher costs of recyclable configurations and marketing requirements.",
+        "kept": "Although enhanced recycling strategies are necessary under current design practices, significant limitations arise from the widespread use of prints, pigments and tie layers, which contribute to the formation of non-intentionally added substances during reprocessing. Replacing direct printing with removable labels could enable more efficient sorting and yield higher-quality recycled materials."
+      },
+      {
+        "url": "https://www.cambridge.org/core/journals/cambridge-prisms-plastics/article/plastic-circularity-challenges-opportunities-and-future-pathways/06F3DA112B640B0790871173D23F29E4",
+        "original": "Composite plastics, which combine polymers with non-plastic materials like fiberglass or carbon fiber, are increasingly used in industries such as automotive, aerospace and wind energy, but they also create significant limitations for recycling as separating the polymer matrix from fillers may not be feasible, especially in the case of non-thermoplastic resins. Mixed multilayer plastic recycling produces low-quality, potentially hazardous materials, although still done to meet legal recycling targets. Besides, it’s expensive",
+        "kept": "Composite plastics, which combine polymers with non-plastic materials like fiberglass or carbon fiber, are increasingly used in industries such as automotive, aerospace and wind energy, but they also create significant limitations for recycling as separating the polymer matrix from fillers may not be feasible, especially in the case of non-thermoplastic resins."
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12886869/",
+        "original": "However, in-line characterization tools remain limited. Today, they can reliably measure only a few properties such as melt flow, which provides insight into polymer degradation and thermal stability during processing, and infrared signatures, which indicate potential chemical changes. As a result, most critical film characterization still occurs manually after processing using separate, stand-alone analytical tools. While this approach remains time limited, it is still possible to integrate these characterization tools to ML.",
+        "kept": "However, in-line characterization tools remain limited. Today, they can reliably measure only a few properties such as melt flow, which provides insight into polymer degradation and thermal stability during processing, and infrared signatures, which indicate potential chemical changes. As a result, most critical film characterization still occurs manually after processing using separate, stand-alone analytical tools."
+      },
+      {
+        "url": "https://resource-recycling.com/plastics/2024/07/17/dispelling-silver-bullet-thinking-in-film-recycling/",
+        "original": "With those priorities in mind, some products simply require more of a barrier to prevent food spoilage than traditional PE film provides, Fenech said. Barrier protection in the film keeps oxygen and moisture out of the contained product. For the more recyclable PE film to provide the same level of barrier protection as something like the less-recycled metalized PP film, the PE film would need to be thicker than normal. But using a thicker PE film might come into conflict with the company's virgin plastic reduction commitments, he added.",
+        "kept": "With those priorities in mind, some products simply require more of a barrier to prevent food spoilage than traditional PE film provides, Fenech said. Barrier protection in the film keeps oxygen and moisture out of the contained product. For the more recyclable PE film to provide the same level of barrier protection as something like the less-recycled metalized PP film, the PE film would need to be thicker than normal."
+      },
+      {
+        "url": "https://arxiv.org/abs/2608.28874",
+        "original": "Conventional plastic sorting technologies such as gravimetric separation, air classification, electrostatic separation, and manual sorting suffer from several limitations [3, 14]: they all rely on differences in the mechanical or physical properties of materials, or require chemical reagents. However, in complex plastic streams, different polymer compositions often exhibit similar densities, undermining density-based separation techniques such as flotation. This results in secondary contamination, increased energy consumption, health risks for operators, and limited scalability for highly heterogeneous waste streams [15, 16].",
+        "kept": "Conventional plastic sorting technologies such as gravimetric separation, air classification, electrostatic separation, and manual sorting suffer from several limitations [3, 14]: they all rely on differences in the mechanical or physical properties of materials, or require chemical reagents. However, in complex plastic streams, different polymer compositions often exhibit similar densities, undermining density-based separation techniques such as flotation."
+      },
+      {
+        "url": "https://link.springer.com/article/10.1007/s42824-026-00266-0",
+        "original": "Conventional plastic-waste sorting commonly processes objects in parallel on wide conveyor belts. Target fractions are frequently separated sequentially in multiple sorting stages, while overlapping or closely spaced objects can interfere with detection and mechanical ejection at high belt speeds (Grummt and Fabian 2023). Depending on the input quality and required product specification, additional sorting or manual quality-control steps may therefore be necessary to achieve the required fraction purity",
+        "kept": "Conventional plastic-waste sorting commonly processes objects in parallel on wide conveyor belts. Target fractions are frequently separated sequentially in multiple sorting stages, while overlapping or closely spaced objects can interfere with detection and mechanical ejection at high belt speeds (Grummt and Fabian 2023)."
+      },
+      {
+        "url": "https://www.plasticstoday.com/packaging/us-recycling-crisis-only-21-recovery-rate",
+        "original": "While acceptance rates for traditional plastic containers like PET bottles and HDPE containers exceed 95% in curbside programs, emerging plastic formats including non-bottle PET and polypropylene packaging face significantly lower acceptance rates. The report noted this creates confusion among consumers and undermines participation in recycling programs, directly impacting the supply of post-consumer recycled (PCR) content that plastics manufacturers increasingly need to meet sustainability commitments.",
+        "kept": "While acceptance rates for traditional plastic containers like PET bottles and HDPE containers exceed 95% in curbside programs, emerging plastic formats including non-bottle PET and polypropylene packaging face significantly lower acceptance rates."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/fit-for-future-manufacturing-smes_19e33bb9-en/full-report/country-profiles_59454c52.html",
+        "original": "SMEs remain constrained in their decarbonisation efforts due to limited resources and staffing capacities, which hinder their ability to manage complex administrative requirements, and to identify and implement decarbonisation investments. The Banque de France Survey reveals that while regulatory or tax uncertainty remained a major obstacle for large enterprises in the industrial sector in 2022 (42% compared to 26% of SME), the lack of skills to identify and implement investments represents a greater concern for SMEs (23% identifying this as a major obstacle) than for large companies (12%)",
+        "kept": "SMEs remain constrained in their decarbonisation efforts due to limited resources and staffing capacities, which hinder their ability to manage complex administrative requirements, and to identify and implement decarbonisation investments."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/fit-for-future-manufacturing-smes_19e33bb9-en/full-report/country-profiles_59454c52.html",
+        "original": "Interestingly, the most impacted firms in the automotive sector are not exclusively the suppliers of component for internal combustion engine, but also those SMEs that manufacture parts of the auto interior, such as seats or flooring (Sarkar, 2018[72]). The reason is the pricing pressure on OEMs (e.g., through needs to invest in technologies and business model transformations), which cascades down the supply chain, compelling OEMs and Tier-1 suppliers to demand lower-cost components, such as seats made from less expensive materials.",
+        "kept": "Interestingly, the most impacted firms in the automotive sector are not exclusively the suppliers of component for internal combustion engine, but also those SMEs that manufacture parts of the auto interior, such as seats or flooring (Sarkar, 2018[72])."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/oecd-economic-surveys-france-2026_e88a1716-en/full-report/strengthening-industrial-competitiveness_9d55cd32.html",
+        "original": "However, the associated increase in energy costs could weigh on the productivity and competitiveness of industries. Empirical evidence suggests that, after an initial decline in productivity in the short term, higher energy prices can encourage firms to invest more, innovate and, in the medium term, improve their productivity and competitiveness (André et al., 2023[40]; Fontagné, Martin and Orefice, 2024[41]). However, the adverse effect would be more noticeable in the short term for companies in electricity-intensive sectors, and the spillover effect on productivity in the medium term would be weaker.",
+        "kept": "However, the associated increase in energy costs could weigh on the productivity and competitiveness of industries. Empirical evidence suggests that, after an initial decline in productivity in the short term, higher energy prices can encourage firms to invest more, innovate and, in the medium term, improve their productivity and competitiveness (André et al., 2023[40]; Fontagné, Martin and Orefice, 2024[41])."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/oecd-economic-surveys-france-2026_e88a1716-en/full-report/strengthening-industrial-competitiveness_9d55cd32.html",
+        "original": "Slow administrative procedures can hamper competitiveness and industrial momentum by delaying the implementation of investment projects and increasing opportunity costs. Since 2018, the authorities have reduced regulatory burdens and introduced an electronic single point of contact for business registration (OECD, 2024[43]). Nevertheless, industrial projects are still experiencing implementation delays that exceed European standards, despite the laws and measures adopted since 2020 (ASAP, renewable energies, and green industry laws) (Cour des comptes, 2024[12]).",
+        "kept": "Slow administrative procedures can hamper competitiveness and industrial momentum by delaying the implementation of investment projects and increasing opportunity costs. Since 2018, the authorities have reduced regulatory burdens and introduced an electronic single point of contact for business registration (OECD, 2024[43])."
+      },
+      {
+        "url": "https://www.oecd.org/en/publications/the-digitalisation-of-trade-documents-and-processes_64872f25-en/full-report/component-8.html",
+        "original": "In the case of requirements linked to carbon footprint, the information needed can relate to emissions along the entire value chain. In addition to reporting their direct emissions (Scope 1) and indirect emissions from purchased energy (Scope 2), companies are increasingly facing expectations to track emissions from upstream and downstream activities in their value chains (Scope 3). The amount and complexity of data that needs to be reported by traders and verified by relevant authorities varies substantially. Firms with more complex global supply chains are likely to find it more difficult to compile the data needed to meet some of these requirements.",
+        "kept": "In the case of requirements linked to carbon footprint, the information needed can relate to emissions along the entire value chain. In addition to reporting their direct emissions (Scope 1) and indirect emissions from purchased energy (Scope 2), companies are increasingly facing expectations to track emissions from upstream and downstream activities in their value chains (Scope 3)."
+      },
+      {
+        "url": "https://doi.org/10.1016/j.wasman.2024.08.017",
+        "original": "In particular, soft plastics and mixed polyolefins are considered to be less profitable, and thus have an increased risk of being exported as low quality material outside of the EU (Andreasi Bassi et al, 2020). The latter originates from the fact that the difference between the market value and the total cost per tonne (i.e. the costs per tonne reported in Fig. 3 for the polyolefins have to be supplemented with the cost of reprocessing the material) is small or possibly even negative and may subsequently hamper the profitability of these fractions.",
+        "kept": "In particular, soft plastics and mixed polyolefins are considered to be less profitable, and thus have an increased risk of being exported as low quality material outside of the EU (Andreasi Bassi et al, 2020). The latter originates from the fact that the difference between the market value and the total cost per tonne (i.e. the costs per tonne reported in Fig."
+      },
+      {
+        "url": "https://plastics-rubber.basf.com/global/en/plastics-hub/recycle_keeping_plastics_in_the_loop/Plastics-Recycling-challenges",
+        "original": "The key challenge for recycling is that the global re-collection infrastructure is not setup to return good quality material to the recycler. Hence, the recyclers are dealing with many different types of plastics with different properties and origins, some of which contain material mixtures - This diversity creates a challenge in meeting requirements for durability, safety, flexibility, or stability of the new recycled plastic. At the same time, it makes recycling processes complicated and costly.",
+        "kept": "The key challenge for recycling is that the global re-collection infrastructure is not setup to return good quality material to the recycler. Hence, the recyclers are dealing with many different types of plastics with different properties and origins, some of which contain material mixtures - This diversity creates a challenge in meeting requirements for durability, safety, flexibility, or stability of the new recycled plastic."
+      }
+    ],
+    "failed": [],
+    "demoted": [
+      {
+        "url": "https://www.bpf.co.uk/article/new-eurochiller-free-cooling-system-dramatically-reduces-energy-3630.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/future-proofing-the-plastics-industry-the-4-key-challenges-inje-3861.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.ptonline.com/articles/compounders-its-time-to-change-the-narrative-on-customer-engagement",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.ptonline.com/articles/the-importance-of-specific-mechanical-energy-during-scaleup-in-twin-screw-extrusion",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.ptonline.com/articles/small-batches-big-success",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ptonline.com/articles/controlling-costs-without-compromising-quality-how-process-visibility-drives-profit-in-uncertain-times",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/leanmanagement-in-the-chemicals-and-plastics-industry-3925.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/tex-plastics-become-paperless-and-increase-efficiency-thanks-to-3492.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/power-positives-in-plastics-3897.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/solar-panels-to-save-elite-plastics-over-100k-per-y-3957.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/shapers-reduces-monthly-overtime-costs-from-24000-to-2000-wi-4056.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/circular-examples/reducing-plastic-waste-in-cosmetics-through-tech-innovation-yan-an-tang",
+        "domain_type": "ngo_report",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://plasticseurope.org/es/the-slowdown-of-circular-plastics-in-europe-threatens-the-green-transition/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.plasticstoday.com/materials/clariant-catalysts-transform-contaminated-plastic-waste-into-virgin-quality-chemical-feedstocks",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://resource-recycling.com/resource-recycling-magazine/2025/01/09/first-person-perspective-pcr-packaging-needs-quality-feedstock/",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.plasticstoday.com/advanced-recycling/we-must-accelerate-advanced-recycling-to-reach-circularity",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 6
+      },
+      {
+        "url": "https://plasticseurope.org/case-studies/chemical-recycling-industrial-scale-recycled-styrene-monomer-for-a-circular-europe/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://plasticseurope.org/case-studies/from-old-tires-to-new-car-parts-closing-the-loop-in-automotive-plastics/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://plasticseurope.org/case-studies/dows-commitment-to-advanced-recycling-of-plastics-sees-the-scaling-up-of-technology/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://plasticseurope.org/de/how-pyrolysis-oil-is-produced-from-mixed-plastic-waste/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 0
+      },
+      {
+        "url": "https://www.ptonline.com/articles/solving-plastics-recycling-challenges",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.ptonline.com/articles/understanding-boundary-conditions-in-twin-screw-compounding",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/nexkemia-expands-eps-production-capabilities-with-zsk-twin-screw-3870.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 0
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/plastics-recycling-storing-discharging-and-feeding-fluffy-and-3954.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/virdischemicalsarticle-3888.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 0
+      },
+      {
+        "url": "https://plasticseurope.org/case-studies/borealis-borstar-nextension-pe-raising-the-bar-for-recyclable-high-performance-packaging/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/innovative-interplay-zsk-filco-filtration-compounder-and-zs-b-m-3642.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/new-zsk-filco-filtration-compounder-for-higher-product-quality-a-3502.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/epsrc-manufacturing-research-hub-for-a-sustainable-future-in-eng-3647.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.ptonline.com/articles/identifying-throughput-limitations-on-a-twin-screw-extruder",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ptonline.com/articles/whats-restricting-my-output-rate",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.ptonline.com/articles/time-to-rethink-extruder-barrel-design",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.ptonline.com/articles/multilayer-solutions-to-challenges-in-blow-molding-with-pcr",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 7
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/the-future-of-extrusion-kraussmaffei-extrusion-tecdays-inspire-3777.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 0
+      },
+      {
+        "url": "https://plasticseurope.org/case-studies/turning-a-packaging-challenge-into-a-circular-opportunity/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.plasticstoday.com/packaging/simulation-technology-saves-millions-in-packaging-development-costs",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.ptonline.com/articles/achieving-sustainability-and-consistency-in-packaging-with-circular-plastics-",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://plasticseurope.org/pl/case-studies/recyclable-food-packaging-contributes-to-a-lower-carbon-footprint/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.ellenmacarthurfoundation.org/microsofts-packaging-transformation-the-role-of-individual-business-action",
+        "domain_type": "ngo_report",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.plasticstoday.com/mechanical-recycling/planet-vs-plastics-not-all-plastic-problems-are-the-same",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://resource-recycling.com/resource-recycling-magazine/2024/11/20/fossil-free-plastic-packaging-pipe-dream-or-realistic-scenario/",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/the-importance-of-investing-in-early-career-talent-for-the-plast-3747.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/upskilling-without-downtime-a-new-approach-to-workforce-develop-3992.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/the-technology-is-advancing-but-where-will-plastics-find-the-p-4048.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/polymer-succession-planning-without-the-drama-3542.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/shaping-the-future-of-manufacturing-talent-trends-in-injection-3800.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/polymer-processing-apprenticeship-s-and-a-academy-and-advanced-pla-3739.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/rehau-uk-shares-significant-ongoing-investment-in-manufacturing-4079.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.plasticstoday.com/legislation-regulations/extended-producer-responsibility-reshapes-corporate-accountability",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.plasticstoday.com/sustainability/uk-mandates-digital-waste-tracking-for-plastics-industry",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.plasticstoday.com/industry-trends/trust-the-process-how-lean-six-sigma-optimizes-plastics-manufacturing",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ptonline.com/articles/driving-plastics-processors-quality-in-a-world-that-wont-slow-down",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.ptonline.com/events/details/ai-inspection-for-plastics-catching-defects-before-they-become-scrap",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/better-parts-less-waste-using-activeflowbalance-4044.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/wsm-industries-achieve-28-oee-improvement-following-implementat-3675.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/foamo-brews-in-eco-cup-market-3778.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/mgs-invests-in-full-customer-journey-3922.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/tco-tipping-point-revealing-the-real-value-3590.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/production-volumes-v-environmental-impact-3721.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.ptonline.com/articles/how-small-and-midsized-injection-molders-can-increase-efficiency-and-protect-margins",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.ptonline.com/articles/five-ways-to-increase-productivity-for-injection-molders",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 5
+      },
+      {
+        "url": "https://www.ptonline.com/articles/making-every-cycle-count-best-practices-in-maintenance-for-maximum-uptime",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ptonline.com/articles/use-interactive-production-scheduling-to-improve-your-plants-efficiencies",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/enhancing-profitability-and-productivity-with-machine-downtime-t-3596.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/intouch-launches-ai-powered-intelligence-for-production-data-4068.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/usa-manufacturer-dct-saves-60-man-hours-per-week-using-intouch-m-3539.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/high-maintenance-for-low-maintenance-3860.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/abingdon-acquires-intouch-monitoring-to-accelerate-factory-floor-4052.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.plasticstoday.com/industry-trends/the-new-rules-of-resin-sourcing-for-an-unpredictable-supply-chain",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/enva-offers-long-term-recycled-plastics-supply-4074.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://resource-recycling.com/plastics/2026/07/10/pcr-procurement-grows-up/",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.recyclingtoday.com/article/making-a-long-term-commitment-to-recyclable-products-at-paktech/",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 2
+      },
+      {
+        "url": "https://plasticsrecycling.org/resources/apr-expands-pcr-certification-program-to-verify-recycled-content-in-plastic-products/",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 1
+      },
+      {
+        "url": "https://www.ptonline.com/products/kraussmaffeis-new-sidefeeder-geared-for-compounding-recycled-materials",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.ptonline.com/articles/high-quality-pcr-with-mechanical-recycling-is-within-reach",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 4
+      },
+      {
+        "url": "https://www.ptonline.com/articles/shredding-thin-film-how-to-do-it-right",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.ptonline.com/articles/are-you-scrapping-your-engineered-resins-slow-speed-grinding-is-the-answer",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.ptonline.com/articles/processors-gear-up-to-handle-more-regrind",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      },
+      {
+        "url": "https://www.bpf.co.uk/article/how-intelligent-vacuum-technology-choices-improve-efficiency-4009.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing",
+        "statements": 3
+      }
+    ]
+  },
+  "clustering": {
+    "failed": []
+  },
+  "venture_fit": {
+    "failed": []
+  },
+  "pass2_queries": {
+    "failed": []
+  },
+  "search_pass2": {
+    "failed": [],
+    "dropped_short": 2
+  },
+  "pass2_reading": {
+    "rejected": [
+      {
+        "cluster_id": "cl0007",
+        "url": "https://pubs.rsc.org/en/content/articlepdf/2026/va/d5va00186b",
+        "kind": "problem",
+        "quote": "In the context that polyethylene (PE)-based agricultural waste films are often contaminated with small amounts of poly propylene (PP) during the recycling process, the recycled mixtures result in poor mechanical performance due to the immiscibility between the multi-components in such multi phase systems.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://pubs.rsc.org/en/content/articlepdf/2026/va/d5va00186b",
+        "kind": "cost",
+        "quote": "the MR1 film exhibits an elongation at break of 228.1 ± 35%, representing a 59% reduction compared to 562.6 ± 30% for the LLDPE/LDPE blend.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://pubs.rsc.org/en/content/articlepdf/2026/va/d5va00186b",
+        "kind": "solution",
+        "quote": "These results clearly indicate that EOC is a more effective compatibilizer than EPR in enhancing tear resistance.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://www.pnas.org/doi/10.1073/pnas.2508921122",
+        "kind": "problem",
+        "quote": "In contrast, uncompatibilized PE/ i PP blends exhibited ε b ≈ 10% (19).",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://doi.org/10.1360/ssc-2025-0244",
+        "kind": "problem",
+        "quote": "但 PE 与 PP 在热力学上本质不相容，二者的链构象和结晶结构的差异会引起严重相分离，导致共混材料界面粘结弱、力学性能显著下降，制约了简单共混的实际应用",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://doi.org/10.1360/ssc-2025-0244",
+        "kind": "cost",
+        "quote": "未增容共混物因界面结合弱，表现为脆性断裂，断裂伸长率仅为 50~80%，无明显屈服行为",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://doi.org/10.1360/ssc-2025-0244",
+        "kind": "solution",
+        "quote": "为解决 HDPE 与 iPP 共混时因热力学不相容导致 的界面粘结弱、力学性能差等问题，本研究采用\"串 联 催 化 聚 合 \" 策 略 ，成 功 合 成 了 具 有 明 确 结 构 的 iPP-g-PE 接枝共聚物(OGCs).",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0007",
+        "url": "https://doi.org/10.1021/acsomega.4c10910",
+        "kind": "problem",
+        "quote": "Separation of PE and PP in the uncompatibilized blend shows weak interfacial adhesion, which is consistent with the reduced mechanical properties seen in this blend.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0032",
+        "url": "https://www.nordson.com/en/products/polymer-processing-systems-products/bkg-hicon-k-swe-hd-rs-continuous-backflush-piston-melt-filter",
+        "kind": "problem",
+        "quote": "Adding recyclates to the mix is an additional disruptor to an already delicate process. Especially pressure fluctuation during screen change, backflush, and venting can lower the quality of the film or even result in line shut-downs.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0032",
+        "url": "https://research.chalmers.se/publication/542890/file/542890_Fulltext.pdf",
+        "kind": "problem",
+        "quote": "Collected plastic packaging is therefore very heterogeneous in composition, and contamination originating from the use phase, such as food or chemical residues, degradation products, and other dirt and greases is generally present.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0033",
+        "url": "https://mdpi-res.com/d_attachment/polymers/polymers-14-03926/article_deploy/polymers-14-03926.pdf?version=1663670674",
+        "kind": "solution",
+        "quote": "Due to the optical properties of aluminium, it reflects near-infrared radiation and permits measurements in transflection mode. Since less radiation is lost to transmission, more pixels contain useable spectral information for classification.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0033",
+        "url": "https://mdpi-res.com/d_attachment/polymers/polymers-14-03926/article_deploy/polymers-14-03926.pdf?version=1663670674",
+        "kind": "solution",
+        "quote": "The transflection mode was only evaluated with a chute sorter. However, in material recovery facilities, belt sorters are usually used for their higher throughput and the continuous speed of the particles.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0043",
+        "url": "https://zetarmold.com/injection-moulding-defects/",
+        "kind": "problem",
+        "quote": "Injection molding defects guide: Identify & Prevent Common. Sink marks and warpage account for 60% of visual rejects",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0050",
+        "url": "https://www.clariant.com/en/Corporate/Blog/2026-Blog-Posts/09/AddWorks-PPA",
+        "kind": "problem",
+        "quote": "Polyolefin film processors",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0050",
+        "url": "https://www.datamintelligence.com/research-report/pfas-free-polymer-processing-aids-market",
+        "kind": "problem",
+        "quote": "Qualification complexity and performance variability: PFAS-Free alternatives can perform differently across resin grades, screw designs, dies and additive packages. A system that clears melt fracture rapidly in one LLDPE may require higher dosage or longer conditioning in another.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0071",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13065824/",
+        "kind": "problem",
+        "quote": "In co-hydrogenolysis systems involving PE and PP, the yield of liquid fuels is typically below 50% 38.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0072",
+        "url": "https://www.clariant.com/en/corporate/news/2026/03/clariant-successfully-demonstrates-advanced-pyrolysis-oil-upgrading-technology-for-circular-plastics",
+        "kind": "solution",
+        "quote": "Clariant's HDMax catalyst successfully achieves complete conversion of plastic waste-derived pyoil to cracker-grade feedstock at pilot facility in collaboration with Borealis, meeting all quality specifications in a key test",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0078",
+        "url": "https://link.springer.com/article/10.1186/s12934-024-02551-6",
+        "kind": "solution",
+        "quote": "In this research we report extracellular titers of 400–500 mg/L of PHL7 and PHL7mut3. The combination of an enzyme as stable and capable as PHL7mut3 together with this fast, inexpensive and scalable production process is unmatched so far.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0078",
+        "url": "https://www.mdpi.com/2079-9276/14/11/176",
+        "kind": "problem",
+        "quote": "Enzyme cost",
+        "reason": "too_short"
+      },
+      {
+        "cluster_id": "cl0133",
+        "url": "http://www.mntap.umn.edu/wp-content/uploads/2021/12/Final-Report_Cortec-Adv-Films_2002.pdf",
+        "kind": "problem",
+        "quote": "When the screen becomes clogged, the polymer melt surges unevenly out of the extruder and can lead to variations in film thickness.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0133",
+        "url": "http://www.mntap.umn.edu/wp-content/uploads/2021/12/Final-Report_Cortec-Adv-Films_2002.pdf",
+        "kind": "problem",
+        "quote": "The thickness is adjusted by changing the speed of the nip rolls. Increasing the nip roll speed stretches the film more and decreases the film thickness.",
+        "reason": "not_found"
+      },
+      {
+        "cluster_id": "cl0133",
+        "url": "http://www.mntap.umn.edu/wp-content/uploads/2021/12/Final-Report_Cortec-Adv-Films_2002.pdf",
+        "kind": "problem",
+        "quote": "Non-uniform flow of the cooling air can cause uneven film cooling and lead to non-uniform thickness.",
+        "reason": "not_found"
+      }
+    ],
+    "failed": [],
+    "demoted": [
+      {
+        "cluster_id": "cl0032",
+        "url": "https://www.plasticstoday.com/packaging/stabilization-technology-delivers-sustainable-hdpe-for-blow-molding",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0032",
+        "url": "https://www.ptonline.com/blog/post/running-pcr-optimize-performance-processability-with-stabilizers",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0046",
+        "url": "https://www.ptonline.com/articles/novel-line-turns-fluff-to-blown-film",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0046",
+        "url": "https://www.bpf.co.uk/article/solar-panels-to-save-elite-plastics-over-100k-per-y-3957.aspx",
+        "domain_type": "trade_association",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0065",
+        "url": "https://www.ellenmacarthurfoundation.org/circular-examples/holygrail-2-0-uniting-the-value-chain-to-advance-sorting-technology",
+        "domain_type": "ngo_report",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0084",
+        "url": "https://www.ptonline.com/articles/consistent-parts-require-consistent-cooling",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/injection-molder-changes-up-color-changes",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/captive-molder-gives-new-blenders-a-whirl",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/purging-compounds-process-efficiency-why-they-must-work-in-tandem-to-improve-your-bottom-line",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/a-purge-solution-for-the-blow-molding-and-compounding-industries",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/get-color-changes-right-in-extrusion-blow-molding",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0085",
+        "url": "https://www.ptonline.com/articles/use-purging-compounds-to-mitigate-processing-challenges-of-pcr-and-pir-",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0117",
+        "url": "https://www.ptonline.com/articles/purging-compounds-process-efficiency-why-they-must-work-in-tandem-to-improve-your-bottom-line",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0117",
+        "url": "https://www.ptonline.com/articles/smart-moisture-based-drying-technology-enhanced-2",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0133",
+        "url": "https://www.ptonline.com/articles/novel-air-ring-solves-gauge-variations-for-film-processor",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      },
+      {
+        "cluster_id": "cl0170",
+        "url": "https://resource-recycling.com/plastics/2016/09/30/innovation-isolates-film-on-sort-line/",
+        "domain_type": "industry_press",
+        "page_type": "vendor_marketing"
+      }
+    ]
+  },
+  "solutions_check": {
+    "skipped": [],
+    "failed": [],
+    "dropped_solutions": [],
+    "invalid_cost": []
+  },
+  "card_grouping": {
+    "groups": [
+      {
+        "kept": "cl0072",
+        "merged": [
+          "cl0188"
+        ],
+        "reason": "Pyrolysis/gasification operators converting plastic waste back into plastic get very low usable plastic yield."
+      },
+      {
+        "kept": "cl0031",
+        "merged": [
+          "cl0021"
+        ],
+        "reason": "MRFs cannot efficiently sort post-use film and flexible packaging from single-stream recycling because it jams equipment and contaminates other streams."
+      }
+    ],
+    "ignored_ids": [],
+    "error": null
+  },
+  "synthesis": {
+    "failed": [],
+    "unlisted_stages": []
+  }
+}

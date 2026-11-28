@@ -160,6 +160,11 @@ def _card_section(rank: int, card: OpportunityCard) -> list[str]:
     return lines
 
 
+def render_card(rank: int, card: OpportunityCard) -> str:
+    """Return one card as Markdown, in the form of its section in `summary.md`."""
+    return "\n".join(_card_section(rank, card)) + "\n"
+
+
 def _leads_section(leads: Sequence[Candidate], total_leads: int) -> list[str]:
     """Return the section of the single-source leads."""
     lines = [

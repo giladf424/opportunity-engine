@@ -1,0 +1,155 @@
+config_hash: 650493699cd43f14
+run:
+  sector_file: configs/sectors/polymers.yaml
+  runs_dir: runs
+  cache_dir: .cache
+  search:
+    provider: exa
+    replay: false
+    corroboration: true
+  embedding:
+    provider: fastembed
+    model: BAAI/bge-base-en-v1.5
+  llm:
+    extraction:
+      provider: anthropic
+      model: claude-haiku-5-5
+      effort: low
+    cluster_statement:
+      provider: anthropic
+      model: claude-haiku-5-5
+      effort: low
+    venture_fit:
+      provider: anthropic
+      model: claude-sonnet-5-5
+      effort: low
+    pass2_queries:
+      provider: anthropic
+      model: claude-haiku-5-5
+      effort: low
+    pass2_reading:
+      provider: anthropic
+      model: claude-haiku-5-5
+      effort: low
+    solutions_check:
+      provider: anthropic
+      model: claude-opus-5-5
+      effort: medium
+    card_grouping:
+      provider: anthropic
+      model: claude-sonnet-5-5
+      effort: medium
+    synthesis:
+      provider: anthropic
+      model: claude-opus-5-5
+      effort: medium
+  limits:
+    results_per_query: 10
+    top_k_clusters: 35
+    fit_candidates: 300
+    max_cards: 15
+    max_cost_usd: 8.0
+    min_page_chars: 700
+    workers: 8
+    discovery_start_date: '2023-11-16'
+    max_chunk_chars: 40000
+    min_quote_chars: 30
+    max_quote_chars: 500
+    max_cluster_members: 12
+    max_leads: 20
+  thresholds:
+    cluster_distance: 0.17
+    cluster_linkage: average
+    near_duplicate_overlap: 0.6
+    min_independent_sources: 2
+    max_paper_sources: 2
+  weights:
+    sources: 0.4
+    cost: 0.3
+    gap: 0.3
+  prices:
+    llm:
+      claude-haiku-5-5:
+        input_per_mtok: 0.1
+        output_per_mtok: 0.5
+        long_prompt_tokens: 100000
+        long_input_per_mtok: 0.5
+        long_output_per_mtok: 2.5
+      claude-sonnet-5-5:
+        input_per_mtok: 2.0
+        output_per_mtok: 10.0
+        long_prompt_tokens: null
+        long_input_per_mtok: null
+        long_output_per_mtok: null
+      claude-opus-5-5:
+        input_per_mtok: 4.0
+        output_per_mtok: 20.0
+        long_prompt_tokens: null
+        long_input_per_mtok: null
+        long_output_per_mtok: null
+    search:
+      exa: 0.007
+  llm_cache: false
+  group_duplicate_cards: true
+sector:
+  name: polymers and plastics
+  description: Producers of polymers and compounds, converters such as molders and
+    extruders, brand owners that use plastic parts and packaging, and the collectors,
+    sorters and recyclers of plastic waste.
+  value_chain_stages:
+  - feedstock and resin production
+  - compounding and additives
+  - conversion (molding, extrusion, film)
+  - use in packaging and products
+  - collection and sorting
+  - recycling
+  query_templates:
+  - operational problems and cost burdens reported by plastics companies in {stage}
+  - unsolved technical bottleneck in {stage} of plastics, with no good solution available
+    yet
+  - plastics manufacturers struggle to hire and keep skilled workers on the plant
+    floor
+  - new regulation creates compliance costs and technical difficulties for plastics
+    companies
+  - scrap, rejects and quality defects that cost plastics processors money
+  - unplanned downtime and lost machine time at plastics processing plants
+  - rising energy and raw material costs squeeze margins of plastics processors and
+    recyclers
+  - plastics buyers cannot get enough material that meets their specifications
+  - testing, certification and traceability difficulties in the plastics supply chain
+  - limits of current machinery and equipment that hold back plastics processors and
+    recyclers
+  seed_groups:
+    press:
+    - plasticstoday.com
+    - ptonline.com
+    - recyclingtoday.com
+    - resource-recycling.com
+    - sustainableplastics.com
+    associations:
+    - bpf.co.uk
+    - plasticseurope.org
+    - plasticsrecyclers.eu
+    - plasticsrecycling.org
+    institutions:
+    - joint-research-centre.ec.europa.eu
+    - epa.gov
+    - oecd.org
+    - ellenmacarthurfoundation.org
+  source_types:
+    plasticsnews.com: industry_press
+    plasticstoday.com: industry_press
+    ptonline.com: industry_press
+    recyclingtoday.com: industry_press
+    resource-recycling.com: industry_press
+    sustainableplastics.com: industry_press
+    bpf.co.uk: trade_association
+    plasticseurope.org: trade_association
+    plasticsrecyclers.eu: trade_association
+    plasticsrecycling.org: trade_association
+    joint-research-centre.ec.europa.eu: government_report
+    epa.gov: government_report
+    oecd.org: government_report
+    ellenmacarthurfoundation.org: ngo_report
+  sector_tags:
+  - polymers

@@ -4,7 +4,7 @@ from factories import NOW, make_candidate
 from opportunity_engine.config import ScoreWeights
 from opportunity_engine.models import Candidate, CostLevel, Gate, RunMetadata, SolutionGap
 from opportunity_engine.ranking import EvidenceRanker
-from opportunity_engine.summary import LABELED_OUT_LISTED, render_summary
+from opportunity_engine.summary import LABELED_OUT_LISTED, render_card, render_summary
 
 RUN = RunMetadata(
     run_id="20261116-120000",
@@ -165,3 +165,14 @@ def test_summary_without_merged_clusters_has_no_such_line() -> None:
     text = render_summary([card], [candidate], [], 0, RUN, "Widgets")
     assert "merged into this card" not in text
     assert "Independent sources (2), one excerpt each:" in text
+
+
+def test_render_card_is_the_card_section_of_the_summary() -> None:
+    candidates = [make_candidate("cl001", sources=6, gap=SolutionGap.OPEN)]
+    cards = RANKER.rank(candidates)
+
+    text = render_card(1, cards[0])
+
+    assert text.startswith("### 1. Black widgets are not sortable (cl001) (`cl001`)\n")
+    assert text.endswith("\n") and not text.endswith("\n\n")
+    assert text in render_summary(cards, candidates, [], 0, RUN, "Widgets")

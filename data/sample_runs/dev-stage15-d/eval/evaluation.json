@@ -1,0 +1,1373 @@
+{
+  "run_id": "dev-stage15-d",
+  "cards": 15,
+  "cost_usd": 2.3334379000000007,
+  "wall_seconds": 381.29983397999604,
+  "stages": {
+    "search_pass1": {
+      "cost_usd": 0.0,
+      "wall_seconds": 0.08231348000117578
+    },
+    "extraction": {
+      "cost_usd": 0.0,
+      "wall_seconds": 0.9227673880013754
+    },
+    "clustering": {
+      "cost_usd": 0.0,
+      "wall_seconds": 149.41527616299572
+    },
+    "venture_fit": {
+      "cost_usd": 0.0,
+      "wall_seconds": 0.2240660680035944
+    },
+    "pass2_queries": {
+      "cost_usd": 0.004030000000000001,
+      "wall_seconds": 6.825550314002612
+    },
+    "search_pass2": {
+      "cost_usd": 0.4200000000000003,
+      "wall_seconds": 12.695165002995054
+    },
+    "pass2_reading": {
+      "cost_usd": 0.7027239000000001,
+      "wall_seconds": 160.76814622999518
+    },
+    "solutions_check": {
+      "cost_usd": 0.7908520000000001,
+      "wall_seconds": 32.735311140000704
+    },
+    "synthesis": {
+      "cost_usd": 0.41583200000000003,
+      "wall_seconds": 17.631238194000616
+    }
+  },
+  "recall": {
+    "items": 11,
+    "found": 10,
+    "found_blind": 10,
+    "in_cards": 3,
+    "unreviewed": 0,
+    "per_item": [
+      {
+        "item_id": "gt01",
+        "title": "Black plastic is not sortable by NIR",
+        "statements": 8,
+        "blind_statements": 8,
+        "clusters": [
+          {
+            "cluster_id": "cl0033",
+            "size": 5,
+            "confirmed_members": 1,
+            "checked": true,
+            "rejected_by": [],
+            "card_rank": 7
+          },
+          {
+            "cluster_id": "cl0280",
+            "size": 5,
+            "confirmed_members": 3,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "granularity"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0332",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "granularity"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0376",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0471",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [
+          8
+        ],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt02",
+        "title": "Multilayer flexible packaging cannot be recycled mechanically",
+        "statements": 8,
+        "blind_statements": 8,
+        "clusters": [
+          {
+            "cluster_id": "cl0002",
+            "size": 8,
+            "confirmed_members": 8,
+            "checked": true,
+            "rejected_by": [],
+            "card_rank": 10
+          }
+        ],
+        "card_ranks": [
+          10
+        ],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt03",
+        "title": "Food-grade recycled polyolefins are scarce",
+        "statements": 5,
+        "blind_statements": 4,
+        "clusters": [
+          {
+            "cluster_id": "cl0011",
+            "size": 4,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_addressable",
+              "not_specific",
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0320",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0727",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1069",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "granularity"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1357",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "cost",
+              "granularity"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt04",
+        "title": "Recycled polyolefins have an odor that limits their use",
+        "statements": 2,
+        "blind_statements": 2,
+        "clusters": [
+          {
+            "cluster_id": "cl0325",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1203",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt05",
+        "title": "PVC traces degrade PET during recycling",
+        "statements": 0,
+        "blind_statements": 0,
+        "clusters": [],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt06",
+        "title": "Pellet loss, and the new EU rules on it",
+        "statements": 4,
+        "blind_statements": 1,
+        "clusters": [
+          {
+            "cluster_id": "cl0980",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1138",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "cost"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1425",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "cost",
+              "granularity"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt07",
+        "title": "PFAS processing aids are being phased out in film extrusion",
+        "statements": 9,
+        "blind_statements": 9,
+        "clusters": [
+          {
+            "cluster_id": "cl0050",
+            "size": 3,
+            "confirmed_members": 3,
+            "checked": true,
+            "rejected_by": [],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0453",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0793",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0794",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0799",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0800",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt08",
+        "title": "Recyclate quality varies between batches",
+        "statements": 7,
+        "blind_statements": 5,
+        "clusters": [
+          {
+            "cluster_id": "cl0281",
+            "size": 4,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0415",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "granularity"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0438",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1096",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1470",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "cost",
+              "granularity"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt09",
+        "title": "Recycled-content claims under mass balance cannot be checked",
+        "statements": 8,
+        "blind_statements": 1,
+        "clusters": [
+          {
+            "cluster_id": "cl0035",
+            "size": 5,
+            "confirmed_members": 4,
+            "checked": true,
+            "rejected_by": [],
+            "card_rank": 6
+          },
+          {
+            "cluster_id": "cl0275",
+            "size": 12,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_addressable",
+              "not_specific",
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0316",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1090",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1436",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources",
+              "cost",
+              "granularity"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [
+          6
+        ],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt10",
+        "title": "Color and material changeovers cost machine time and purge scrap",
+        "statements": 6,
+        "blind_statements": 1,
+        "clusters": [
+          {
+            "cluster_id": "cl0085",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": true,
+            "rejected_by": [],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0399",
+            "size": 4,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0483",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1160",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl1277",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      },
+      {
+        "item_id": "gt11",
+        "title": "Injection molders cannot find skilled process technicians",
+        "statements": 6,
+        "blind_statements": 1,
+        "clusters": [
+          {
+            "cluster_id": "cl0014",
+            "size": 4,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_addressable",
+              "not_specific",
+              "not_checked"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0079",
+            "size": 2,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_specific",
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0406",
+            "size": 3,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0422",
+            "size": 2,
+            "confirmed_members": 2,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          },
+          {
+            "cluster_id": "cl0914",
+            "size": 1,
+            "confirmed_members": 1,
+            "checked": false,
+            "rejected_by": [
+              "not_checked",
+              "sources"
+            ],
+            "card_rank": null
+          }
+        ],
+        "card_ranks": [],
+        "unreviewed": 0
+      }
+    ]
+  },
+  "precision": {
+    "cards": 10,
+    "reviewed": 10,
+    "passed": 5,
+    "yes": {
+      "problem_is_real": 10,
+      "granularity_is_right": 6,
+      "evidence_supports": 10,
+      "not_already_solved": 9
+    },
+    "worth_interview": 4,
+    "worth_interview_answered": 10
+  },
+  "consistency": {
+    "runs": [
+      "dev-stage15-d",
+      "dev-stage15-d-r2",
+      "dev-stage15-d-r3"
+    ],
+    "top_n": 10,
+    "per_pair": [
+      {
+        "run_a": "dev-stage15-d",
+        "run_b": "dev-stage15-d-r2",
+        "shared": 4,
+        "size": 10,
+        "overlap": 0.4
+      },
+      {
+        "run_a": "dev-stage15-d",
+        "run_b": "dev-stage15-d-r3",
+        "shared": 2,
+        "size": 10,
+        "overlap": 0.2
+      },
+      {
+        "run_a": "dev-stage15-d-r2",
+        "run_b": "dev-stage15-d-r3",
+        "shared": 1,
+        "size": 10,
+        "overlap": 0.1
+      }
+    ],
+    "average_overlap": 0.23333333333333336,
+    "unreviewed": 0
+  },
+  "ablations": [
+    {
+      "name": "no_solutions_check",
+      "top_n": 10,
+      "baseline": [
+        {
+          "cluster_id": "cl0072",
+          "total": 0.9200000000000002,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0049",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.85,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0029",
+          "total": 0.8400000000000001,
+          "sources": 3
+        }
+      ],
+      "ranking": [
+        {
+          "cluster_id": "cl0049",
+          "total": 0.7,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.7,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.7,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.7,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.7,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.7,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.7,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.7,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.7,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.7,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.7,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.7,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.7,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0072",
+          "total": 0.6200000000000001,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0084",
+          "total": 0.6200000000000001,
+          "sources": 4
+        }
+      ],
+      "entered": [
+        "cl0043"
+      ],
+      "left": [
+        "cl0072"
+      ],
+      "top_overlap": 9,
+      "gate_changes": [],
+      "sources_changed": 0
+    },
+    {
+      "name": "no_near_duplicate_grouping",
+      "top_n": 10,
+      "baseline": [
+        {
+          "cluster_id": "cl0072",
+          "total": 0.9200000000000002,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0049",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.85,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0029",
+          "total": 0.8400000000000001,
+          "sources": 3
+        }
+      ],
+      "ranking": [
+        {
+          "cluster_id": "cl0072",
+          "total": 0.9200000000000002,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0049",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.85,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0029",
+          "total": 0.8400000000000001,
+          "sources": 3
+        }
+      ],
+      "entered": [],
+      "left": [],
+      "top_overlap": 10,
+      "gate_changes": [
+        {
+          "cluster_id": "cl0295",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0296",
+          "before": [
+            "not_specific",
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_specific",
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0325",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0326",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0327",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0328",
+          "before": [
+            "not_checked",
+            "sources",
+            "granularity"
+          ],
+          "after": [
+            "not_checked",
+            "granularity"
+          ]
+        }
+      ],
+      "sources_changed": 6
+    },
+    {
+      "name": "no_demotions",
+      "top_n": 10,
+      "baseline": [
+        {
+          "cluster_id": "cl0072",
+          "total": 0.9200000000000002,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0049",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.85,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0029",
+          "total": 0.8400000000000001,
+          "sources": 3
+        }
+      ],
+      "ranking": [
+        {
+          "cluster_id": "cl0072",
+          "total": 0.9200000000000002,
+          "sources": 4
+        },
+        {
+          "cluster_id": "cl0049",
+          "total": 0.85,
+          "sources": 10
+        },
+        {
+          "cluster_id": "cl0065",
+          "total": 0.85,
+          "sources": 9
+        },
+        {
+          "cluster_id": "cl0031",
+          "total": 0.85,
+          "sources": 8
+        },
+        {
+          "cluster_id": "cl0007",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0035",
+          "total": 0.85,
+          "sources": 7
+        },
+        {
+          "cluster_id": "cl0033",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0058",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0078",
+          "total": 0.85,
+          "sources": 6
+        },
+        {
+          "cluster_id": "cl0002",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0043",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0076",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0084",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0125",
+          "total": 0.85,
+          "sources": 5
+        },
+        {
+          "cluster_id": "cl0171",
+          "total": 0.85,
+          "sources": 5
+        }
+      ],
+      "entered": [],
+      "left": [],
+      "top_overlap": 10,
+      "gate_changes": [
+        {
+          "cluster_id": "cl0056",
+          "before": [
+            "not_addressable",
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_addressable",
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0346",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0399",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0406",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0415",
+          "before": [
+            "not_checked",
+            "sources",
+            "granularity"
+          ],
+          "after": [
+            "not_checked",
+            "granularity"
+          ]
+        },
+        {
+          "cluster_id": "cl0427",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0438",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0441",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0442",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0452",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0454",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl0474",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        },
+        {
+          "cluster_id": "cl1140",
+          "before": [
+            "not_checked",
+            "sources"
+          ],
+          "after": [
+            "not_checked"
+          ]
+        }
+      ],
+      "sources_changed": 155
+    }
+  ],
+  "quotes": {
+    "quotes": 267,
+    "found": 267,
+    "no_text": 0,
+    "missing": []
+  }
+}

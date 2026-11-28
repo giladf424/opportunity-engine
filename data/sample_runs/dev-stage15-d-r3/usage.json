@@ -1,0 +1,114 @@
+{
+  "stages": {
+    "search_pass1": {
+      "usage": {
+        "calls": 0,
+        "cached_calls": 80,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "seconds": 0.0
+      },
+      "wall_seconds": 0.08017462200223235
+    },
+    "extraction": {
+      "usage": {
+        "calls": 613,
+        "cached_calls": 0,
+        "input_tokens": 4817506,
+        "output_tokens": 712383,
+        "cost_usd": 0.8379421000000006,
+        "seconds": 3348.560635837028
+      },
+      "wall_seconds": 420.96537241799524
+    },
+    "clustering": {
+      "usage": {
+        "calls": 304,
+        "cached_calls": 0,
+        "input_tokens": 394450,
+        "output_tokens": 58852,
+        "cost_usd": 0.06887100000000002,
+        "seconds": 591.6738894589216
+      },
+      "wall_seconds": 224.26261389100546
+    },
+    "venture_fit": {
+      "usage": {
+        "calls": 300,
+        "cached_calls": 0,
+        "input_tokens": 687031,
+        "output_tokens": 41410,
+        "cost_usd": 1.7881620000000003,
+        "seconds": 677.8450094550572
+      },
+      "wall_seconds": 85.3777770960005
+    },
+    "pass2_queries": {
+      "usage": {
+        "calls": 35,
+        "cached_calls": 0,
+        "input_tokens": 45868,
+        "output_tokens": 5079,
+        "cost_usd": 0.0071262999999999995,
+        "seconds": 59.811625369991816
+      },
+      "wall_seconds": 8.267909356996824
+    },
+    "search_pass2": {
+      "usage": {
+        "calls": 98,
+        "cached_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.6860000000000005,
+        "seconds": 135.81077777299652
+      },
+      "wall_seconds": 18.151303710998036
+    },
+    "pass2_reading": {
+      "usage": {
+        "calls": 1228,
+        "cached_calls": 0,
+        "input_tokens": 11205280,
+        "output_tokens": 287752,
+        "cost_usd": 1.2644040000000007,
+        "seconds": 2469.677683565016
+      },
+      "wall_seconds": 309.34737227299775
+    },
+    "solutions_check": {
+      "usage": {
+        "calls": 34,
+        "cached_calls": 0,
+        "input_tokens": 253482,
+        "output_tokens": 44542,
+        "cost_usd": 1.9047680000000002,
+        "seconds": 431.6987801500072
+      },
+      "wall_seconds": 65.36469118999958
+    },
+    "synthesis": {
+      "usage": {
+        "calls": 25,
+        "cached_calls": 0,
+        "input_tokens": 94810,
+        "output_tokens": 11286,
+        "cost_usd": 0.590538,
+        "seconds": 129.2773195859918
+      },
+      "wall_seconds": 22.782829650997883
+    }
+  },
+  "total": {
+    "usage": {
+      "calls": 2637,
+      "cached_calls": 80,
+      "input_tokens": 17498427,
+      "output_tokens": 1161304,
+      "cost_usd": 7.147811400000002,
+      "seconds": 7844.35572119501
+    },
+    "wall_seconds": 1154.6000442089935
+  }
+}
